@@ -66,6 +66,7 @@ export function RequestPage() {
   if (found.isError && !found.data) {
     return (
       <Screen plain narrow>
+        <h1 className="sr-only">{r.unknownTitle}</h1>
         <Banner tone="red" alert>
           {r.notFound}
         </Banner>

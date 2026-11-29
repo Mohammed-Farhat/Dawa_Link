@@ -1500,6 +1500,13 @@ body {
   align-items: center;
   gap: 8px;
   color: var(--ink-soft);
+  /* Never wider than the card: at 320 px two time boxes and "to" stuck out of it. */
+  max-width: 100%;
+  min-width: 0;
+}
+.hours-row__range .time-input {
+  flex: 1 1 0;
+  min-width: 0;
 }
 .time-input,
 .quantity-input {

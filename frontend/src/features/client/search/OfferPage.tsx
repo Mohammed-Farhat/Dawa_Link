@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
-import { api, ApiFailure, type Schemas, unwrap } from '../../../api/client'
+import { api, ApiFailure, mustBeAnId, type Schemas, unwrap } from '../../../api/client'
 import { BackIcon, MapIcon, PhoneIcon, ShieldIcon } from '../../../components/icons'
 import { Banner, Screen } from '../../../components/layout'
 import { aboutUsd, calendarDate, dayWord, directionsUrl, lbp, plainAmount } from '../../../format'
@@ -30,13 +30,15 @@ export function OfferPage() {
   const [reserving, setReserving] = useState(false)
   const found = useQuery({
     queryKey: ['listing', id, choices.place, choices.daysOfUse],
-    queryFn: () =>
-      unwrap(
+    queryFn: () => {
+      mustBeAnId(id)
+      return unwrap(
         api.POST('/api/v1/listings/{listing_id}/view', {
           params: { path: { listing_id: id } },
           body: { location: placeBody(choices.place), days_of_use: choices.daysOfUse },
         }),
-      ),
+      )
+    },
     placeholderData: (before) => before,
     retry: false,
   })
@@ -49,6 +51,8 @@ export function OfferPage() {
     const gone = code === 'NOT_FOUND'
     return (
       <Screen plain narrow>
+        {/* The page's name for a screen reader and the tab's title, also when it failed. */}
+        <h1 className="sr-only">{o.title}</h1>
         <Banner tone="amber" alert>
           {gone ? o.gone : errorMessage(code)}
         </Banner>

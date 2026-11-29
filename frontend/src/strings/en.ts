@@ -454,6 +454,8 @@ export const strings = {
     more: 'Show more',
   },
   offer: {
+    // The page's heading for a screen reader when the offer could not be shown.
+    title: 'An offer',
     lastsYour: (days: number) => (days === 1 ? 'Lasts your 1 day' : `Lasts your ${days} days`),
     doesntLast: (days: number, expiry: string) =>
       days === 1
@@ -494,6 +496,8 @@ export const strings = {
   },
   request: {
     title: (ref: string) => `Request ${ref}`,
+    // The page's heading for a screen reader when the request could not be read.
+    unknownTitle: 'A request',
     searchingUntil: (when: string) => `DawaLink keeps looking until ${when}`,
     timeLeft: (hours: number, minutes: number) =>
       hours > 0 ? `${hours} h ${minutes} min left` : `${minutes} min left`,
