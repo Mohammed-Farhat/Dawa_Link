@@ -2046,6 +2046,9 @@ body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
+  /* The boxes of one row stand on one line, also when a label takes two lines
+     ("Middle name (optional)") or a field has a hint above its box. */
+  align-items: end;
 }
 
 /* --- The client's portal on a computer (docs/11 §3.1, decision log BLD-D40) ---------------- */
