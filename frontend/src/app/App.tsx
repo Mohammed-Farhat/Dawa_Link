@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { lazy, type ReactNode, Suspense, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 
+import { worthAskingAgain } from '../api/client'
 import { accountDeletedNoted, useSession } from '../api/session'
 import { SessionProvider } from '../api/SessionProvider'
 import { useFocusOnArrival, useNamedPage } from '../components/arrival'
@@ -175,7 +176,9 @@ export function AppRoutes() {
 }
 
 export function App() {
-  const [queryClient] = useState(() => new QueryClient())
+  const [queryClient] = useState(
+    () => new QueryClient({ defaultOptions: { queries: { retry: worthAskingAgain } } }),
+  )
   return (
     <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver} forceColorScheme="light">
       <QueryClientProvider client={queryClient}>

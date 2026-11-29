@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, type ReactNode, useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
-import { api, ApiFailure, type Schemas, unwrap } from '../../../api/client'
+import { api, ApiFailure, mustBeAnId, type Schemas, unwrap } from '../../../api/client'
 import { BackIcon, ChatIcon, HistoryIcon, PinIcon, PrescriptionIcon } from '../../../components/icons'
 import { Banner, Screen } from '../../../components/layout'
 import { useWide } from '../../../components/wide'
@@ -495,8 +495,12 @@ function OneMedicine({ productId, announce }: { productId: string; announce: (su
   const [limit, setLimit] = useState(PAGE)
   const result = useQuery({
     queryKey: ['listings', productId, ...key, limit],
-    queryFn: () =>
-      unwrap(api.POST('/api/v1/listings/search', { body: { product_id: productId, ...body, cursor: 0, limit } })),
+    queryFn: () => {
+      mustBeAnId(productId)
+      return unwrap(
+        api.POST('/api/v1/listings/search', { body: { product_id: productId, ...body, cursor: 0, limit } }),
+      )
+    },
     placeholderData: (before) => before,
     retry: false,
   })

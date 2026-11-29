@@ -94,6 +94,34 @@ export class ApiFailure extends Error {
 /** The call never reached the API: no network, or the API is down. */
 export const UNREACHABLE = 'UNREACHABLE'
 
+/** The tries of a read before its page shows the failure. */
+const READ_TRIES = 3
+
+/**
+ * Whether a failed read is worth asking again (the website's default). An answer the API
+ * gave on purpose (4xx: not found, refused, a value it doesn't take) is the same the next
+ * time, so the page says it at once: asking again only kept "Loading…" on the screen for
+ * seconds, an admin's page of a record that doesn't exist included. The network and the
+ * server's own errors (5xx) are asked again, a few times.
+ */
+export function worthAskingAgain(failures: number, error: unknown): boolean {
+  if (error instanceof ApiFailure && error.status >= 400 && error.status < 500) return false
+  return failures < READ_TRIES
+}
+
+/** What every ID of the API looks like (a UUID). */
+const ID_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/**
+ * A page opened with an address whose ID has no ID's shape (a link cut short, a typed
+ * address) is a page that isn't there, said as `NOT_FOUND` without asking the API. The
+ * API would refuse it as a value it doesn't take, and the page would say "Some fields are
+ * missing or invalid", with [Try again] that can never work.
+ */
+export function mustBeAnId(id: string): void {
+  if (!ID_SHAPE.test(id)) throw new ApiFailure('NOT_FOUND', 404)
+}
+
 export function failureFrom(body: unknown, status: number): ApiFailure {
   const error = (body as { error?: { code?: string; details?: Record<string, unknown> } })?.error
   return new ApiFailure(error?.code ?? 'INTERNAL_ERROR', status, withField(error?.details ?? {}))

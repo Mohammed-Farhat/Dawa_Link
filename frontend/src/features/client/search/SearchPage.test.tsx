@@ -422,6 +422,29 @@ describe('Reserving from an offer', () => {
     expect(screen.queryByRole('button', { name: strings.common.tryAgain })).not.toBeInTheDocument()
   })
 
+  it('says an address cut short is an offer that is gone, without asking the API', async () => {
+    // The break hunt: `/listings/not-a-uuid` said "Some fields are missing or invalid",
+    // with [Try again] that could never work.
+    const api = searchApi()
+
+    renderApp(<AppRoutes />, { path: '/listings/not-an-id' })
+
+    expect(await screen.findByText(strings.offer.gone)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: strings.offer.title })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: strings.common.tryAgain })).not.toBeInTheDocument()
+    expect(api.sent('POST', '/api/v1/listings/not-an-id/view')).toHaveLength(0)
+  })
+
+  it("says a medicine's address cut short is a medicine not found, without asking the API", async () => {
+    const api = searchApi()
+
+    renderApp(<AppRoutes />, { path: '/search?product=garbage' })
+
+    expect(await screen.findByText(errorMessage('NOT_FOUND'))).toBeInTheDocument()
+    expect(screen.queryByText(errorMessage('VALIDATION_ERROR'))).not.toBeInTheDocument()
+    expect(api.sent('POST', '/api/v1/listings/search')).toHaveLength(0)
+  })
+
   it('never sends more days of use than the most, whatever is typed', async () => {
     // Found by the owner on 2026-11-18: 999 days were sent, the server refused them, the
     // page said "this offer is no longer available", and every other offer said the
