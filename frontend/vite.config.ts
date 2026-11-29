@@ -26,6 +26,9 @@ export default defineConfig(({ command, mode }) => {
       // when every test file runs at once on a busy laptop. It then fails for a reason
       // that has nothing to do with what it checks (as `asyncUtilTimeout` in the setup).
       testTimeout: 15_000,
+      // The component tests live next to their pages. e2e/ holds Playwright's tests,
+      // which drive a real browser against the running stack (`npm run e2e`).
+      include: ['src/**/*.test.{ts,tsx}'],
     },
   }
 })

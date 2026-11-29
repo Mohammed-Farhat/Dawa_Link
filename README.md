@@ -79,6 +79,7 @@ docker compose up -d postgres
 | Install | `npm install` |
 | Tests | `npm test` |
 | Lint and type check | `npm run lint` and `npm run typecheck` |
+| End-to-end tests in a real browser, against the running stack | `npm run e2e` (see `frontend/e2e/README.md`) |
 | Run with live reload | `npm run dev` (stop the `web` container first: `docker compose stop web`) |
 | Regenerate the API types | `npm run gen:api` |
 

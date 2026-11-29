@@ -1,6 +1,6 @@
 # DawaLink: Build Plan and Progress
 
-**Updated:** 2026-11-24 · **Status:** 🟡 living: updated at the end of every build step.
+**Updated:** 2026-11-29 · **Status:** 🟡 living: updated at the end of every build step.
 
 This is the one place that says **what is built, what comes next, and what was left for later**. A new session reads it to continue exactly where the last one stopped. Decisions stay in the [decision log](00_decision_log.md); this file only tracks the build.
 
@@ -1199,6 +1199,14 @@ The owner asked whether anything about the agent was left from the two reviews o
 **Not fixed, on purpose:** a guard on a claimed watch or ask (one near-honest sentence in 1,170 conversations; it would refuse honest replies). BLD-D55's wording is corrected.
 
 **Left:** see §4.
+
+### After step 9: end-to-end tests in a real browser (2026-11-29) ✅
+
+UI-D11 planned "a few Playwright flows for the demo scenarios" (bonus B-8); none existed. `frontend/e2e/` now drives a real browser against the running local stack, with the assistant off (no cost): a client signs up, confirms the email from mailpit and logs in; searches, reserves, sees the ticket and Home, and cancels; the pharmacy finds two orders at the counter, hands one over and marks the other not available, and the client's tickets follow; an admin logs in with the authenticator code and approves a waiting pharmacy, which then sees its counter; with the assistant off the chat says so and Search still answers. Nine tests on a computer's size, the two search tests also at a phone's.
+
+**How:** `npm run e2e` inside `frontend/` (`frontend/e2e/README.md`). Every word a test looks for comes from `src/strings/en.ts`. What a test is about is done in the browser; what it only needs (a waiting pharmacy, a confirmed email) is set up through the API with the website's `Origin`. The tests log in as the demo clients, because the API allows 5 sign-ups an hour from one address (R-AU5); the admin's test needs an admin made with `create_admin` and is skipped without one. Vitest now reads only `src/`, so `npm test` never picks up a Playwright file. No app code changed.
+
+**Found on the way, not changed:** the [Picked up] test accepts a confirmation step if one appears (the open UI pull request adds one).
 
 ## 4. Left for a later step
 
