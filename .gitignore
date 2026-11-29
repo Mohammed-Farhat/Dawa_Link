@@ -53,3 +53,7 @@ eval/results/*_rev*/
 # Review and evaluation reports that list weaknesses: the repository is public, they stay
 # on the laptop (decision log BLD-D46)
 local_reports/
+
+# Playwright end-to-end runs (frontend/e2e): reports and failure traces, made locally.
+frontend/e2e-report/
+frontend/e2e-results/

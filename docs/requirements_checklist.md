@@ -106,7 +106,7 @@ The owner chose a simple setup (`12` INF-D3, INF-D14). Practices marked ✖ aren
 | B-5 | Advanced AgentOps | Langfuse: traces, cost, latency, prompt versions | ⏳ |
 | B-6 | DevSecOps | Not pursued: GitHub secret scanning only, on by default | ✖ |
 | B-7 | Reproducible deployment | Docker and Alembic migrations, run by hand; no infrastructure as code | ⏳ |
-| B-8 | Advanced testing | API contract tests ✅ (walked routes, random requests); a red-team suite (E4: built, development results); a small load check on the laptop, not a load test | 🟡 |
+| B-8 | Advanced testing | API contract tests ✅ (walked routes, random requests); end-to-end tests in a real browser ✅ (Playwright, `frontend/e2e/`: sign-up, search and reserve, the pharmacy's counter, the admin's approval, the assistant switched off; desktop and phone sizes); a red-team suite (E4: built, development results); a small load check on the laptop, not a load test | 🟡 |
 | B-9 | Production monitoring | CloudWatch logs, the AWS budget and admin alerts (AS-10); no CloudWatch alarms | ⏳ |
 | B-10 | Controlled evolution | Versioned prompts, model as config, evaluation results per version, feature flags (e.g. early release on/off for comparisons) | ⏳ |
 
