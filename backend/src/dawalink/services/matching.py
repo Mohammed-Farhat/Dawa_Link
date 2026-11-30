@@ -1,9 +1,14 @@
 """Matching: who gets available stock that several clients wait for (docs/04 R-PRI, ADR-003).
 
 **First come, first served.** The claim that started waiting first chooses first; ties are
-broken by the claim's ID, so the same claims and stock always give the same result
-(INV-17). Nothing here reads anything a client, the agent or an admin could use to change
-that order, because no such thing is stored.
+broken by the claim's ID, so the same claims, stock and open cards always give the same
+result (INV-17). Nothing here reads anything a client, the agent or an admin could use to
+change that order, because no such thing is stored.
+
+One thing besides claims and stock is read: the card a request item's own client can
+still tap (R-PRI7). Its units are that claim's turn already, so it is not offered them a
+second time. A card stands only for its own client's claim and only for boxes that claim
+could be offered, so it moves nobody ahead of anybody.
 
 Matching takes an advisory lock per medicine group and then client and item locks, so it
 never starts inside a transaction that already holds such locks. Services call `defer`,
@@ -23,7 +28,7 @@ from dawalink.domain.geo import Point
 from dawalink.domain.limits import limit_reached_by
 from dawalink.domain.orders import OrderSource
 from dawalink.domain.state_machine import Actor
-from dawalink.services import catalog, travel
+from dawalink.services import catalog, needs, travel
 from dawalink.services.context import Tx
 from dawalink.services.search import Box, visible_boxes
 from dawalink.services.travel import Location
@@ -74,9 +79,27 @@ def location_of(tx: Tx, claim: Claim) -> Location | None:
 
 def _best_box(tx: Tx, claim: Claim, boxes: list[Box], skipped: set[uuid.UUID]) -> Box | None:
     """The best box this claim may be offered: within reach, lasting, affordable (R-PRI2)."""
+    in_reach, travels = _may_be_offered(tx, claim, boxes, skipped)
+    if not in_reach:
+        return None
+    return min(
+        in_reach,
+        key=lambda box: (
+            travels[box.pharmacy_id].car_min,
+            box.price_lbp,
+            box.expiry_date,
+            str(box.item_id),
+        ),
+    )
+
+
+def _may_be_offered(
+    tx: Tx, claim: Claim, boxes: list[Box], skipped: set[uuid.UUID]
+) -> tuple[list[Box], dict[uuid.UUID, Any]]:
+    """The boxes this claim may be offered, and the road times to their pharmacies."""
     location = location_of(tx, claim)
     if location is None:
-        return None
+        return [], {}
     # The medicine the claim is for, under every catalog row that carries its name: another
     # box size is the same medicine (Q38). Never another brand: only a pharmacist can say
     # it suits the client (R-C10).
@@ -91,18 +114,30 @@ def _best_box(tx: Tx, claim: Claim, boxes: list[Box], skipped: set[uuid.UUID]) -
         and box.choice(claim.days_of_use).days
     ]
     travels = travel.travel_to(tx, location, list({box.pharmacy_id for box in usable}))
-    in_reach = [box for box in usable if travel.within_reach(travels[box.pharmacy_id])]
-    if not in_reach:
-        return None
-    return min(
-        in_reach,
-        key=lambda box: (
-            travels[box.pharmacy_id].car_min,
-            box.price_lbp,
-            box.expiry_date,
-            str(box.item_id),
-        ),
-    )
+    return [box for box in usable if travel.within_reach(travels[box.pharmacy_id])], travels
+
+
+def _on_own_card(
+    tx: Tx, claim: Claim, group: str, boxes: list[Box], skipped: set[uuid.UUID]
+) -> tuple[int, dict[uuid.UUID, int]]:
+    """A request item's claim and the card its client can still tap (R-PRI7).
+
+    Returns how many of the claim's missing units are on such a card, and, box by box,
+    the units of them this claim could have been offered itself. Those are **its turn
+    already**: it isn't offered them a second time, and nobody who waits behind it is
+    offered them while the card is good, exactly as when they were held for it as an
+    offer. The order of the line doesn't move: a card only ever stands for its own
+    client's claim, and a box the claim could not be offered is kept from nobody.
+    """
+    carded = needs.on_own_cards(tx, claim, {box.item_id: box.qty_available for box in boxes})
+    if not carded:
+        return 0, {}
+    units = sum(carded.values())
+    if _skip_reason(tx, claim, group, units) is not None:
+        # A client who can't reserve now can't tap the card either: it stands for nothing.
+        return 0, {}
+    its_own = {box.item_id for box in _may_be_offered(tx, claim, boxes, skipped)[0]}
+    return units, {box: qty for box, qty in carded.items() if box in its_own}
 
 
 def _skip_reason(tx: Tx, claim: Claim, group: str, units: int) -> str | None:
@@ -185,8 +220,6 @@ def run_for_group(tx: Tx, group: str) -> int:
                 Order.source.in_(MATCHING_SOURCES),
             )
         ).first()
-        if on_matching_path is not None or claim.qty_missing < 1:
-            continue
         skipped = set(
             tx.session.execute(
                 select(ClaimSkip.inventory_item_id).where(
@@ -194,17 +227,28 @@ def run_for_group(tx: Tx, group: str) -> int:
                 )
             ).scalars()
         )
+        # What its client can already reserve with a tap is this claim's turn (R-PRI7):
+        # it waits for the rest only, and the card's units are off the shelf for this
+        # claim and for the ones behind it.
+        on_card, its_turn = _on_own_card(tx, claim, group, boxes, skipped)
+        if its_turn:
+            boxes = [
+                _with_available(b, b.qty_available - its_turn.get(b.item_id, 0)) for b in boxes
+            ]
+        wanted = claim.qty_missing - on_card
+        if on_matching_path is not None or wanted < 1:
+            continue
         box = _best_box(tx, claim, boxes, skipped)
         if box is None:
             continue
-        units = min(claim.qty_missing, box.qty_available)
+        units = min(wanted, box.qty_available)
         result = allocate(
             box.qty_available,
             [
                 WaitingClaim(
                     str(claim.id),
                     claim.created_at,
-                    claim.qty_missing,
+                    wanted,
                     _skip_reason(tx, claim, group, units),
                 )
             ],

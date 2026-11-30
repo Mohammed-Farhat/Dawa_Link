@@ -17,7 +17,7 @@
   - **the box must last the client's days of use**, from the chosen pickup day; no fixed minimum before expiry.
 
 **Numbers:** `04_domain_rules.md` §5 is the source of truth; numbers here are summaries.
-**Timeline:** no internal deadlines. We're done when **every course requirement is satisfied**. The only fixed date is the **live demo on 2026-11-30**.
+**Timeline:** no internal deadlines. We're done when **every course requirement is satisfied**. The only fixed date is the **presentation and defense on Saturday 2026-12-05** (postponed from 2026-11-30).
 
 ---
 

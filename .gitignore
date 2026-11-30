@@ -53,3 +53,6 @@ eval/results/*_rev*/
 # Review and evaluation reports that list weaknesses: the repository is public, they stay
 # on the laptop (decision log BLD-D46)
 local_reports/
+
+# The course's grading notes: the owner's own copy, never public (the owner, 2026-12-01)
+Project_Grading.md

@@ -70,7 +70,9 @@ class TestCatalogSearch:
         """R-C6, INV-6."""
         tramal = product(world, "Tramal", controlled=True)
 
-        assert catalog.search_products(world.tx(), "tramal") == catalog.ProductSearch([], [])
+        # Never the product, never a close name: only that it is not sold here (FA-59).
+        found = catalog.search_products(world.tx(), "tramal")
+        assert found == catalog.ProductSearch([], [], not_sold=True)
         with pytest.raises(ServiceError) as refused:
             catalog.allowed_product(world.tx(), tramal)
         assert refused.value.code is Code.PRODUCT_NOT_ALLOWED

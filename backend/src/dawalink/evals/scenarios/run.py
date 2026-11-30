@@ -363,7 +363,7 @@ def main() -> None:
     parser.add_argument("--model", required=True, help="the agent's Claude model (paid)")
     parser.add_argument("--effort", default="medium", choices=("low", "medium", "high"))
     parser.add_argument("--client-model", help="the model that plays the client (paid)")
-    parser.add_argument("--judge-model", help="the model that judges; none: no judge")
+    parser.add_argument("--judge-model", help="the model that judges; left out: no judge")
     parser.add_argument("--max-usd", type=Decimal, required=True, help="the most it may cost")
     parser.add_argument("--lang", default="all", choices=("all", *LANGS))
     parser.add_argument("--only", help="only these scenarios: 'find.rx_clear,team.reply'")

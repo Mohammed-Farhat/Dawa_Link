@@ -90,6 +90,10 @@ class CaseState(BaseModel):
     # chat: shown, never proposed for reserving unless the client asks for it (R-C10).
     asked_product_ids: list[uuid.UUID] = Field(default_factory=list)
     plans: dict[str, PlanRef] = Field(default_factory=dict)
+    # The catalog's last word in this chat was "DawaLink doesn't carry this medicine"
+    # (R-C6). Until the next search that answers something else, replies show no quick
+    # replies: beside that answer they read as "take this instead" (FA-59).
+    not_sold_here: bool = False
     # Kept for conversations stored before 2026-11-23. Nothing reads it: where a client's
     # ask for a person stands comes from the escalations table (`escalations.person_ask`).
     escalated: bool = False
@@ -199,6 +203,7 @@ def for_model(state: CaseState) -> dict[str, Any]:
             "shown_listing_ids",
             "asked_product_ids",
             "plans",
+            "not_sold_here",
             "followups_used",
             "read_up_to",
             "escalated",

@@ -327,9 +327,13 @@ def refuse_without_a_catalog(connection: Connection) -> None:
     if not stockable:
         raise NoCatalogYet(
             "Demo mode is on but the catalog is empty, so no demo pharmacy was created: "
-            "they would have no stock, for good. Build the catalog (python -m "
-            "dawalink.ops.build_catalog, docs/12 §7) and run this again, or set "
-            "DEMO_MODE=false."
+            "they would have no stock, for good. The catalog is not in the repository: it "
+            "is built from the Ministry's public files. Inside backend/, run the three "
+            "commands of the README's section 'The medicine catalog' (python -m "
+            "dawalink.ops.fetch_moph --date <list date>, then fetch_otc_list, then "
+            "build_catalog), build the images again (docker compose build: the catalog "
+            "file is copied into the backend image) and start again. Or set "
+            "DEMO_MODE=false in .env to start with no demo data."
         )
 
 

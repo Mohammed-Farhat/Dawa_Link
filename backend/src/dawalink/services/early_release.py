@@ -268,6 +268,16 @@ def request_early_release(
         raise ServiceError(
             Code.CLAIM_NOT_ACTIVE, "This need isn't waiting any more.", state=claim.state
         )
+    # What the client can already reserve with a tap isn't asked for (R-PRI7): a release
+    # for all of it, beside the card, would be more than the need.
+    wanted = needs.left_to_find(tx, claim)
+    if wanted < 1:
+        raise ServiceError(
+            Code.CLAIM_NOT_ACTIVE,
+            "Everything this need still misses is on a card the client can tap. "
+            "Nothing more to ask a pharmacy for now.",
+            state=claim.state,
+        )
     product = catalog.allowed_product(tx, claim.product_id)
     open_requests = tx.session.execute(
         select(func.count())
@@ -302,7 +312,7 @@ def request_early_release(
         client_id=claim.client_id,
         claim_id=claim.id,
         product_id=claim.product_id,
-        qty=claim.qty_missing,
+        qty=wanted,
         idempotency_key=idempotency_key,
     )
     tx.session.add(request)
@@ -405,9 +415,11 @@ def accept_ask(
             ),
         )
     ).first()
+    # What is on the client's own card is not missing any more (R-PRI7).
+    wanted = needs.left_to_find(tx, claim)
     covered = (
         claim.state not in ("ACTIVE", "OFFER_PENDING")
-        or claim.qty_missing < 1
+        or wanted < 1
         or request.state != "OPEN"
         or client.status != "ACTIVE"
         or already_offered is not None
@@ -426,14 +438,14 @@ def accept_ask(
     if not is_valid_acceptance(
         qty=qty,
         price_lbp=price_lbp,
-        qty_missing=claim.qty_missing,
+        qty_missing=wanted,
         private_available=item.qty_on_hand - item.qty_reserved,
         public_price_lbp=product.public_price_lbp,
     ):
         raise ServiceError(
             Code.UNITS_INVALID,
             "Units must be between 1 and what the client still needs and you have.",
-            needed=claim.qty_missing,
+            needed=wanted,
         )
     ask.accepted_qty, ask.accepted_price_lbp = qty, price_lbp
     _move_ask(tx, ask, AskState.ACCEPTED, Actor.PHARMACY, units=qty, price_lbp=price_lbp)

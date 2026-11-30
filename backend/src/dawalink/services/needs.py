@@ -9,7 +9,13 @@ request item itself. Orders change; this module makes the need follow:
 Once a request is closed, later events are recorded on the orders only (R-RQ9), with one
 exception: a box lost at the pharmacy before the request's six hours are over opens the
 request again (R-RQ12).
+
+A request item's claim also knows the **card its client can still tap**: the units on it
+are that client's turn already, so the claim waits only for the rest (R-PRI5).
 """
+
+import uuid
+from collections.abc import Mapping
 
 from sqlalchemy import case, func, select
 
@@ -18,6 +24,7 @@ from dawalink.db.models import (
     EarlyReleaseAsk,
     EarlyReleaseRequest,
     Order,
+    Proposal,
     RequestItem,
     SourcingRequest,
 )
@@ -39,8 +46,11 @@ from dawalink.domain.requests import (
     may_reopen,
 )
 from dawalink.domain.state_machine import Actor
+from dawalink.domain.vocabulary import ProposalKind
 from dawalink.services import audit, events
 from dawalink.services.context import Tx
+
+RESERVING_CARDS = (ProposalKind.RESERVE.value, ProposalKind.RESERVE_GROUP.value)
 
 
 def _locked_item(tx: Tx, order: Order) -> RequestItem | None:
@@ -159,6 +169,69 @@ def _locked_claim(tx: Tx, order: Order) -> Claim | None:
     return tx.session.execute(
         select(Claim).where(condition).with_for_update().execution_options(populate_existing=True)
     ).scalar()
+
+
+def on_own_cards(
+    tx: Tx, claim: Claim, available: Mapping[uuid.UUID, int] | None = None
+) -> dict[uuid.UUID, int]:
+    """The units of a request item that sit on a card its client can still tap, box by
+    box (R-PRI5).
+
+    Seen in the scenario evaluation (2026-11-24): a client wanted 3 boxes and a shelf had
+    2. The agent showed a card for the 2 and started waiting for the item; the claim
+    counted all 3 as missing, took the 2 as an offer, and the card's tap was refused.
+
+    Only a card made for this very item counts, never a watch's, and a line counts only
+    as far as its box still has units: a card stays open after its box is gone, and the
+    claim must not stand aside for units that are not there. Two cards for the same box
+    are two ways to the same units, so the larger one counts, not their sum.
+
+    `available`: what each box has left, when the caller already knows (matching, in the
+    middle of a round). Otherwise it is read here.
+    """
+    if claim.request_item_id is None:
+        return {}
+    cards = tx.session.execute(
+        select(Proposal.payload).where(
+            Proposal.client_id == claim.client_id,
+            Proposal.kind.in_(RESERVING_CARDS),
+            Proposal.used_at.is_(None),
+            Proposal.expires_at > tx.now,
+        )
+    ).scalars()
+    units: dict[uuid.UUID, int] = {}
+    for payload in cards:
+        for line in payload.get("items") or [payload]:
+            if line.get("request_item_id") != str(claim.request_item_id):
+                continue
+            box = uuid.UUID(line["listing_id"])
+            units[box] = max(units.get(box, 0), int(line["qty"]))
+    if not units:
+        return {}
+    if available is None:
+        from dawalink.services.search import visible_boxes
+
+        seen = visible_boxes(tx, item_ids=list(units))
+        available = {box.item_id: box.qty_available for box in seen}
+    # Never more than the claim misses, whatever the cards say; in a fixed order, so the
+    # same cards always count the same way (INV-17).
+    counted: dict[uuid.UUID, int] = {}
+    room = claim.qty_missing
+    for box in sorted(units, key=str):
+        qty = min(units[box], available.get(box, 0), room)
+        if qty > 0:
+            counted[box] = qty
+            room -= qty
+    return counted
+
+
+def left_to_find(tx: Tx, claim: Claim, carded: Mapping[uuid.UUID, int] | None = None) -> int:
+    """How many units this claim still waits for: what it misses, less what its client
+    can already reserve with a tap (`on_own_cards`). One number for matching and for the
+    asks to pharmacies, so that an offer and a card never add up to more than the need."""
+    if carded is None:
+        carded = on_own_cards(tx, claim)
+    return max(0, claim.qty_missing - sum(carded.values()))
 
 
 def lock_claim(tx: Tx, claim_id: object) -> Claim:
