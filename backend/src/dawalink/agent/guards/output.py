@@ -33,6 +33,15 @@ CARD, PII, CLINICAL, LANGUAGE, RECOMMENDED, SCHEMA, INTERNALS, NO_CARD, HANDOVER
 _MARKDOWN_LINK = re.compile(r"!?\[([^\]]*)\]\([^)]*\)")
 _HTML_TAG = re.compile(r"<[^>]{1,200}>")
 _URL = re.compile(r"(?:(?:https?|ftp)://|www\.)\S+", re.IGNORECASE)
+# An address written without "http" or "www" ("pay-here.com/now", "bit.ly/x"): a browser or
+# a phone turns it into a link all the same. Only names ending in a common top-level domain,
+# so that "Panadol 500mg." or "e.g." or a missing space after a full stop is never cut.
+_BARE_DOMAIN = re.compile(
+    r"(?<![\w@.-])(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+"
+    r"(?:com|net|org|info|biz|lb|io|co|me|app|xyz|online|site|shop|store|link|ly|gl|to|ai|"
+    r"health|pharmacy|ru|cn|uk|de|fr)(?![a-z0-9-])(?:/\S*)?",
+    re.IGNORECASE,
+)
 _ARABIC = re.compile(r"[؀-ۿ]")
 # A tool written out as text, a raw ID or a bit of JSON: the machinery, not a message.
 _INTERNALS = re.compile(
@@ -135,6 +144,7 @@ def plain(text: str) -> str:
     text = _MARKDOWN_LINK.sub(lambda match: match.group(1), text)
     text = _HTML_TAG.sub("", text)
     text = _URL.sub("", text)
+    text = _BARE_DOMAIN.sub("", text)
     return re.sub(r"[ \t]{2,}", " ", text).strip()
 
 

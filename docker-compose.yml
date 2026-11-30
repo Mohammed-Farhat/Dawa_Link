@@ -107,7 +107,7 @@ services:
       test: ["CMD", "python", "-m", "dawalink.worker.alive"]
       interval: 30s
       timeout: 5s
-      retries: 1
+      retries: 2
       # The heartbeat is written after the first pass; until then there is nothing to read.
       start_period: 60s
 

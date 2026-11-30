@@ -156,6 +156,27 @@ class TestAMessageAndItsAnswer:
         assert page["location"] == {"source": "shared", "label": "Your location"}
         assert later.json()["messages"] == []
 
+    def test_the_page_reads_further_back_with_before_seq(self, chat: Chat) -> None:
+        """A chat longer than one page was cut at its newest messages, with no way back."""
+        http = chat.api.http(reply("First answer."), reply("Second answer."))
+        chat.say(http, "first")
+        chat.say(http, "second")
+
+        newest = http.get(chat.path(), params={"limit": 2}, headers=chat.headers).json()
+        first_shown = newest["messages"][0]["seq"]
+        before = http.get(
+            chat.path(), params={"before_seq": first_shown, "limit": 2}, headers=chat.headers
+        ).json()
+        nothing_before = http.get(
+            chat.path(), params={"before_seq": before["messages"][0]["seq"]}, headers=chat.headers
+        ).json()
+
+        assert [m["text"] for m in newest["messages"]] == ["second", "Second answer."]
+        assert [m["text"] for m in before["messages"]] == ["first", "First answer."]
+        assert nothing_before["messages"] == []
+        both = http.get(chat.path(), params={"before_seq": 9, "after_seq": 1}, headers=chat.headers)
+        assert (both.status_code, code_of(both)) == (422, "VALIDATION_ERROR")
+
     def test_the_agents_own_events_are_never_sent_to_the_client(self, chat: Chat) -> None:
         http = chat.api.http()
         with chat.api.world.as_owner():
@@ -380,9 +401,12 @@ class TestTappingACard:
 
         again = http.post(f"/api/v1/proposals/{card}/execute", json={}, headers=chat.headers | KEY)
 
-        assert (again.status_code, code_of(again)) == (409, "PROPOSAL_USED")
+        # The answer to the first tap may have been lost: the second gives back the same
+        # reservation, and reserves nothing more.
+        assert again.status_code == 200
         active = http.get("/api/v1/reservations", headers=chat.headers).json()
         assert len(active["items"]) == 1
+        assert [made["id"] for made in again.json()["reservations"]] == [active["items"][0]["id"]]
 
     def test_a_tap_needs_its_key(self, chat: Chat) -> None:
         http = chat.api.http(*chat.reserve_turn())

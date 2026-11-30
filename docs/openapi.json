@@ -10593,7 +10593,7 @@
     },
     "/api/v1/conversations/{conversation_id}/messages": {
       "get": {
-        "description": "The messages after `after_seq`, oldest first. With `after_seq=0`, the newest ones.\n\nThis is what an open chat or request page asks for every few seconds (API-D7).",
+        "description": "The messages after `after_seq`, oldest first. With `after_seq=0`, the newest ones.\n\nThis is what an open chat or request page asks for every few seconds (API-D7).\n`before_seq` reads further back: the `limit` messages just before it, oldest first. A\nchat or a thread longer than one page was cut at its newest 50, with no way back.",
         "operationId": "read_messages",
         "parameters": [
           {
@@ -10615,6 +10615,18 @@
               "maximum": 2147483647,
               "minimum": 0,
               "title": "After Seq",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "before_seq",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 2147483647,
+              "minimum": 0,
+              "title": "Before Seq",
               "type": "integer"
             }
           },
@@ -13247,7 +13259,7 @@
     },
     "/api/v1/proposals/{proposal_id}/execute": {
       "post": {
-        "description": "The client tapped an agent card. Everything is checked again as if it were new\n(R-AG7): the card holds no authority, only what to try.\n\nA card works once, so a second tap of the same card answers `PROPOSAL_USED`.",
+        "description": "The client tapped an agent card. Everything is checked again as if it were new\n(R-AG7): the card holds no authority, only what to try.\n\nA card works once. A second tap gives back what the first made while it still stands\n(its answer may have been lost on the way), and answers `PROPOSAL_USED` after that.",
         "operationId": "execute_proposal",
         "parameters": [
           {

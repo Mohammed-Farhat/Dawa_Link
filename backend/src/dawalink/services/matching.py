@@ -16,7 +16,15 @@ from typing import Any
 import structlog
 from sqlalchemy import func, or_, select, text
 
-from dawalink.db.models import Claim, ClaimSkip, ClientProfile, District, Order, Product
+from dawalink.db.models import (
+    Claim,
+    ClaimSkip,
+    ClientProfile,
+    District,
+    InventoryItem,
+    Order,
+    Product,
+)
 from dawalink.domain.allocation import WaitingClaim, allocate
 from dawalink.domain.claims import ClaimState
 from dawalink.domain.geo import Point
@@ -121,9 +129,38 @@ def _skip_reason(tx: Tx, claim: Claim, group: str, units: int) -> str | None:
     return None
 
 
+def _own_cards(
+    tx: Tx, claim: Claim, boxes: list[Box], on_cards: dict[uuid.UUID, int]
+) -> tuple[list[Box], int]:
+    """The shelf as this claim sees it, and the units its client's own cards already cover.
+
+    The boxes on the client's open [Reserve] cards are kept for that tap; the units they
+    hold of this medicine count as covered, so that the client is never offered the same
+    need twice. Nobody else's view changes: priority is untouched (R-PRI).
+    """
+    if not on_cards:
+        return boxes, 0
+    the_medicine = catalog.same_brand(tx, claim.product_id)
+    products = dict(
+        tx.session.execute(
+            select(InventoryItem.id, InventoryItem.product_id).where(
+                InventoryItem.id.in_(list(on_cards))
+            )
+        ).all()
+    )
+    covered = sum(units for item, units in on_cards.items() if products.get(item) in the_medicine)
+    seen = [
+        _with_available(box, max(0, box.qty_available - on_cards.get(box.item_id, 0)))
+        if box.item_id in on_cards
+        else box
+        for box in boxes
+    ]
+    return seen, covered
+
+
 def run_for_group(tx: Tx, group: str) -> int:
     """Offers this group's visible stock to its waiting claims. Returns the offers made."""
-    from dawalink.services import orders
+    from dawalink.services import orders, proposals
 
     # One allocator per medicine group at a time (FR-13).
     tx.session.execute(
@@ -169,6 +206,7 @@ def run_for_group(tx: Tx, group: str) -> int:
     boxes = visible_boxes(tx, item_ids=list(items))
 
     made = 0
+    cards: dict[uuid.UUID, dict[uuid.UUID, int]] = {}
     for seen in waiting:
         claim = tx.session.execute(
             select(Claim)
@@ -194,17 +232,23 @@ def run_for_group(tx: Tx, group: str) -> int:
                 )
             ).scalars()
         )
-        box = _best_box(tx, claim, boxes, skipped)
+        if claim.client_id not in cards:
+            cards[claim.client_id] = proposals.open_card_units(tx, claim.client_id)
+        shelf, covered = _own_cards(tx, claim, boxes, cards[claim.client_id])
+        wanted = claim.qty_missing - covered
+        if wanted < 1:
+            continue
+        box = _best_box(tx, claim, shelf, skipped)
         if box is None:
             continue
-        units = min(claim.qty_missing, box.qty_available)
+        units = min(wanted, box.qty_available)
         result = allocate(
             box.qty_available,
             [
                 WaitingClaim(
                     str(claim.id),
                     claim.created_at,
-                    claim.qty_missing,
+                    wanted,
                     _skip_reason(tx, claim, group, units),
                 )
             ],

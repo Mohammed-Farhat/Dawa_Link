@@ -12,7 +12,7 @@ from typing import Any
 import pytest
 
 from dawalink.agent.chat import post_client_message
-from dawalink.agent.llm import LLMRefused, LLMUnavailable, UserText
+from dawalink.agent.llm import LLMRefused, LLMRejected, LLMUnavailable, UserText
 from dawalink.agent.llm.scripted import ScriptedModel, call, reply
 from dawalink.agent.pending import PendingTurns
 from dawalink.agent.tracing import TurnTrace
@@ -258,8 +258,9 @@ class TestBudgetsAndTheBreaker:
 
     def test_three_failed_turns_open_the_breaker_for_two_minutes(self, scene: Scene) -> None:
         """N-38, FX-1."""
-        for _ in range(3):
+        for _ in range(2):
             assert scene.turn(DOWN, DOWN, DOWN).outcome == "fallback"
+        assert scene.another_clients_turn(DOWN, DOWN, DOWN).outcome == "fallback"
 
         blocked = scene.turn(reply("Hello"))
         scene.world.later(minutes=2, seconds=1)
@@ -281,6 +282,16 @@ class TestBudgetsAndTheBreaker:
             assert (declined.status, declined.outcome) == (Status.DONE, "guardrail_blocked")
 
         someone_else = scene.turn(reply("Hello"))
+
+        assert (someone_else.status, someone_else.text) == (Status.DONE, "Hello")
+
+    def test_one_client_alone_never_opens_it(self, scene: Scene) -> None:
+        """10 TH-56: a request the provider refuses for what one conversation sent (a 400)
+        fails only that client's turns; they must not switch the assistant off for all."""
+        for _ in range(5):
+            assert scene.turn(LLMRejected("BadRequestError (400)")).outcome == "fallback"
+
+        someone_else = scene.another_clients_turn(reply("Hello"))
 
         assert (someone_else.status, someone_else.text) == (Status.DONE, "Hello")
 
@@ -468,6 +479,22 @@ class TestATurnThatIsNoLongerWanted:
 
         assert (done, model.seen) == (0, [])
         assert scene.conversation(thread).pending_turn_at is None
+
+    def test_a_chat_put_away_meanwhile_calls_no_model(self, scene: Scene) -> None:
+        """R-AU10: the client deleted the account (or opened a new chat) between the message
+        and the turn. The chat is archived; the turn says nothing and costs nothing."""
+        scene.say("I need Augmentin")
+        with scene.world.as_owner():
+            scene.world.connection.exec_driver_sql(
+                "UPDATE conversations SET status = 'ARCHIVED' WHERE id = %s", (scene.chat,)
+            )
+
+        result = run_turn(scene.agent(reply("Hello.")), scene.chat, runs_in="chat")
+
+        assert result.status is Status.NOTHING
+        assert scene.model.seen == []
+        assert scene.conversation(scene.chat).turn_lease_until is None
+        assert scene.world.one("SELECT count(*) FROM agent_runs") == (0,)
 
     def test_a_chat_turn_with_nothing_new_to_answer_does_nothing(self, scene: Scene) -> None:
         scene.turn(reply("Hello."))

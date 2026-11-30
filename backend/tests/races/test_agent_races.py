@@ -8,10 +8,11 @@ import uuid
 from typing import Any
 
 from dawalink.agent.turn import turn_is_done
+from dawalink.db.models import User
 from dawalink.domain.vocabulary import ProposalKind
-from dawalink.services import conversations, events, proposals
+from dawalink.services import account_deletion, conversations, events, proposals
 from dawalink.services.context import Tx
-from dawalink.services.errors import Code, ServiceError
+from dawalink.services.errors import ServiceError
 from dawalink.services.events import Decision
 from dawalink.services.proposals import CardText
 from tests.db.factories import TODAY
@@ -88,8 +89,60 @@ class TestACardTappedTwice:
 
         results = arena.together(tap, tap, hold="proposals")
 
-        refused = [result for result in results if isinstance(result, ServiceError)]
-        assert [error.code for error in refused] == [Code.PROPOSAL_USED]
+        # The second waits for the card's lock, then gives back what the first made.
+        assert not [result for result in results if isinstance(result, ServiceError)]
+        assert len({result.orders[0].id for result in results}) == 1
         row = arena.one("SELECT qty_reserved FROM inventory_items WHERE id = :i", i=item)
         assert row.qty_reserved == 1
         assert arena.one("SELECT count(*) AS n FROM orders WHERE client_id = :c", c=client).n == 1
+
+
+class TestATapWhileTheAccountIsDeleted:
+    def test_one_waits_for_the_other_and_neither_deadlocks(
+        self, arena: Arena, monkeypatch: Any
+    ) -> None:
+        """docs/05 §6: both take the client's profile first. The tap used to lock the card
+        first, and "delete my account" the profile and then the cards: at the same instant
+        each could wait for the other until the database broke one off."""
+        client = arena.make.client()
+        chat = arena.make.conversation(client_id=client)
+        item = arena.make.item(days_left=60, qty_on_hand=3)
+        card = arena.run(
+            lambda tx: (
+                proposals.create(
+                    tx,
+                    conversation_id=chat,
+                    client_id=client,
+                    kind=ProposalKind.RESERVE,
+                    payload={
+                        "listing_id": str(item),
+                        "qty": 1,
+                        "price_lbp_shown": PRICE,
+                        "pickup_day": TODAY.isoformat(),
+                        "days_of_use": 1,
+                        "request_item_id": None,
+                    },
+                    card=CardText("A box", []),
+                    run_id=None,
+                ).id
+            )
+        )
+        # The password's check is the login's own business, tested there.
+        monkeypatch.setattr(
+            account_deletion.auth,
+            "confirm_password",
+            lambda tx, user_id, _: tx.session.get(User, user_id),
+        )
+
+        results = arena.together(
+            lambda tx: proposals.execute(tx, client_id=client, proposal_id=card),
+            lambda tx: account_deletion.delete_own_account(tx, client, password="x"),
+            hold="client_profiles",
+        )
+
+        # No deadlock: whichever came first, the other saw what it left. A tap after the
+        # deletion is refused (the card expired); a deletion after the tap cancels the box.
+        assert not any("deadlock" in str(result).lower() for result in results)
+        assert results[1] is True
+        left = arena.one("SELECT qty_reserved FROM inventory_items WHERE id = :i", i=item)
+        assert left.qty_reserved == 0

@@ -181,7 +181,7 @@ def made_in_run(tx: Tx, run_id: uuid.UUID) -> bool:
     return made is not None
 
 
-def _own_open(tx: Tx, client_id: uuid.UUID, proposal_id: uuid.UUID) -> Proposal:
+def _own(tx: Tx, client_id: uuid.UUID, proposal_id: uuid.UUID) -> Proposal:
     proposal = tx.session.execute(
         select(Proposal)
         .where(Proposal.id == proposal_id)
@@ -190,13 +190,90 @@ def _own_open(tx: Tx, client_id: uuid.UUID, proposal_id: uuid.UUID) -> Proposal:
     ).scalar()
     if proposal is None or proposal.client_id != client_id:
         raise ServiceError(Code.NOT_FOUND, "Unknown card.")
+    return proposal
+
+
+def _check_open(tx: Tx, proposal: Proposal) -> None:
     if proposal.used_at is not None:
         raise ServiceError(Code.PROPOSAL_USED, "This card's button was already used.")
     if proposal.expires_at <= tx.now or _put_away(tx, proposal):
         raise ServiceError(
             Code.PROPOSAL_EXPIRED, "This option has expired; ask the assistant for fresh options."
         )
-    return proposal
+
+
+def open_card_units(tx: Tx, client_id: uuid.UUID) -> dict[uuid.UUID, int]:
+    """The units on this client's [Reserve] cards that can still be tapped, by box.
+
+    Matching leaves them alone for this client while the card is good (N-30): the agent
+    proposed what a shelf has and waited for the rest, and the claim for the rest used to
+    be offered the very boxes of the card, whose tap was then refused. Once the card is
+    tapped, expires or is put away, the boxes are anyone's again, as before.
+    """
+    rows = tx.session.execute(
+        select(Proposal.kind, Proposal.payload)
+        .join(Conversation, Conversation.id == Proposal.conversation_id)
+        .where(
+            Proposal.client_id == client_id,
+            Proposal.used_at.is_(None),
+            Proposal.expires_at > tx.now,
+            Proposal.kind.in_((ProposalKind.RESERVE.value, ProposalKind.RESERVE_GROUP.value)),
+            Conversation.status == "ACTIVE",
+        )
+    ).all()
+    units: dict[uuid.UUID, int] = {}
+    for kind, payload in rows:
+        group = kind == ProposalKind.RESERVE_GROUP.value
+        for line in (payload.get("items") or []) if group else [payload]:
+            item = uuid.UUID(str(line["listing_id"]))
+            units[item] = units.get(item, 0) + int(line["qty"])
+    return units
+
+
+def _key(proposal: Proposal) -> str:
+    """The idempotency key of what a card's tap makes: one order, or `key:N` for each order of
+    a plan's card (`orders.reserve`), or the request it starts."""
+    return f"proposal:{proposal.id}"
+
+
+def made_orders(tx: Tx, proposal: Proposal) -> list[Order]:
+    """The reservations a used card made, in the order they were made."""
+    key = _key(proposal)
+    return list(
+        tx.session.execute(
+            select(Order)
+            .where(
+                Order.client_id == proposal.client_id,
+                (Order.idempotency_key == key) | Order.idempotency_key.startswith(f"{key}:"),
+            )
+            .order_by(Order.idempotency_key)
+        ).scalars()
+    )
+
+
+def _again(tx: Tx, proposal: Proposal) -> Executed | None:
+    """A second tap of a card that worked: what the first tap made, if it still stands.
+
+    The answer to the first tap can be lost (the phone's connection dropped as it came). The
+    client taps again and used to read "already used" about a reservation they had in fact
+    made. Only what is still as the tap left it is given back: a reservation since cancelled
+    or a request since ended is "already used", as before.
+    """
+    kind = ProposalKind(proposal.kind)
+    if kind in (ProposalKind.RESERVE, ProposalKind.RESERVE_GROUP):
+        made = made_orders(tx, proposal)
+        if made and all(order.state == "RESERVED" for order in made):
+            return Executed(kind, orders=made)
+    elif kind is ProposalKind.REQUEST_SUMMARY:
+        request = tx.session.execute(
+            select(SourcingRequest).where(
+                SourcingRequest.client_id == proposal.client_id,
+                SourcingRequest.idempotency_key == _key(proposal),
+            )
+        ).scalar()
+        if request is not None and request.state == "OPEN":
+            return Executed(kind, request=request)
+    return None
 
 
 def _order_source(tx: Tx, proposal: Proposal) -> OrderSource:
@@ -243,10 +320,17 @@ def execute(
     If it is refused, nothing changed and the card stays usable (the transaction is rolled
     back by the caller). A card works once.
     """
-    proposal = _own_open(tx, client_id, proposal_id)
+    # The client's profile is the first lock (docs/05 §6), before the card's: "delete my
+    # account" holds the profile and then expires the cards, and a tap that held the card
+    # first could deadlock with it at the same instant.
+    clients.profile(tx, client_id, lock=True)
+    proposal = _own(tx, client_id, proposal_id)
+    if proposal.used_at is not None and (again := _again(tx, proposal)) is not None:
+        return again
+    _check_open(tx, proposal)
     kind = ProposalKind(proposal.kind)
     payload = proposal.payload
-    key = f"proposal:{proposal.id}"
+    key = _key(proposal)
     done = Executed(kind)
 
     if kind is ProposalKind.RESERVE:
@@ -289,6 +373,7 @@ def execute(
         raise ServiceError(
             Code.VALIDATION_ERROR,
             "This card reserves nothing: call the pharmacy and ask the pharmacist first.",
+            reason="RESERVES_NOTHING",
         )
     else:
         # No tool creates an "accept offer" card: offers are system cards with their own
@@ -399,7 +484,11 @@ def _start_request(tx: Tx, client_id: uuid.UUID, proposal: Proposal, key: str) -
         home = clients.home(tx, client_id)
         location = home.location if home is not None else None
     if location is None:
-        raise ServiceError(Code.VALIDATION_ERROR, "Share your location or choose a district first.")
+        raise ServiceError(
+            Code.VALIDATION_ERROR,
+            "Share your location or choose a district first.",
+            reason="LOCATION_NEEDED",
+        )
     return requests.create_request(
         tx,
         client_id=client_id,

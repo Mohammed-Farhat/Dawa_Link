@@ -13,7 +13,7 @@ import { usePublicConfig } from '../client/data'
 import { Link } from 'react-router-dom'
 
 import { SEARCH_MAX, type StockSort, usePharmacy, useStock } from './data'
-import { StockOrder } from './InventoryPage'
+import { StockFailed, StockOrder } from './InventoryPage'
 
 const s = strings.pharmacy.listing
 const stockWords = strings.pharmacy.stock
@@ -64,7 +64,8 @@ export function ListingsPage() {
           }}
         />
         <StockOrder sort={sort} onSort={(chosen) => paging.choose('sort', chosen === 'expiry' ? null : chosen)} />
-        {listed.pending && <Placeholder height={160} />}
+        {listed.failure ? <StockFailed failure={listed.failure} onRetry={listed.retry} /> : null}
+        {listed.pending && !listed.failure && <Placeholder height={160} />}
         {listed.loaded && items.length === 0 && !listed.total && (
           <div className="empty">{typed.trim() ? stockWords.noneFound : s.none}</div>
         )}

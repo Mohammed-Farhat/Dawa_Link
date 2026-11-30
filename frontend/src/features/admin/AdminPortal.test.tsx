@@ -286,15 +286,15 @@ describe('An admin corrects a pharmacy (AS-4)', () => {
     expect(await within(edit).findByText(strings.errors.VALIDATION_ERROR)).toBeInTheDocument()
   })
 
-  it("never lets a text grow past the API's bound (A#35)", async () => {
+  it("never lets a text grow past what the rule takes (A#35)", async () => {
     adminApi()
     renderApp(<AppRoutes />, { path: `/admin/pharmacies/${PHARMACY_ID}` })
 
     const edit = await screen.findByRole('region', { name: one.edit })
-    expect(within(edit).getByLabelText(d.name)).toHaveAttribute('maxlength', '120')
+    expect(within(edit).getByLabelText(d.name)).toHaveAttribute('maxlength', '60')
     expect(within(edit).getByLabelText(d.license)).toHaveAttribute('maxlength', '40')
     expect(within(edit).getByLabelText(d.phone)).toHaveAttribute('maxlength', '30')
-    expect(within(edit).getByLabelText(d.address)).toHaveAttribute('maxlength', '300')
+    expect(within(edit).getByLabelText(d.address)).toHaveAttribute('maxlength', '200')
   })
 
   it('asks for a look at the pin of a pharmacy that moved, and notes it (Q45)', async () => {

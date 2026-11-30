@@ -20,10 +20,18 @@ export function useDistricts() {
   })
 }
 
+/** How often a reservation still to pick up is read again while its page is open: the
+ * pharmacy presses [Picked up] or [Not available] on its own screen, and the client's
+ * must follow without a reload. Only while the page is visible (TanStack's default). */
+const WAITING_REFRESH_MS = 10_000
+/** The same for the list of reservations to pick up (Home, My medicines). */
+const ACTIVE_REFRESH_MS = 30_000
+
 export function useReservations(view: 'active' | 'history') {
   return useQuery({
     queryKey: ['reservations', view],
     queryFn: () => unwrap(api.GET('/api/v1/reservations', { params: { query: { view } } })),
+    refetchInterval: view === 'active' ? ACTIVE_REFRESH_MS : false,
   })
 }
 
@@ -37,6 +45,9 @@ export function useReservation(id: string) {
         }),
       ),
     retry: false,
+    // A ticket open at the counter: once the pharmacist presses [Picked up], it says so
+    // (it used to stay "Show this at the counter", with [Cancel this reservation]).
+    refetchInterval: (query) => (query.state.data?.state === 'RESERVED' ? WAITING_REFRESH_MS : false),
   })
 }
 

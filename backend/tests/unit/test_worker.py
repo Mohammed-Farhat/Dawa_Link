@@ -1,5 +1,6 @@
 """The clock check loop and its heartbeat (docs/04 R-T10; FX-13)."""
 
+import os
 import threading
 import time
 import uuid
@@ -18,7 +19,7 @@ from dawalink.domain.numbers import (
 )
 from dawalink.worker import alive
 from dawalink.worker.__main__ import run_until_stopped
-from dawalink.worker.heartbeat import beat, is_alive
+from dawalink.worker.heartbeat import agent_heartbeat_file, beat, is_alive, worker_is_alive
 from dawalink.worker.loop import ClockCheck
 from tests.conftest import logged
 
@@ -203,3 +204,62 @@ def test_the_health_check_command_reports_through_its_exit_code(
         alive.main()
 
     assert finished.value.code == exit_code
+
+
+class TestTheAgentTurnsHeartbeat:
+    """The agent turns' loop beats after every turn, and the health check reads it."""
+
+    def test_each_turn_beats_also_one_that_failed(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        beats: list[str] = []
+
+        def a_turn(_: Any, conversation_id: uuid.UUID, **__: Any) -> TurnResult:
+            if conversation_id == waiting[1][0]:
+                raise RuntimeError("a bug run_turn didn't close")
+            return TurnResult(Status.DONE)
+
+        pending = PendingTurns(cast(Agent, object()), after_each_turn=lambda: beats.append("beat"))
+        waiting = [(uuid.uuid4(), False), (uuid.uuid4(), False), (uuid.uuid4(), False)]
+        monkeypatch.setattr(pending, "due", lambda: waiting)
+        monkeypatch.setattr(pending_module, "run_turn", a_turn)
+
+        pending.run_pending_turns()
+
+        assert beats == ["beat", "beat", "beat"]
+
+    def test_a_heartbeat_that_cannot_be_written_never_fails_a_turn(
+        self, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        def no_disk() -> None:
+            raise OSError("read-only file system")
+
+        pending = PendingTurns(cast(Agent, object()), after_each_turn=no_disk)
+        monkeypatch.setattr(pending, "due", lambda: [(uuid.uuid4(), False)])
+        monkeypatch.setattr(pending_module, "run_turn", lambda *_, **__: TurnResult(Status.DONE))
+
+        pending.run_pending_turns()
+
+        assert logged(caplog, "agent_heartbeat_not_written")
+
+    def test_without_agent_turns_the_clock_check_decides(self, tmp_path: Path) -> None:
+        heartbeat = tmp_path / "heartbeat"
+        beat(heartbeat)
+
+        assert worker_is_alive(heartbeat)
+
+    def test_a_hung_agent_turn_makes_the_worker_unhealthy(self, tmp_path: Path) -> None:
+        heartbeat = tmp_path / "heartbeat"
+        agent_file = agent_heartbeat_file(heartbeat)
+        beat(agent_file)
+        written_at = agent_file.stat().st_mtime
+        beat(heartbeat)
+        clock_beat = heartbeat.stat().st_mtime
+
+        assert worker_is_alive(heartbeat, now=max(written_at, clock_beat))
+        # The clock check still beats, the agent's loop stopped long ago.
+        later = written_at + CLOCK_CHECK_LATE_AFTER_S + 1
+        os.utime(heartbeat, (later, later))
+        assert not worker_is_alive(heartbeat, now=later)
+
+    def test_a_turn_ends_well_inside_the_time_the_check_allows(self) -> None:
+        """One turn ends within N-37, so a working agent loop always beats in time."""
+        assert TURN_TIME_LIMIT_WORKER_S < CLOCK_CHECK_LATE_AFTER_S

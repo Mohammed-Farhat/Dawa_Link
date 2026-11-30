@@ -688,3 +688,36 @@ describe('The assistant', () => {
     expect(screen.queryByRole('log')).not.toBeInTheDocument()
   })
 })
+
+describe('A long chat', () => {
+  it('reads further back on demand, and keeps every message it has seen', async () => {
+    // 50 shown (the API's page): the first 10 were cut, with no way back.
+    const all = Array.from({ length: 60 }, (_, n) => message(n + 1, n % 2 ? 'agent' : 'client', `line ${n + 1}`))
+    const shown = { now: all.slice(10) }
+    const api = chatApi(shown, {
+      [`GET ${MESSAGES}`]: (call: { path: string }) =>
+        call.path.includes('before_seq=11') ? page(all.slice(0, 10)) : page(shown.now),
+    })
+    renderApp(<AppRoutes />, { path: '/assistant' })
+    const user = userEvent.setup()
+
+    expect(await screen.findByText('line 60')).toBeInTheDocument()
+    expect(screen.queryByText('line 1')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: s.showEarlier }))
+
+    expect(await screen.findByText('line 1')).toBeInTheDocument()
+    expect(screen.getByText('line 60')).toBeInTheDocument()
+    expect(api.sent('GET', `${MESSAGES}?before_seq=11`)).toHaveLength(1)
+    // Fewer than a page came back: there is nothing earlier.
+    expect(screen.queryByRole('button', { name: s.showEarlier })).not.toBeInTheDocument()
+  })
+
+  it('offers nothing earlier for a chat that fits on one page', async () => {
+    chatApi({ now: [QUESTION, REPLY] })
+    renderApp(<AppRoutes />, { path: '/assistant' })
+
+    expect(await screen.findByText('Here it is.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: s.showEarlier })).not.toBeInTheDocument()
+  })
+})

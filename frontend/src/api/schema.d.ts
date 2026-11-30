@@ -1026,6 +1026,8 @@ export interface paths {
          * @description The messages after `after_seq`, oldest first. With `after_seq=0`, the newest ones.
          *
          *     This is what an open chat or request page asks for every few seconds (API-D7).
+         *     `before_seq` reads further back: the `limit` messages just before it, oldest first. A
+         *     chat or a thread longer than one page was cut at its newest 50, with no way back.
          */
         get: operations["read_messages"];
         put?: never;
@@ -1827,7 +1829,8 @@ export interface paths {
          * @description The client tapped an agent card. Everything is checked again as if it were new
          *     (R-AG7): the card holds no authority, only what to try.
          *
-         *     A card works once, so a second tap of the same card answers `PROPOSAL_USED`.
+         *     A card works once. A second tap gives back what the first made while it still stands
+         *     (its answer may have been lost on the way), and answers `PROPOSAL_USED` after that.
          */
         post: operations["execute_proposal"];
         delete?: never;
@@ -6460,6 +6463,7 @@ export interface operations {
         parameters: {
             query?: {
                 after_seq?: number;
+                before_seq?: number;
                 limit?: number;
             };
             header?: {

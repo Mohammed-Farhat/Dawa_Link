@@ -203,6 +203,21 @@ describe("A request's page", () => {
     expect(screen.queryByRole('button', { name: r.cancel })).not.toBeInTheDocument()
   })
 
+  it('says an expired card in a closed request expired, without "ask for fresh options"', async () => {
+    // Nobody can be asked any more: the box to write in is gone with the request.
+    requestApi({
+      [`GET /api/v1/requests/${REQUEST_ID}`]: { ...REQUEST, state: 'CLOSED', outcome: 'PARTIAL' },
+      [`GET ${MESSAGES}`]: page(
+        [message(1, 'agent', null, { cards: [{ ...RESERVE_CARD, state: 'expired', action_label: null }] })],
+        { conversation_id: THREAD_ID, kind: 'request', request_id: REQUEST_ID },
+      ),
+    })
+    renderApp(<AppRoutes />, { path: `/requests/${REQUEST_ID}` })
+
+    expect(await screen.findByText(strings.chat.expiredEarlier)).toBeInTheDocument()
+    expect(screen.queryByText(strings.chat.expired)).not.toBeInTheDocument()
+  })
+
   it("shows a medicine whose offer waits for the client's tap in amber (B#17)", async () => {
     requestApi()
     renderApp(<AppRoutes />, { path: `/requests/${REQUEST_ID}` })

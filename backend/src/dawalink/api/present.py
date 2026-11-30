@@ -422,7 +422,14 @@ def _proposal_card(tx: Tx, proposal: Proposal, lbp_per_usd: Decimal | None) -> c
         action_label=ACTION_LABEL.get(kind),
         selectable_items=items,
         call_number=proposals.call_number(tx.session, proposal),
-        data={},
+        # A used [Reserve] card names what it reserved, so that the chat says "Reserved"
+        # only while one of them still waits: it kept saying so after a cancel.
+        data=(
+            {"reservation_ids": [str(order.id) for order in proposals.made_orders(tx, proposal)]}
+            if kind in (ProposalKind.RESERVE, ProposalKind.RESERVE_GROUP)
+            and proposal.used_at is not None
+            else {}
+        ),
         box=_card_box(stored.get("box"), lbp_per_usd),
     )
 

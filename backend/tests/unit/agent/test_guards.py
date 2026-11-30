@@ -196,6 +196,14 @@ class TestPlainText:
             ("![x](https://evil.example/pixel.png) hello", "x hello"),
             ("<b>Reserved</b> <img src=x onerror=1>", "Reserved"),
             ("Pharmacy A, 8 min by car", "Pharmacy A, 8 min by car"),
+            # An address with no "http" or "www" is still a link on a phone.
+            ("Pay at pay-here.com/now to keep it", "Pay at to keep it"),
+            ("Details: bit.ly/x9", "Details:"),
+            ("Call DawaLink-Help.COM today", "Call today"),
+            # Not addresses: a strength, an abbreviation, a missed space, a decimal, an email's
+            # own handling stays the redactor's.
+            ("Panadol 500mg. Take the box.Then go", "Panadol 500mg. Take the box.Then go"),
+            ("e.g. Concor 2.5 mg, Dr.Ali", "e.g. Concor 2.5 mg, Dr.Ali"),
         ],
     )
     def test_links_images_and_html_are_removed(self, text: str, expected: str) -> None:

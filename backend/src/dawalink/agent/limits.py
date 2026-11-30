@@ -88,23 +88,26 @@ def breaker_open(tx: Tx) -> bool:
     A turn that only ran out of its own time, with no model call failing, isn't counted
     (`TIME_LIMIT`): its time went elsewhere (a slow routing service, a slow database), and
     switching the assistant off for everyone would not bring it back (A#25).
+
+    The failures must come from at least two clients. A provider that is down, or a credit
+    that ran out, fails everyone's turns; a request the provider refuses for one
+    conversation alone (a 400 about what that conversation sent) fails only that client's,
+    and one client must never switch the assistant off for everybody (`10` TH-56). The
+    provider answers both with the same 400, so the status alone can't tell them apart.
     """
-    ended = (
-        tx.session.execute(
-            select(AgentRun.ended_at)
-            .where(
-                AgentRun.outcome == RunOutcome.FALLBACK.value,
-                AgentRun.ended_at.is_not(None),
-                ~AgentRun.guardrails.contains([TIME_LIMIT]),
-            )
-            .order_by(AgentRun.ended_at.desc())
-            .limit(BREAKER_FAILURES)
+    ended = tx.session.execute(
+        select(AgentRun.ended_at, Conversation.client_id)
+        .outerjoin(Conversation, Conversation.id == AgentRun.conversation_id)
+        .where(
+            AgentRun.outcome == RunOutcome.FALLBACK.value,
+            AgentRun.ended_at.is_not(None),
+            ~AgentRun.guardrails.contains([TIME_LIMIT]),
         )
-        .scalars()
-        .all()
-    )
-    failed = [moment for moment in ended if moment is not None]
-    if len(failed) < BREAKER_FAILURES:
+        .order_by(AgentRun.ended_at.desc())
+        .limit(BREAKER_FAILURES)
+    ).all()
+    failed = [moment for moment, _ in ended if moment is not None]
+    if len(failed) < BREAKER_FAILURES or len({client for _, client in ended}) < 2:
         return False
     newest, oldest = failed[0], failed[-1]
     return newest - oldest <= BREAKER_WINDOW and tx.now < newest + BREAKER_OPEN_FOR

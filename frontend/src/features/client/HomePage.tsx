@@ -106,10 +106,10 @@ export function HomePage() {
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span className="today__when">
-                {order.deadline ? s.pickUpBy(dayAndClock(order.deadline, now)) : order.status_text}
+                {order.deadline ? s.pickUpBy(dayClockInSentence(order.deadline, now)) : order.status_text}
               </span>
               <span className="today__what">
-                {order.product.name} × {order.qty} · {order.pharmacy.name}, {order.pharmacy.district}
+                {order.product.name}{"\u00a0×\u00a0"}{order.qty} · {order.pharmacy.name}, {order.pharmacy.district}
               </span>
             </div>
             <Link to={`/reservations/${order.id}`} className="pill-button pill-button--white">
@@ -142,7 +142,7 @@ export function HomePage() {
           <Link key={watch.id} to="/medicines" className="tile">
             <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span className="tile__title">
-                {watch.product.name} × {watch.qty}
+                {watch.product.name}{"\u00a0×\u00a0"}{watch.qty}
               </span>
               <span className="tile__hint">
                 {watch.state === 'OFFER_PENDING'

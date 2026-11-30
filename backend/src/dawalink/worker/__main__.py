@@ -21,6 +21,7 @@ from dawalink.observability.logging import configure_logging
 from dawalink.services.clock import AppClock
 from dawalink.services.clock_check import ClockTasks
 from dawalink.services.email import EmailSender, LogSender, SmtpSender
+from dawalink.worker.heartbeat import agent_heartbeat_file, beat
 from dawalink.worker.loop import ClockCheck, ClockTask
 
 log = structlog.get_logger(__name__)
@@ -122,17 +123,17 @@ def main() -> None:
         # at a time, each on another conversation, so that one slow turn doesn't keep the
         # other clients waiting (A#30). Each ends within its time limit (N-37), inside
         # the wait for a clean stop.
-        pending = PendingTurns(agent, at_once=AGENT_TURNS_AT_ONCE)
+        agent_heartbeat = agent_heartbeat_file(settings.worker_heartbeat_file)
+        pending = PendingTurns(
+            agent, at_once=AGENT_TURNS_AT_ONCE, after_each_turn=lambda: beat(agent_heartbeat)
+        )
 
         def run_agent_turns() -> None:
             pending.run_pending_turns(stop)
 
-        loops["agent-turns"] = ClockCheck(
-            (run_agent_turns,),
-            settings.worker_heartbeat_file.with_name(
-                settings.worker_heartbeat_file.name + "-agent"
-            ),
-        )
+        # The pass beats too, so a quiet worker with nothing to answer stays alive; a
+        # turn that hangs past its limit stops the beats, and ECS restarts the worker.
+        loops["agent-turns"] = ClockCheck((run_agent_turns,), agent_heartbeat)
     clean = run_until_stopped(loops, stop)
     log.info("worker_stopped", clean=clean)
     if not clean:

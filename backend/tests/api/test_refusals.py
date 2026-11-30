@@ -10,6 +10,7 @@ docs/06 promises (§9: every code has a test that triggers it; docs/09 FA-19, FA
 import uuid
 from typing import Any
 
+from dawalink.db.models import ClientProfile, Conversation
 from dawalink.domain.numbers import (
     DAILY_TOKEN_BUDGET_PER_CLIENT,
     MAX_OPEN_ORDERS,
@@ -92,6 +93,34 @@ class TestAClientsLimits:
 
         assert (answer.status_code, code_of(answer)) == (409, "LIMIT_OPEN_REQUESTS")
         assert scene.world.one("SELECT count(*) FROM sourcing_requests") == (MAX_OPEN_REQUESTS,)
+
+
+class TestACardRefusedByARule:
+    """A tap refused by a rule names it in `details.reason`, so the website can say which
+    rule in its own words: "Some fields are missing or invalid" meant nothing on a card."""
+
+    def test_start_sourcing_with_no_location_at_all_says_so(self, api: Api, scene: Scene) -> None:  # noqa: F811
+        card = scene.tool(
+            "prepare_request_summary",
+            items=[{"product_id": scene.augmentin, "qty": 1, "days_of_use": 7}],
+            alternatives_ok=False,
+        )
+        # The chat's location is gone (purged, or never shared) and the profile has no home.
+        talk = scene.world.session.get_one(Conversation, scene.chat)
+        talk.loc_lat = talk.loc_lon = talk.loc_source = talk.loc_area_id = None
+        profile = scene.world.session.get_one(ClientProfile, scene.client)
+        profile.district_id = profile.home_area_id = profile.home_lat = profile.home_lon = None
+        scene.world.session.flush()
+
+        answer = api.http().post(
+            f"/api/v1/proposals/{card['proposal_id']}/execute",
+            json={},
+            headers=api.token(scene.client) | a_tap(),
+        )
+
+        assert (answer.status_code, code_of(answer)) == (422, "VALIDATION_ERROR")
+        assert answer.json()["error"]["details"]["reason"] == "LOCATION_NEEDED"
+        assert scene.world.one("SELECT count(*) FROM sourcing_requests") == (0,)
 
 
 class TestTheAssistantsDailyBudget:

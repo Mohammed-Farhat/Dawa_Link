@@ -13,7 +13,7 @@ import pytest
 from dawalink.agent.llm import LLMRefused, ModelReply, Prompt, ToolResults
 from dawalink.agent.llm.scripted import call, calls, reply, say
 from dawalink.agent.turn import Status
-from dawalink.services import proposals
+from dawalink.services import orders, proposals
 from dawalink.services.errors import Code, ServiceError
 from tests.agent.conftest import Scene
 from tests.db.factories import TODAY
@@ -363,9 +363,22 @@ class TestATap:
         assert scene.messages()[-1].cards[0]["template"] == "reserved"
 
     def test_a_card_works_once(self, scene: Scene) -> None:
-        """FA-23."""
+        """FA-23. A second tap reserves nothing more: it gives back what the first made,
+        whose answer may have been lost on the way (a phone that dropped its connection)."""
         card = self.card(scene)
-        tap(scene, card)
+        first = tap(scene, card)
+
+        again = tap(scene, card)
+
+        assert [order.id for order in again.orders] == [order.id for order in first.orders]
+        assert scene.world.one("SELECT count(*) AS n FROM orders").n == 1
+
+    def test_a_card_whose_reservation_ended_is_used(self, scene: Scene) -> None:
+        """Once what the tap made no longer stands, a second tap says the card was used: it
+        never reserves again, and never claims a reservation that was cancelled."""
+        card = self.card(scene)
+        made = tap(scene, card).orders[0]
+        orders.cancel_by_client(scene.world.tx(), scene.client, made.id)
 
         assert refused(scene, card).code is Code.PROPOSAL_USED
         assert scene.world.one("SELECT count(*) AS n FROM orders").n == 1

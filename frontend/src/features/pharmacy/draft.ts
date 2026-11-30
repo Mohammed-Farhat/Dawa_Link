@@ -125,10 +125,13 @@ export function bodyOf(draft: Draft): Schemas['PharmacyDetails'] {
   }
 }
 
-/** The API's bounds on a pharmacy's details (api/schemas/accounts.py): a longer text is
- * never sent, so it is never refused for its length (A#35). The admin's correction uses
- * them too. */
-export const DETAIL_MAX = { name: 120, license: 40, phone: 30, address: 300 } as const
+/** How much can be typed in a pharmacy's details. The name and the address are the
+ * rule's own (`NAME_MAX`, `ADDRESS_MAX` in domain/pharmacy_details.py): the form let 120
+ * and 300 be typed, and the server then refused anything past 60 and 200. The licence and
+ * the phone keep the API's wider bounds (api/schemas/pharmacy.py): their spaces and dashes
+ * are removed before they are counted. A longer text is never sent (A#35). The admin's
+ * correction uses them too. */
+export const DETAIL_MAX = { name: 60, license: 40, phone: 30, address: 200 } as const
 
 /** The longest batch the API takes once its spaces are tidied (`BATCH_MAX` in
  * domain/pharmacy_details.py). */

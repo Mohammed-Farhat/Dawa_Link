@@ -86,8 +86,13 @@ from dawalink.domain.numbers import (
     TURN_TIME_LIMIT_CHAT_S,
     TURN_TIME_LIMIT_WORKER_S,
 )
-from dawalink.domain.vocabulary import EscalationReason, RunOutcome, TurnTrigger
-from dawalink.services import conversations, escalations, proposals
+from dawalink.domain.vocabulary import (
+    ConversationStatus,
+    EscalationReason,
+    RunOutcome,
+    TurnTrigger,
+)
+from dawalink.services import clients, conversations, escalations, proposals
 from dawalink.services.context import Tx, unit_of_work
 from dawalink.services.escalations import AskState
 from dawalink.services.travel import RoutingService
@@ -229,10 +234,25 @@ def _load_context(graph_state: _State) -> _State:
             if work.runs_in == "worker":
                 _try_again_later(tx, conversation, counted=False)
             return graph_state
+        out_of_turns = bool(
+            conversation.request_id and limits.too_many_turns(tx, conversation.request_id)
+        )
+        if out_of_turns:
+            # Handed to a person below, which locks the client's profile: the first lock,
+            # before the conversation's lease (docs/05 §6). Taken the other way round, it
+            # could deadlock with the client's own tap or a deletion at the same instant.
+            clients.profile(tx, conversation.client_id, lock=True)
         if not conversations.take_lease(tx, conversation.id, work.owner):
             work.result = TurnResult(Status.BUSY)
             return graph_state
         tx.session.refresh(conversation)
+        if conversation.status != ConversationStatus.ACTIVE.value:
+            # Put away since the turn was asked for: the client deleted the account (R-AU10)
+            # or started a new chat. An earlier chat is never written in, and a model call
+            # for someone who is gone would only be paid for and then purged.
+            conversations.release_lease(conversation, work.owner)
+            work.result = TurnResult(Status.NOTHING)
+            return graph_state
         if limits.over_daily_budget(tx, conversation.client_id):
             until = limits.midnight(tx)
             if work.runs_in == "worker":
@@ -240,7 +260,7 @@ def _load_context(graph_state: _State) -> _State:
             conversations.release_lease(conversation, work.owner)
             work.result = TurnResult(Status.BUDGET, RunOutcome.BUDGET_EXCEEDED, until=until)
             return graph_state
-        if conversation.request_id and limits.too_many_turns(tx, conversation.request_id):
+        if out_of_turns:
             _hand_to_a_person(tx, conversation, "This request used all of its agent turns.")
             conversations.release_lease(conversation, work.owner)
             work.result = TurnResult(Status.HANDED_OVER)
@@ -967,6 +987,17 @@ def _lost(graph_state: _State) -> _State:
 # --- The fallback: the model can't be reached ------------------------------------------
 
 
+def _client_first(tx: Tx, conversation_id: uuid.UUID) -> None:
+    """Locks the client's profile before the conversation, in a worker turn's closing
+    transaction: its fourth failure hands the conversation to a person, which locks the
+    profile, and the profile is always the first lock (docs/05 §6)."""
+    client_id = tx.session.execute(
+        select(Conversation.client_id).where(Conversation.id == conversation_id)
+    ).scalar()
+    if client_id is not None:
+        clients.profile(tx, client_id, lock=True)
+
+
 def _try_again_later(tx: Tx, conversation: Conversation, *, counted: bool) -> None:
     """A worker turn that couldn't run is tried again: after 1, 5 and 15 minutes (SM-12).
 
@@ -1032,6 +1063,8 @@ def _fallback(graph_state: _State) -> _State:
     if isinstance(work.failure, OutOfTime) and limits.TIME_LIMIT not in work.guardrails:
         work.guardrails.append(limits.TIME_LIMIT)
     with unit_of_work(work.agent.sessions, work.agent.clock) as tx:
+        if work.runs_in == "worker":
+            _client_first(tx, work.conversation_id)
         conversation = conversations.locked(tx, work.conversation_id)
         _finish_run(tx, work, RunOutcome.FALLBACK)
         if conversations.holds_lease(tx, conversation, work.owner):
@@ -1112,6 +1145,8 @@ def _crashed(work: _Work) -> None:
     work.result = TurnResult(Status.UNAVAILABLE, RunOutcome.ERROR, run_id=work.run_id)
     try:
         with unit_of_work(work.agent.sessions, work.agent.clock) as tx:
+            if work.runs_in == "worker":
+                _client_first(tx, work.conversation_id)
             conversation = conversations.locked(tx, work.conversation_id)
             if work.loaded is not None:
                 _finish_run(tx, work, RunOutcome.ERROR)
