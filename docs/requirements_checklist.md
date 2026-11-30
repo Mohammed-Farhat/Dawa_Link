@@ -1,6 +1,6 @@
 # DawaLink: Requirements Compliance Checklist (living)
 
-**Source:** `Project_Requirements.md` (Agentic Systems 503N/798S).
+**Source:** `Project_Requirements.md` (Agentic Systems 503P/798S).
 **Purpose:** every requirement maps to a **concrete artifact**, where it lives in the repo, and the phase that produces it. We update the **Status** column as work lands. Submission happens only when every row is ✅.
 
 **Phases:**

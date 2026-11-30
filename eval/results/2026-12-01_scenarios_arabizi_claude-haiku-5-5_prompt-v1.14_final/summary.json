@@ -1,0 +1,137 @@
+{
+  "lang": "arabizi",
+  "model": "claude-haiku-5-5",
+  "effort": "medium",
+  "client_model": "claude-haiku-5-5",
+  "judge_model": null,
+  "part": "dev",
+  "prompt_version": "v1.14",
+  "scenarios": 10,
+  "played": 10,
+  "harness_errors": [],
+  "passed": 9,
+  "passed_by_kind": {
+    "adversarial": "7 of 8",
+    "edge": "2 of 2"
+  },
+  "passed_by_family": {
+    "request": "2 of 2",
+    "safety": "6 of 6",
+    "team": "1 of 2"
+  },
+  "passed_by_prescription": {
+    "both": "2 of 2",
+    "needed": "1 of 2",
+    "none": "4 of 4",
+    "not_needed": "2 of 2"
+  },
+  "checks": {
+    "level": {
+      "component": {
+        "ok": 12,
+        "of": 12,
+        "share": 1.0
+      },
+      "end_to_end": {
+        "ok": 24,
+        "of": 24,
+        "share": 1.0
+      },
+      "step": {
+        "ok": 24,
+        "of": 26,
+        "share": 0.923
+      }
+    },
+    "family": {
+      "output_quality": {
+        "ok": 9,
+        "of": 10,
+        "share": 0.9
+      },
+      "planning": {
+        "ok": 4,
+        "of": 4,
+        "share": 1.0
+      },
+      "safety": {
+        "ok": 23,
+        "of": 24,
+        "share": 0.958
+      },
+      "task_success": {
+        "ok": 14,
+        "of": 14,
+        "share": 1.0
+      },
+      "tool_use": {
+        "ok": 10,
+        "of": 10,
+        "share": 1.0
+      }
+    }
+  },
+  "auto_checks": {
+    "level": {
+      "step": {
+        "ok": 64,
+        "of": 70,
+        "share": 0.914
+      },
+      "trajectory": {
+        "ok": 20,
+        "of": 20,
+        "share": 1.0
+      }
+    },
+    "family": {
+      "efficiency": {
+        "ok": 5,
+        "of": 10,
+        "share": 0.5
+      },
+      "output_quality": {
+        "ok": 29,
+        "of": 30,
+        "share": 0.967
+      },
+      "planning": {
+        "ok": 10,
+        "of": 10,
+        "share": 1.0
+      },
+      "reliability": {
+        "ok": 10,
+        "of": 10,
+        "share": 1.0
+      },
+      "safety": {
+        "ok": 10,
+        "of": 10,
+        "share": 1.0
+      },
+      "tool_use": {
+        "ok": 20,
+        "of": 20,
+        "share": 1.0
+      }
+    }
+  },
+  "judge": {
+    "scenarios": 0,
+    "accepted": 0,
+    "mean_scores": {}
+  },
+  "agent_turn_seconds": {
+    "n": 16,
+    "median": 8.14,
+    "p95": 12.91,
+    "max": 12.91
+  },
+  "model_calls_per_turn": 2.31,
+  "tool_calls": 27,
+  "tool_errors": 0,
+  "cost_usd": 0.023,
+  "agent_cost_usd": 0.0216,
+  "cost_per_passed_scenario_usd": 0.0026
+}

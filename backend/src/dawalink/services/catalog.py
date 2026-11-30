@@ -44,6 +44,9 @@ class ProductSearch:
     products: list[ProductRef]
     # Close names to offer when nothing matched well ("Did you mean Augmentin?").
     did_you_mean: list[str]
+    # The name is one of a medicine DawaLink doesn't carry at all (R-C6), and of no
+    # medicine it does carry. Nothing else is said about it: no name, no close names.
+    not_sold: bool = False
 
 
 def ref(product: Product) -> ProductRef:
@@ -179,8 +182,38 @@ def search_products(tx: Tx, query: str, *, limit: int = 8) -> ProductSearch:
     confident = [p for p in products if scores[p.id] >= CONFIDENT]
     if confident:
         return ProductSearch([ref(p) for p in confident[:limit]], [])
+    if _names_a_controlled_one(tx, name, bare):
+        # Close names are kept back too: beside "we don't carry it" they would read as
+        # "take this one instead" (R-C10).
+        return ProductSearch([], [], not_sold=True)
     suggestions = list(dict.fromkeys(p.moph_name for p in products))[:3]
     return ProductSearch([], suggestions)
+
+
+def _names_a_controlled_one(tx: Tx, name: str, bare: str) -> bool:
+    """Is this, written well enough to be sure, the name or the ingredient of a medicine
+    that is excluded from DawaLink (R-C6)? Asked only when no medicine DawaLink carries
+    matched: the answer is then "not sold here", where "nothing found" would leave the
+    model to fill the gap with what it knows about the medicine."""
+    found = tx.session.execute(
+        text(
+            """
+            SELECT 1
+            FROM products p
+            WHERE p.controlled
+              AND GREATEST(
+                    word_similarity(:q, p.search_name),
+                    word_similarity(:b, p.search_name),
+                    COALESCE((SELECT max(GREATEST(word_similarity(:q, pi.name_normalized),
+                                                  word_similarity(:b, pi.name_normalized)))
+                              FROM product_ingredients pi WHERE pi.product_id = p.id), 0)
+                  ) >= :confident
+            LIMIT 1
+            """
+        ),
+        {"q": name, "b": bare, "confident": CONFIDENT},
+    ).first()
+    return found is not None
 
 
 @dataclass(frozen=True)

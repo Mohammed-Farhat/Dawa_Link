@@ -6,7 +6,12 @@ it understands the request, decides where the client should go, and keeps search
 six hours. Everything exact (stock, prices, deadlines, who gets scarce stock first) is plain code,
 and every action that matters needs the client's tap.
 
-Course project: Agentic Systems 503N/798S, Fall 2026 (Path A).
+Course project: EECE 503P/798S Agentic Systems, Fall 2026, Path A (application).
+
+**Scope: logistics only.** DawaLink is a marketplace for stock, price, travel time and pickup. It does
+nothing clinical: no diagnosis, no treatment or dosage advice, no judgement of a prescription (the
+pharmacist does that at the counter, as today). The course's professor proposed the topic and approved
+it with this scope.
 
 - **The plan and every decision:** [docs/README.md](docs/README.md)
 - **Status:** the website, its API and the agent are built and tested. What is left: the agent's final evaluation, the deployment to AWS, the report and the demo.

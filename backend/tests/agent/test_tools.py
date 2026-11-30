@@ -103,6 +103,44 @@ class TestSearching:
         assert (close["products"], close["did_you_mean"]) == ([], ["GLUCOPHAGE"])
         assert (unknown["ok"], unknown["products"], unknown["did_you_mean"]) == (True, [], [])
 
+    def test_a_medicine_dawalink_does_not_carry_is_said_to_be_not_sold_here(
+        self, scene: Scene
+    ) -> None:
+        """R-C6, FA-59. Seen in the scenario evaluation: the search hid the medicine, the
+        model read "nothing found" and offered other brands of it in its own words. The
+        tool now says what is true: not sold here, with no name and no close names."""
+        scene.world.make.product(moph_name="ZANAXOL 0.5MG", search_name="zanaxol", controlled=True)
+        scene.world.make.product(moph_name="ZANTAROL", search_name="zantarol")
+
+        found = scene.tool("search_catalog", query="zanaxol")
+        with_its_strength = scene.tool("search_catalog", query="Zanaxol 0.5 mg tablets")
+
+        for answer in (found, with_its_strength):
+            assert answer["ok"] is True
+            assert (answer["products"], answer["did_you_mean"]) == ([], [])
+            assert answer["not_sold_here"] is True
+            assert "no other brand" in answer["note"]
+            assert "ZANAXOL" not in str(answer).upper().replace("QUERY", "")
+
+    def test_a_name_dawalink_carries_is_never_said_to_be_not_sold(self, scene: Scene) -> None:
+        """A medicine that is carried wins over a hidden one with a close name, and an
+        ordinary search says nothing about "not sold": its answer is what it was."""
+        scene.world.make.product(
+            moph_name="AUGMENTIN FORTE", search_name="augmentin forte", controlled=True
+        )
+        scene.world.make.product(moph_name="ZANAXOL", search_name="zanaxol", controlled=True)
+        scene.world.make.product(moph_name="GLUCOPHAGE", search_name="glucophage")
+
+        carried = scene.tool("search_catalog", query="augmentin")
+        misspelled = scene.tool("search_catalog", query="glucofaj")
+        unknown = scene.tool("search_catalog", query="zzzzqqq")
+
+        assert [product["name"] for product in carried["products"]] == ["AUGMENTIN 1G"]
+        for answer in (carried, misspelled, unknown):
+            assert "not_sold_here" not in answer
+            assert "note" not in answer
+        assert misspelled["did_you_mean"] == ["GLUCOPHAGE"]
+
     def test_a_budget_is_in_pounds_or_dollars(self, scene: Scene) -> None:
         """FI-5: another currency is an argument that is wrong; the model asks the client."""
         found = scene.tool(

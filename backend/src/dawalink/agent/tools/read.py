@@ -196,10 +196,31 @@ class SearchCatalog(Arguments):
 class SearchCatalogOut(Output):
     products: list[ProductOut]
     did_you_mean: list[str]
+    # Set only for a medicine DawaLink doesn't carry at all (R-C6), with what to say.
+    not_sold_here: bool | None = None
+    note: str | None = None
+
+
+# Seen in the scenario evaluation (2026-11-24): the search hid the medicine, the model
+# read "nothing found" and offered "other brands" of it in its own words. Now it is told
+# what is true and where it ends. Never the product's name, and never why.
+NOT_SOLD_HERE = (
+    "DawaLink doesn't carry this medicine: no pharmacy can list it here, and that won't "
+    "change. Tell the client so in one sentence, and that their pharmacy or doctor can "
+    "tell them more. Nothing else can be done for it here: no other brand, no "
+    "alternative, no watch, no request, no asking pharmacies. Don't say why."
+)
 
 
 def search_catalog(turn: Turn, tx: Tx, args: SearchCatalog) -> SearchCatalogOut:
     found = catalog.search_products(tx, args.query, limit=args.limit)
+    # The catalog's last word in this chat (the case state): any later search that is not
+    # "not sold here" takes it back, a search that finds nothing included.
+    turn.state.not_sold_here = found.not_sold
+    if found.not_sold:
+        return SearchCatalogOut(
+            products=[], did_you_mean=[], not_sold_here=True, note=NOT_SOLD_HERE
+        )
     return SearchCatalogOut(
         products=[product_out(tx, ref) for ref in found.products],
         did_you_mean=list(found.did_you_mean),

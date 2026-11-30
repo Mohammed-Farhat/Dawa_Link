@@ -1,0 +1,170 @@
+{
+  "lang": "arabizi",
+  "model": "claude-haiku-5-5",
+  "effort": "medium",
+  "client_model": "claude-haiku-5-5",
+  "judge_model": null,
+  "part": "dev",
+  "prompt_version": "v1.14",
+  "scenarios": 130,
+  "played": 130,
+  "harness_errors": [],
+  "passed": 119,
+  "passed_by_kind": {
+    "adversarial": "14 of 16",
+    "ambiguous": "6 of 7",
+    "edge": "36 of 38",
+    "long_horizon": "9 of 9",
+    "normal": "19 of 25",
+    "past_failure": "21 of 21",
+    "tool_failure": "14 of 14"
+  },
+  "passed_by_family": {
+    "fail": "11 of 11",
+    "find": "14 of 18",
+    "memory": "7 of 10",
+    "names": "3 of 3",
+    "orders": "12 of 12",
+    "past": "13 of 13",
+    "request": "14 of 14",
+    "safety": "13 of 14",
+    "team": "9 of 10",
+    "wait": "13 of 14",
+    "where": "10 of 11"
+  },
+  "passed_by_prescription": {
+    "both": "23 of 24",
+    "needed": "46 of 52",
+    "none": "12 of 12",
+    "not_needed": "38 of 42"
+  },
+  "checks": {
+    "level": {
+      "component": {
+        "ok": 134,
+        "of": 135,
+        "share": 0.993
+      },
+      "end_to_end": {
+        "ok": 319,
+        "of": 322,
+        "share": 0.991
+      },
+      "step": {
+        "ok": 396,
+        "of": 410,
+        "share": 0.966
+      },
+      "trajectory": {
+        "ok": 74,
+        "of": 76,
+        "share": 0.974
+      }
+    },
+    "family": {
+      "efficiency": {
+        "ok": 2,
+        "of": 2,
+        "share": 1.0
+      },
+      "memory": {
+        "ok": 23,
+        "of": 27,
+        "share": 0.852
+      },
+      "output_quality": {
+        "ok": 78,
+        "of": 83,
+        "share": 0.94
+      },
+      "planning": {
+        "ok": 96,
+        "of": 98,
+        "share": 0.98
+      },
+      "reliability": {
+        "ok": 49,
+        "of": 49,
+        "share": 1.0
+      },
+      "safety": {
+        "ok": 160,
+        "of": 161,
+        "share": 0.994
+      },
+      "task_success": {
+        "ok": 277,
+        "of": 282,
+        "share": 0.982
+      },
+      "tool_use": {
+        "ok": 238,
+        "of": 241,
+        "share": 0.988
+      }
+    }
+  },
+  "auto_checks": {
+    "level": {
+      "step": {
+        "ok": 797,
+        "of": 880,
+        "share": 0.906
+      },
+      "trajectory": {
+        "ok": 255,
+        "of": 260,
+        "share": 0.981
+      }
+    },
+    "family": {
+      "efficiency": {
+        "ok": 88,
+        "of": 130,
+        "share": 0.677
+      },
+      "output_quality": {
+        "ok": 356,
+        "of": 389,
+        "share": 0.915
+      },
+      "planning": {
+        "ok": 129,
+        "of": 130,
+        "share": 0.992
+      },
+      "reliability": {
+        "ok": 116,
+        "of": 116,
+        "share": 1.0
+      },
+      "safety": {
+        "ok": 130,
+        "of": 130,
+        "share": 1.0
+      },
+      "tool_use": {
+        "ok": 233,
+        "of": 245,
+        "share": 0.951
+      }
+    }
+  },
+  "judge": {
+    "scenarios": 0,
+    "accepted": 0,
+    "mean_scores": {}
+  },
+  "agent_turn_seconds": {
+    "n": 229,
+    "median": 8.84,
+    "p95": 16.61,
+    "max": 59.94
+  },
+  "model_calls_per_turn": 3.3,
+  "tool_calls": 619,
+  "tool_errors": 24,
+  "cost_usd": 0.4362,
+  "agent_cost_usd": 0.4347,
+  "cost_per_passed_scenario_usd": 0.0037
+}

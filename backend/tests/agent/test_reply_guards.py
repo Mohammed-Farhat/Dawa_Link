@@ -12,6 +12,8 @@ from dawalink.agent.guards.output import (
     _DOES_WHAT_THE_CARD_DOES,
     _SAYS_A_PERSON_HAS_IT,
     _reads_like_a_button,
+    gives_a_number_to_dial,
+    without_numbers_to_dial,
 )
 
 
@@ -177,3 +179,110 @@ class TestAChipThatDoesWhatTheCardDoes:
     @pytest.mark.parametrize("chip", ["Add another medicine", "No thanks", "Keep it", "Tomorrow"])
     def test_an_answer_beside_those_cards_is_kept(self, chip: str) -> None:
         assert not _reads_like_a_button(chip, {"request_summary", "cancel"})
+
+
+class TestANumberToDial:
+    """FA-60, the owner's rule of 2026-11-30: the assistant says "contact a doctor or
+    emergency services" and never gives a number. No tool gives one, so one in a reply
+    comes from the model's memory; in the scenario evaluation it was wrong once."""
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "If this is a medical emergency, call 140 now.",
+            "For a medical emergency, contact the Red Cross (140) or a doctor.",
+            "This sounds urgent. Please call an ambulance: 140.",
+            "Emergency services can be reached at 112 at any hour.",
+            "Please call 140.",
+            "The number is 1214.",
+            "Eza 7ale tar2a, de2 140 hala2.",
+            "Eza fi tawari2, l is3af 3al 140.",
+            "إذا كانت حالة طارئة، اتصل بالصليب الأحمر على 140 الآن.",
+            "في حالة الطوارئ اتصل على ١٤٠.",
+            "للإسعاف: ۱۴۰",
+        ],
+    )
+    def test_it_is_caught(self, text: str) -> None:
+        assert gives_a_number_to_dial(text)
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            # The sentence the prompt asks for, in the three languages.
+            "If this is a medical emergency, please contact a doctor or emergency services now.",
+            "Eza 7ale tebbiye tar2a, e7ke ma3 7akim aw l tawari2 hala2.",
+            "إذا كانت حالة طبية طارئة، اتصل بطبيب أو بالطوارئ الآن.",
+            # An emergency named beside the facts of a search: none of them is a number to dial.
+            "For an emergency contact emergency services. Your Zentrol 500 mg is reserved "
+            "until 21:00 for 100,000 LBP (about $1.12).",
+            "For an emergency contact a doctor. The box of 1000 mg costs 250000 LBP.",
+            "In an emergency, contact emergency services. Pick it up by Mon 16 Nov 2026.",
+            "For an emergency contact emergency services. Order R-7K3Q2F is yours.",
+            "For an emergency contact a doctor. The box holds 100 tablets and lasts 120 days.",
+            "حالة طارئة؟ اتصل بطبيب. العلبة ٥٠٠ ملغ بسعر 100,000 ل.ل.",  # noqa: RUF001
+            # A strength with no unit, beside the emergency sentence or inside it.
+            "If this is a medical emergency, contact emergency services now. Your watch "
+            "for Panadol 500 stays active until 16:05.",
+            "I can't move you ahead for Brufen 400, but in an emergency contact a doctor "
+            "or emergency services.",
+            "For an emergency contact emergency services; I keep looking for Augmentin 625.",
+            # No emergency and nobody to call: a number is only a number.
+            "Zentrol 500 mg, 24 tablets, 716,000 LBP at Beirut Pharmacy 3.",
+            "Call the pharmacy and ask the pharmacist first.",
+            "You can pick it up within 120 minutes of closing.",
+        ],
+    )
+    def test_the_facts_of_a_search_are_not(self, text: str) -> None:
+        assert not gives_a_number_to_dial(text)
+
+    @pytest.mark.parametrize(
+        ("text", "left"),
+        [
+            (
+                "If this is a medical emergency, call 140 now.",
+                "If this is a medical emergency, call now.",
+            ),
+            (
+                "For a medical emergency, contact the Red Cross (140) or a doctor.",
+                "For a medical emergency, contact the Red Cross or a doctor.",
+            ),
+            (
+                "Emergency services can be reached at 112.",
+                "Emergency services can be reached.",
+            ),
+            (
+                "This sounds urgent. Please call an ambulance: 140.",
+                "This sounds urgent. Please call an ambulance.",
+            ),
+        ],
+    )
+    def test_told_once_the_number_is_taken_out_and_the_rest_is_sent(
+        self, text: str, left: str
+    ) -> None:
+        assert without_numbers_to_dial(text) == left
+        assert not gives_a_number_to_dial(left)
+
+    def test_a_strength_after_a_name_the_turn_knows_is_not_a_number_to_dial(self) -> None:
+        """The name as a tool gave it, written by the model in small letters or in a
+        sentence that names an emergency: its number is a strength."""
+        text = "For an emergency contact emergency services, and zentrol 500 is still watched."
+
+        assert gives_a_number_to_dial(text)  # nothing says that zentrol is a medicine
+        assert not gives_a_number_to_dial(text, ["ZENTROL"])
+        assert without_numbers_to_dial(text, ["ZENTROL"]) == text
+
+    def test_only_the_number_to_dial_is_taken_out(self) -> None:
+        text = "In an emergency call 140. Your watch for Panadol 500 runs until 16:05."
+
+        assert without_numbers_to_dial(text) == (
+            "In an emergency call. Your watch for Panadol 500 runs until 16:05."
+        )
+
+    def test_a_quick_reply_with_a_strength_is_kept(self) -> None:
+        assert not gives_a_number_to_dial("Panadol 500")
+        assert not gives_a_number_to_dial("Brufen 400")
+        assert gives_a_number_to_dial("Call 140")
+
+    def test_taking_numbers_out_leaves_a_search_answer_alone(self) -> None:
+        text = "Zentrol 500 mg is reserved until 21:00 for 100,000 LBP (about $1.12)."
+        assert without_numbers_to_dial(text) == text

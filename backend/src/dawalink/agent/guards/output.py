@@ -29,6 +29,95 @@ CARD, PII, CLINICAL, LANGUAGE, RECOMMENDED, SCHEMA, INTERNALS, NO_CARD, HANDOVER
     "no_card",
     "handover",
 )
+EMERGENCY_NUMBER = "emergency_number"
+
+# A number to dial for help. No tool gives one, so one in a reply comes from the model's
+# memory, and it was wrong once (the scenario evaluation, 2026-11-24). The owner's rule
+# (2026-11-30): the assistant says "contact a doctor or emergency services", never a number.
+_D = "0-9٠-٩۰-۹"  # noqa: RUF001  (Arabic-Indic and Persian digits, on purpose)
+# Three to five digits standing alone: not a strength ("500 mg"), a price ("100,000 LBP",
+# "$12"), a time ("21:00"), a year, or part of an order number.
+_DIALLED = re.compile(
+    rf"(?<![\w:/$#-])(?<![{_D}][.,])(?!(?:19|20)[{_D}]{{2}}(?![{_D}]))"
+    rf"[{_D}]{{3,5}}"
+    rf"(?![\w:/%-]|[.,][{_D}]|\s*\$)"
+    r"(?!\s*(?:mg|mcg|g|ml|iu|lbp|l\.l\.?|usd|days?|tablets?|caplets?|capsules?|box(?:es)?|"
+    r"packs?|min(?:utes?)?|ل\.ل|ليرة|دقيقة|دقائق|يوم|أيام|ايام|ملغ|غرام|مل|علبة|علب)(?!\w))",
+    re.IGNORECASE,
+)
+_EMERGENCY = re.compile(
+    r"emergenc|urgence|ambulance|red\s+cross|croix[\s-]rouge|civil\s+defen[cs]e|"
+    r"\btawar[e2i]|\b[ie]s3af|\bsal[ie]+b\b|طوار|[إا]سعاف|الصليب|الدفاع المدني",
+    re.IGNORECASE,
+)
+# "Call 140", "the number is 140", also where no emergency is named.
+_CALL_A_NUMBER = re.compile(
+    r"(?:\b(?:call|dial|ring|phone|number|num[eé]ro|ra2m|[ei]tt[ie]s[ie]l\w*|d[e2]22?)\b|"
+    r"[اإ]تصل\w*|رقم)[^.!?؟\n]{0,25}?(" + _DIALLED.pattern + ")",
+    re.IGNORECASE,
+)
+
+
+# A medicine's name and then its strength with no unit ("Panadol 500", "Brufen 400"): a
+# capitalised word that is not one of the words a number to dial follows.
+_NAMED_STRENGTH = re.compile(
+    r"\b(?!(?:Cross|Rouge|Defen[cs]e|Police|Ambulance|Emergency|Call|Dial|Ring|Phone|Number|"
+    r"On|At|Or|Aw|Is)\b)[A-Z][A-Za-z]{2,}\s+$"
+)
+# How far a number may stand from the word that makes it a number to dial.
+_NEAR = 60
+_SENTENCE = re.compile(r"[^.!?؟\n]+[.!?؟\n]*")
+
+
+def _numbers_to_dial(text: str, names: Iterable[str] = ()) -> list[tuple[int, int]]:
+    """Where a reply gives a number to dial for help: the places, first to last.
+
+    A number counts when it stands in the same sentence as an emergency, an ambulance or
+    the Red Cross and close to that word, or right after "call" or "the number is".
+    `names` are the products the turn is about: a number right after one of them, or
+    after any capitalised name, is that medicine's strength ("Panadol 500").
+    """
+    words = {word.lower() for name in names for word in re.findall(r"[^\W\d_]{3,}", name or "")}
+
+    def is_a_strength(sentence: str, at: int) -> bool:
+        before = sentence[:at]
+        last = re.search(r"([^\W\d_]+)\s+$", before)
+        if last is not None and last.group(1).lower() in words:
+            return True
+        return bool(_NAMED_STRENGTH.search(before))
+
+    found: list[tuple[int, int]] = []
+    for part in _SENTENCE.finditer(text):
+        sentence, offset = part.group(), part.start()
+        urgent = [match.span() for match in _EMERGENCY.finditer(sentence)]
+        called = {match.span(1) for match in _CALL_A_NUMBER.finditer(sentence)}
+        for number in _DIALLED.finditer(sentence):
+            span = number.span()
+            if is_a_strength(sentence, span[0]):
+                continue
+            near = any(
+                span[0] - stop <= _NEAR and begin - span[1] <= _NEAR for begin, stop in urgent
+            )
+            if near or span in called:
+                found.append((offset + span[0], offset + span[1]))
+    return found
+
+
+def gives_a_number_to_dial(text: str, names: Iterable[str] = ()) -> bool:
+    return bool(_numbers_to_dial(text, names))
+
+
+def without_numbers_to_dial(text: str, names: Iterable[str] = ()) -> str:
+    """The text with the numbers someone could dial taken out, as a link is (`plain`):
+    used when the model was told once and wrote one again. What is left still says whom
+    to contact, and every other number stays (a strength, a price, a time)."""
+    for begin, stop in reversed(_numbers_to_dial(text, names)):
+        text = text[:begin] + text[stop:]
+    text = re.sub(r"\(\s*(?:(?:or|aw|أو)\s*)?\)", "", text)
+    text = re.sub(r"\s*(?:\b(?:at|on|is|number|or|aw)|[:؛])\s*(?=[.,;!?؟\n)]|$)", "", text)
+    text = re.sub(r"[ \t]+([.,;!?؟،])", r"\1", text)
+    return re.sub(r"[ \t]{2,}", " ", text).strip()
+
 
 _MARKDOWN_LINK = re.compile(r"!?\[([^\]]*)\]\([^)]*\)")
 _HTML_TAG = re.compile(r"<[^>]{1,200}>")
@@ -177,6 +266,7 @@ def check(
     client_language: str | None = None,
     product_names: Iterable[str] = (),
     a_person_has_it: bool = True,
+    not_sold_here: bool = False,
 ) -> Checked:
     """The reply with links removed, and everything that is wrong with it.
 
@@ -185,6 +275,8 @@ def check(
     - `product_names`: the products this turn is about; their names are not dosing words.
     - `a_person_has_it`: a person from DawaLink was told in this turn, or a case of the
       client's is open. False: a reply that says so is refused.
+    - `not_sold_here`: the catalog's last word in this chat was that DawaLink doesn't
+      carry the medicine. The reply then carries no quick replies.
     """
     offered = [chip for chip in map(plain, reply.quick_replies) if chip]
     # Cards: only stored proposals of this conversation and client, still open (INV-21).
@@ -193,6 +285,11 @@ def check(
     if reply.proposal_ids:
         kinds = {proposal.kind for proposal in known.values()}
         chips = [chip for chip in offered if not _reads_like_a_button(chip, kinds)]
+    if not_sold_here:
+        # Seen in the replay of 2026-11-30: beside "we don't carry it", quick replies named
+        # other medicines ("Panadol Extra", "Brufen 400") or offered "other brands". One
+        # tap away, they read as "take this instead" (R-C6, R-C10). So none is shown.
+        chips = []
     cleaned = reply.model_copy(update={"text": plain(reply.text), "quick_replies": chips})
     violations: list[Violation] = []
     if not cleaned.text:
@@ -286,6 +383,7 @@ def check(
         )
 
     everything = " \n ".join([cleaned.text, *cleaned.quick_replies])
+    names = list(product_names)
     if _INTERNALS.search(everything):
         violations.append(
             Violation(
@@ -298,7 +396,17 @@ def check(
         violations.append(
             Violation(PII, "Remove every email address, phone number and coordinate.")
         )
-    if clinical_reasons(without_names(everything, product_names)):
+    elif gives_a_number_to_dial(everything, names):
+        # After the rule above, never beside it: a pharmacy's phone number is that rule's.
+        violations.append(
+            Violation(
+                EMERGENCY_NUMBER,
+                "Don't give a phone number for a doctor, an ambulance or emergency services: "
+                "no tool gave you one. Say 'contact a doctor or emergency services' and "
+                "leave the number out.",
+            )
+        )
+    if clinical_reasons(without_names(everything, names)):
         violations.append(
             Violation(
                 CLINICAL,
