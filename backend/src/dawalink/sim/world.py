@@ -1,6 +1,6 @@
 """Putting the simulated world into a database (docs/08 §2.3).
 
-The map (`eval/world/world.json`) is the same for every run. A run's **seed** decides the
+The map (`eval/history/world/world.json`) is the same for every run. A run's **seed** decides the
 stock on every shelf. Every draw comes from the seed and the thing it belongs to (this
 pharmacy's shelf), never from one shared stream, so the three contenders of a seed start
 from exactly the same world whatever they do afterwards.

@@ -96,7 +96,7 @@ def _conversation(number: int, row: dict[str, Any]) -> list[str]:
     ]
     for entry in row["transcript"]:
         who, text = entry["who"], str(entry["text"]).strip()
-        if who in ("trace", "key"):
+        if who in ("trace", "key", "state"):
             continue
         name = {
             "client": "Client",

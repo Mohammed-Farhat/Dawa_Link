@@ -21,7 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 
 from dawalink.agent.state import Currency, Language, Preference
 
-DATASETS = Path("../eval/datasets")
+DATASETS = Path("../eval/history/datasets")
 HELDOUT = Path("../eval/heldout")
 
 UCategory = Literal[

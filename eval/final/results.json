@@ -1,0 +1,29 @@
+{
+  "main": {
+    "run": "main",
+    "plays": 312,
+    "client_served": 303,
+    "every_line_passed": 301,
+    "harness_errors": []
+  },
+  "spent_usd": 7.357721,
+  "baseline": {
+    "expressible": 80,
+    "served": 75,
+    "agent_on_the_same_cases_english": {
+      "cases": 80,
+      "first": 79,
+      "second": 75,
+      "only_first": [
+        "E06",
+        "E24",
+        "L05",
+        "L07",
+        "P02"
+      ],
+      "only_second": [
+        "L02"
+      ]
+    }
+  }
+}

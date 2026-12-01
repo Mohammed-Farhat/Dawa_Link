@@ -1,6 +1,6 @@
 {
   "budget_usd": 20.0,
-  "spent_usd": 1.055025,
+  "spent_usd": 7.357721,
   "runs": [
     {
       "run": "pilot1",
@@ -45,6 +45,30 @@
       "usd_by_part": {
         "agent": 0.118378,
         "client": 0.021313
+      }
+    },
+    {
+      "run": "main",
+      "date": "2026-12-01",
+      "model": "claude-haiku-5-5",
+      "plays": 312,
+      "usd": 6.099256,
+      "usd_by_part": {
+        "agent": 1.261054,
+        "client": 0.262089,
+        "judge": 4.576113
+      }
+    },
+    {
+      "run": "main",
+      "date": "2026-12-01",
+      "model": "claude-haiku-5-5",
+      "plays": 312,
+      "usd": 0.20344,
+      "usd_by_part": {
+        "agent": 0.037744,
+        "client": 0.009806,
+        "judge": 0.15589
       }
     }
   ]

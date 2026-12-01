@@ -9,7 +9,7 @@ alone don't:
 3. **the saved results:** no email address, phone number or coordinates in any file of
    `eval/history/` and `eval/final/`, which are public (`python -m dawalink.evals.scan_results`);
 4. **one simulated day of the policy with no AI** (seed 1, about 3 minutes): the units it
-   secures must not be below the recorded number (`eval/baseline.json`). It drops when a
+   secures must not be below the recorded number (`eval/history/baseline.json`). It drops when a
    change breaks matching, early release, the expiry fit or the planner.
 
 When a change is meant to move that number (a rule changed, the simulation was corrected),
@@ -32,7 +32,7 @@ from dawalink.observability.logging import configure_logging
 from dawalink.sim import run
 from dawalink.sim.params import Params
 
-BASELINE = Path("../eval/baseline.json")
+BASELINE = Path("../eval/history/baseline.json")
 SEED = 1
 
 

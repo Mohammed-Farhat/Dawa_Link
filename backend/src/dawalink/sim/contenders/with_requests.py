@@ -41,7 +41,7 @@ class WithRequests:
 
     def take_turns(self, sim: Sim) -> int:
         """Every turn that is due now, as the worker would run them. No routing service:
-        road times come from the table the run was given (`eval/world/travel.json`)."""
+        road times come from the table the run was given (`eval/history/world/travel.json`)."""
         if self._turns is None:
             agent = Agent(
                 sim.sessions,
