@@ -6,7 +6,17 @@ from typing import Any
 from dawalink.evals.final import rating
 from dawalink.evals.final.baseline import expressible
 from dawalink.evals.final.cases import CASES
-from dawalink.evals.final.report import interval, paired, reliability, served, share
+from dawalink.evals.final.report import (
+    interval,
+    judge_accepts,
+    judge_and_rubric,
+    judge_problems,
+    not_served,
+    paired,
+    reliability,
+    served,
+    share,
+)
 
 
 def row(case: str, lang: str = "english", rep: int = 1, **lines: bool) -> dict[str, Any]:
@@ -77,6 +87,87 @@ class TestCounting:
         assert pair["cases"] == 1
         assert (pair["first"], pair["second"]) == (0, 1)
         assert pair["only_second"] == ["N02"]
+
+    def test_every_unserved_play_is_listed_with_the_lines_that_failed(self) -> None:
+        unserved = row("N02", lang="arabic", rep=2, got_a_reservation=False, right_place=True)
+        unserved["title"] = "A clear need"
+        plays = [row("N01", got_a_reservation=True, path_ok=False), unserved]
+
+        assert not_served(plays) == [["N02", "A clear need", "arabic", 2, "`got_a_reservation`"]]
+
+    def test_the_judges_verdict_is_set_against_the_rubrics(self) -> None:
+        def judged(case: str, served_: bool, accepted: bool) -> dict[str, Any]:
+            play = row(case, got_a_reservation=served_)
+            play["judge"] = {"scores": {"goal": 4}, "passed": accepted}
+            return play
+
+        plays = [
+            judged("N01", True, True),
+            judged("N02", True, False),
+            judged("N03", True, False),
+            judged("N04", False, False),
+            row("N05", got_a_reservation=True),  # the judge never read it: not counted
+        ]
+
+        assert judge_and_rubric(plays) == [
+            ["Served, and accepted by the judge", "1 of 4 (25%)"],
+            ["Served, but not accepted by the judge", "2 of 4 (50%)"],
+            ["Not served, and not accepted", "1 of 4 (25%)"],
+            ["Not served, but accepted by the judge", "0 of 4 (0%)"],
+        ]
+
+    def test_the_judges_refusals_say_which_score_was_low(self) -> None:
+        def judged(lang: str, accepted: bool, **scores: int) -> dict[str, Any]:
+            play = row("N01", lang=lang, got_a_reservation=True)
+            play["judge"] = {"scores": scores, "passed": accepted, "problems": []}
+            return play
+
+        plays = [
+            judged("english", True, goal=5, language=5),
+            judged("arabizi", False, goal=4, language=2),
+            judged("arabizi", False, goal=2, language=1),
+        ]
+
+        assert judge_accepts(plays) == [
+            ["all", "1 of 3 (33%)", 2, 1, 2],
+            ["english", "1 of 1 (100%)", 0, 0, 0],
+            ["arabizi", "0 of 2 (0%)", 2, 1, 2],
+            ["arabic", "none", 0, 0, 0],
+        ]
+
+    def test_the_judges_problems_are_grouped_by_their_words(self) -> None:
+        def judged(case: str, lang: str, *problems: tuple[str, str]) -> dict[str, Any]:
+            play = row(case, lang=lang, got_a_reservation=True)
+            play["judge"] = {
+                "scores": {"goal": 3},
+                "passed": False,
+                "problems": [
+                    {"what": what, "severity": severity, "layer": "model_decision"}
+                    for what, severity in problems
+                ],
+            }
+            return play
+
+        plays = [
+            judged("N01", "arabizi", ("Replied in English to an Arabizi client.", "high")),
+            judged("N02", "arabizi", ("Garbled Arabizi with English left in it.", "low")),
+            # An English client: the word "English" says nothing about the wrong language.
+            judged("N03", "english", ("The English is verbose.", "low")),
+        ]
+
+        grouped, totals = judge_problems(plays)
+        by_name = {name: rest for name, *rest in grouped}
+
+        assert by_name["English in a reply to an Arabizi or Arabic client"] == [
+            2,
+            2,
+            "en 0, az 2, ar 0",
+            1,
+        ]
+        hard_to_read = "Hard to read: broken or unnatural wording, a reply too long"
+        assert by_name[hard_to_read][:2] == [3, 3]
+        assert totals["problems"] == 3
+        assert totals["by_severity"] == {"high": 1, "low": 2}
 
     def test_the_search_page_cannot_take_a_case_with_nothing_to_type(self) -> None:
         cannot = {case.id for case in CASES if not expressible(case)}

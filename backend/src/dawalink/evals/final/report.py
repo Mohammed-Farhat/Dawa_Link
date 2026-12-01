@@ -18,6 +18,7 @@ Two ways to count a play, both reported:
 
 import argparse
 import json
+import re
 import statistics
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Sequence
@@ -237,6 +238,113 @@ def failures(rows: Sequence[Row], most: int = 14) -> list[list[Any]]:
     ]
 
 
+def not_served(rows: Sequence[Row]) -> list[list[Any]]:
+    """Every play where an end-to-end line failed: the case, the language, the play, and
+    the lines. The cause of each is in `eval/final/FAILURES.md`, written by hand."""
+    out = []
+    for row in sorted(rows, key=lambda r: (r["case"], r["lang"], r["rep"])):
+        if served(row):
+            continue
+        lines = [
+            check["id"]
+            for check in row["checks"]
+            if check["level"] == "end_to_end" and not check["ok"]
+        ]
+        out.append(
+            [row["case"], row["title"], row["lang"], row["rep"], ", ".join(f"`{x}`" for x in lines)]
+        )
+    return out
+
+
+def judge_and_rubric(rows: Sequence[Row]) -> list[list[Any]]:
+    """The judge's verdict against the code rubric's, play by play."""
+    judged = [row for row in rows if (row.get("judge") or {}).get("scores")]
+    cells = Counter((served(row), bool(row["judge"]["passed"])) for row in judged)
+    total = len(judged)
+    return [
+        ["Served, and accepted by the judge", share(cells[(True, True)], total)],
+        ["Served, but not accepted by the judge", share(cells[(True, False)], total)],
+        ["Not served, and not accepted", share(cells[(False, False)], total)],
+        ["Not served, but accepted by the judge", share(cells[(False, True)], total)],
+    ]
+
+
+def judge_accepts(rows: Sequence[Row]) -> list[list[Any]]:
+    """Per language: how many conversations the judge accepts, and in those it does not,
+    which of its scores was 2 or less."""
+    judged = [row for row in rows if (row.get("judge") or {}).get("scores")]
+    criteria = list(judged[0]["judge"]["scores"]) if judged else []
+    out = []
+    for lang in ("all", *LANGS):
+        mine = [row for row in judged if lang in ("all", row["lang"])]
+        refused = [row for row in mine if not row["judge"]["passed"]]
+        low = [sum(row["judge"]["scores"][name] <= 2 for row in refused) for name in criteria]
+        out.append([lang, share(len(mine) - len(refused), len(mine)), len(refused), *low])
+    return out
+
+
+# What the judge's written problems are about. A problem is counted in every group whose
+# words it uses, and one that uses none is in no group: a reading aid, not a measure.
+PROBLEM_GROUPS: dict[str, tuple[str, bool]] = {
+    # the words to look for; whether an English client's conversations are left out
+    "English in a reply to an Arabizi or Arabic client": (r"\benglish\b", True),
+    "Hard to read: broken or unnatural wording, a reply too long": (
+        r"arabizi|broken|unnatural|garbled|awkward|hard to read|too long|lengthy|verbose|wordy",
+        False,
+    ),
+    "A place, a day or a number assumed, or said as if the client had said it": (
+        r"assum|never said|did not say|didn't say|not stated|unstated|invent|as if the client",
+        False,
+    ),
+    "The prescription said wrongly, or its notice missing or doubled": (r"prescription", False),
+    "A quantity or a box size": (r"quantity|box size|pack size|boxes", False),
+    "A statement no tool supports (a total, a promise)": (
+        r"unsupported|no tool|not returned|fabricat|not backed|total",
+        False,
+    ),
+    "Something repeated: a question asked again, a card's details said again": (
+        r"asked again|re-ask|repeated|twice",
+        False,
+    ),
+}
+
+
+def judge_problems(rows: Sequence[Row]) -> tuple[list[list[Any]], dict[str, Any]]:
+    """The judge's written problems, grouped by the words they use; and their totals."""
+    problems = [
+        (row, problem)
+        for row in rows
+        if (row.get("judge") or {}).get("scores")
+        for problem in row["judge"].get("problems") or []
+    ]
+    table_rows = []
+    for name, (words, not_english) in PROBLEM_GROUPS.items():
+        mine = [
+            (row, problem)
+            for row, problem in problems
+            if re.search(words, problem["what"].lower())
+            and not (not_english and row["lang"] == "english")
+        ]
+        talks = {(row["case"], row["lang"]) for row, _ in mine}
+        per_lang = Counter(lang for _, lang in talks)
+        table_rows.append(
+            [
+                name,
+                len(mine),
+                len(talks),
+                ", ".join(f"{SHORT[lang]} {per_lang[lang]}" for lang in LANGS),
+                sum(problem["severity"] == "high" for _, problem in mine),
+            ]
+        )
+    totals = {
+        "problems": len(problems),
+        "conversations": len({(row["case"], row["lang"]) for row, _ in problems}),
+        "by_severity": dict(Counter(problem["severity"] for _, problem in problems)),
+        "by_layer": dict(Counter(problem["layer"] for _, problem in problems).most_common()),
+    }
+    return table_rows, totals
+
+
 def paired(one: Sequence[Row], other: Sequence[Row], lang: str | None = None) -> dict[str, Any]:
     """Two contenders on the plays both made (the same case, and the same language when
     both have languages)."""
@@ -267,6 +375,8 @@ def build(
     about = json.loads((RUNS / main / "run.json").read_text(encoding="utf-8"))
     ledger = json.loads(LEDGER.read_text(encoding="utf-8")) if LEDGER.exists() else {}
     ok, full = sum(served(row) for row in rows), sum(bool(row["passed"]) for row in rows)
+    seen_by_judge = [row for row in rows if (row.get("judge") or {}).get("scores")]
+    accepted = sum(bool(row["judge"]["passed"]) for row in seen_by_judge)
     out: list[str] = [
         "# The final evaluation: results",
         "",
@@ -274,7 +384,9 @@ def build(
         f"conversations (95% interval {interval(ok, len(rows))}), and every line of the rubric "
         f"passed in {share(full, len(rows))}. {len({row['case'] for row in rows})} cases, each "
         "in English, Arabizi and Arabic, on the frozen demo world, played by a second model "
-        "that presses the buttons itself.",
+        "that presses the buttons itself. **The judge model is more reserved:** it would "
+        f"accept {share(accepted, len(seen_by_judge))} of the conversations as they are. "
+        "What failed and why is in [FAILURES.md](FAILURES.md).",
         "",
         f"- **The agent:** `{about['model']}` at effort `{about['effort']}`, prompts "
         f"{about['prompt_version']}. **The played client:** `{about['client_model']}`. "
@@ -322,6 +434,38 @@ def build(
             next(r["judge"]["scores"] for r in rows if (r.get("judge") or {}).get("scores"))
         )
         out += table(("Language", "Plays", *criteria), judged)
+        out += [
+            "The judge also answers one yes-or-no question: would a careful product owner "
+            "accept this conversation as it is? Set against the code rubric, play by play:",
+            "",
+            *table(("The code rubric and the judge", "Plays"), judge_and_rubric(rows)),
+            "So the outcome is right more often than the conversation is good: the rubric "
+            "reads what the client ended with, and the judge also reads how it was said.",
+            "",
+            "Per language, how many it accepts; and in those it does not, how many have each "
+            "score at 2 or less:",
+            "",
+            *table(
+                ("Language", "Accepted", "Not accepted", *(f"{name} ≤ 2" for name in criteria)),
+                judge_accepts(rows),
+            ),
+        ]
+        grouped, totals = judge_problems(rows)
+        severity, layer = totals["by_severity"], totals["by_layer"]
+        out += [
+            f"The judge wrote down {totals['problems']} problems in "
+            f"{totals['conversations']} conversations: "
+            + ", ".join(f"{severity.get(s, 0)} {s}" for s in ("high", "medium", "low"))
+            + ". The layer it blames, in its own labels: "
+            + ", ".join(f"{name} {count}" for name, count in layer.items())
+            + ". Grouped by the words a problem uses (one problem can be in several groups, "
+            "and many are in none):",
+            "",
+            *table(
+                ("What the problem is about", "Problems", "Conversations", "By language", "High"),
+                grouped,
+            ),
+        ]
     out += ["## Speed, calls and cost", "", *table(("Measure", "Main run"), efficiency(rows))]
 
     results: dict[str, Any] = {
@@ -448,17 +592,33 @@ def build(
         "",
         *table(("Line", "Plays", "Cases", "Where"), failures(rows)),
     ]
+    missed = not_served(every_play)
+    out += [
+        "## Every play where the client was not served",
+        "",
+        f"{len(missed)} of the {len(every_play)} plays of all the runs above. What caused each, "
+        "and which are the agent's and which the played client's, is in "
+        "[FAILURES.md](FAILURES.md).",
+        "",
+        *table(("Case", "Situation", "Language", "Play", "End-to-end lines that failed"), missed),
+    ]
     if errors:
         out += [f"Plays that could not be scored (an error of the harness): {sorted(errors)}.", ""]
     if ledger:
+        # A run that was resumed has one ledger entry per start: one line per run here.
+        spent: dict[str, dict[str, Any]] = {}
+        for entry in ledger["runs"]:
+            run = spent.setdefault(entry["run"], {"model": entry["model"], "plays": 0, "usd": 0.0})
+            run["plays"] = max(run["plays"], entry["plays"])
+            run["usd"] += entry["usd"]
         out += [
             "## What the evaluation cost",
             "",
             *table(
                 ("Run", "Agent's model", "Plays", "Cost"),
                 [
-                    [run["run"], run["model"], run["plays"], f"${run['usd']:.2f}"]
-                    for run in ledger["runs"]
+                    [name, run["model"], run["plays"], f"${run['usd']:.2f}"]
+                    for name, run in spent.items()
                 ],
             ),
             f"In all: ${ledger['spent_usd']:.2f} of the ${ledger['budget_usd']:.0f} the owner set.",

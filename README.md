@@ -14,7 +14,7 @@ pharmacist does that at the counter, as today). The course's professor proposed 
 it with this scope.
 
 - **The plan and every decision:** [docs/README.md](docs/README.md)
-- **Status:** the website, its API and the agent are built and tested. What is left: the agent's final evaluation, the deployment to AWS, the report and the demo.
+- **Status:** the website, its API and the agent are built and tested. The agent's final evaluation is run: [the result](eval/final/RESULTS.md) and [what failed and why](eval/final/FAILURES.md). What is left: the report and the demo; the deployment to AWS is on hold.
 
 ## Run it on your machine
 

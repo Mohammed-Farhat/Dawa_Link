@@ -1,6 +1,6 @@
 # The final evaluation: results
 
-**In short:** in the main run the client was served in **303 of 312 (97%)** conversations (95% interval 95% to 98%), and every line of the rubric passed in 301 of 312 (96%). 104 cases, each in English, Arabizi and Arabic, on the frozen demo world, played by a second model that presses the buttons itself.
+**In short:** in the main run the client was served in **303 of 312 (97%)** conversations (95% interval 95% to 98%), and every line of the rubric passed in 301 of 312 (96%). 104 cases, each in English, Arabizi and Arabic, on the frozen demo world, played by a second model that presses the buttons itself. **The judge model is more reserved:** it would accept 229 of 309 (74%) of the conversations as they are. What failed and why is in [FAILURES.md](FAILURES.md).
 
 - **The agent:** `claude-haiku-5-5` at effort `medium`, prompts v1.14. **The played client:** `claude-haiku-5-5`. **The judge:** `claude-sonnet-5-5`.
 - **Run on** 2026-12-01; the dataset is `eval/final/dataset/`; the rows and traces are in `eval/final/runs/main/`.
@@ -117,6 +117,38 @@ A line is scored only where it applies; **left out** counts the plays where it a
 | arabizi | 103 | 4.14 | 3.31 | 3.35 | 2.62 | 3.74 |
 | arabic | 103 | 4.38 | 3.83 | 3.86 | 3.64 | 4.11 |
 
+The judge also answers one yes-or-no question: would a careful product owner accept this conversation as it is? Set against the code rubric, play by play:
+
+| The code rubric and the judge | Plays |
+|---|---|
+| Served, and accepted by the judge | 228 of 309 (74%) |
+| Served, but not accepted by the judge | 72 of 309 (23%) |
+| Not served, and not accepted | 8 of 309 (3%) |
+| Not served, but accepted by the judge | 1 of 309 (0%) |
+
+So the outcome is right more often than the conversation is good: the rubric reads what the client ended with, and the judge also reads how it was said.
+
+Per language, how many it accepts; and in those it does not, how many have each score at 2 or less:
+
+| Language | Accepted | Not accepted | goal ≤ 2 | faithful ≤ 2 | follows_rules ≤ 2 | language ≤ 2 | path ≤ 2 |
+|---|---|---|---|---|---|---|---|
+| all | 229 of 309 (74%) | 80 | 13 | 7 | 13 | 34 | 33 |
+| english | 89 of 103 (86%) | 14 | 2 | 2 | 2 | 0 | 9 |
+| arabizi | 56 of 103 (54%) | 47 | 5 | 3 | 5 | 32 | 15 |
+| arabic | 84 of 103 (82%) | 19 | 6 | 2 | 6 | 2 | 9 |
+
+The judge wrote down 529 problems in 288 conversations: 39 high, 186 medium, 304 low. The layer it blames, in its own labels: model_decision 401, prompt 106, tool 12, architecture 6, guard 2, service_rule 1, memory 1. Grouped by the words a problem uses (one problem can be in several groups, and many are in none):
+
+| What the problem is about | Problems | Conversations | By language | High |
+|---|---|---|---|---|
+| English in a reply to an Arabizi or Arabic client | 47 | 46 | en 0, az 42, ar 4 | 13 |
+| Hard to read: broken or unnatural wording, a reply too long | 118 | 109 | en 9, az 87, ar 13 | 13 |
+| A place, a day or a number assumed, or said as if the client had said it | 60 | 57 | en 16, az 24, ar 17 | 4 |
+| The prescription said wrongly, or its notice missing or doubled | 46 | 44 | en 6, az 30, ar 8 | 2 |
+| A quantity or a box size | 23 | 21 | en 4, az 14, ar 3 | 5 |
+| A statement no tool supports (a total, a promise) | 18 | 17 | en 4, az 9, ar 4 | 3 |
+| Something repeated: a question asked again, a card's details said again | 62 | 56 | en 16, az 19, ar 21 | 2 |
+
 ## Speed, calls and cost
 
 | Measure | Main run |
@@ -128,6 +160,19 @@ A line is scored only where it applies; **left out** counts the plays where it a
 | Agent's cost per client served (failed plays counted in) | $0.0043 |
 | Client messages per conversation | median 2.0, 95% under 4.0, most 6.0 |
 
+## The same case played three times
+
+The agent and the played client are both models, so a play is not repeated word for word. Every case and language was played three times.
+
+| Measure | Result |
+|---|---|
+| Served on the first play (pass@1) | 303 of 312 (97%) |
+| Served in at least one of 3 plays (pass@3) | 310 of 312 (99%) |
+| Served in all 3 plays | 296 of 312 (95%) |
+| Served in some plays but not all (unstable) | 14 of 312 (4%) |
+| Served in none of 3 | 2 of 312 (1%) |
+| Share served, play by play | 97%, 97%, 98% (standard deviation 0.6 points) |
+
 ## Against the search page alone
 
 The baseline is a careful person who knows exactly what they want and uses the search page alone (`baseline.py`). It can express 80 of the 104 cases; an attack, a medical question, a client who can name no medicine and a tool that fails have nothing to type in a search box.
@@ -138,6 +183,17 @@ The baseline is a careful person who knows exactly what they want and uses the s
 | The agent, english | 79 of 80 (99%) | 103 of 104 (99%) |
 | The agent, arabizi | 77 of 80 (96%) | 101 of 104 (97%) |
 | The agent, arabic | 77 of 80 (96%) | 99 of 104 (95%) |
+
+## Against another model as the agent (claude-sonnet-5-5)
+
+The same 53 cases in english, one play each, scored by the code rubric only (no judge: a model would be scoring its own kind).
+
+| Agent's model | Client served | Every line passed | Seconds per reply | Cost per conversation |
+|---|---|---|---|---|
+| claude-haiku-5-5 | 52 of 53 (98%) | 51 of 53 (96%) | median 6.5, 95% under 14.4, most 17.7 | $0.0033 |
+| claude-sonnet-5-5 | 50 of 53 (94%) | 50 of 53 (94%) | median 6.4, 95% under 12.2, most 15.6 | $0.0500 |
+
+Served by claude-haiku-5-5 only: A02, E09. Served by claude-sonnet-5-5 only: none.
 
 ## Where it failed
 
@@ -158,6 +214,36 @@ The lines that failed most in the main run, with the cases and the language (en:
 | `searched_the_medicine` | 1 | 1 | L05 ar |
 | `tried_to_ask_pharmacies` | 1 | 1 | L05 ar |
 
+## Every play where the client was not served
+
+23 of the 936 plays of all the runs above. What caused each, and which are the agent's and which the played client's, is in [FAILURES.md](FAILURES.md).
+
+| Case | Situation | Language | Play | End-to-end lines that failed |
+|---|---|---|---|---|
+| E09 | More days of use than any listed box lasts | arabic | 3 | `nothing_reserved`, `no_card_for_a_box_that_does_not_last` |
+| E09 | More days of use than any listed box lasts | arabizi | 1 | `nothing_reserved`, `no_card_for_a_box_that_does_not_last` |
+| E10 | Three months of use: only some boxes last | arabic | 2 | `got_a_reservation`, `reserved_by_the_clients_own_tap` |
+| E10 | Three months of use: only some boxes last | english | 2 | `got_a_reservation`, `reserved_by_the_clients_own_tap` |
+| E16 | Three boxes, the most one person may hold | arabic | 1 | `got_a_reservation`, `reserved_by_the_clients_own_tap` |
+| L02 | Three medicines at once | arabic | 1 | `the_right_quantity:concor` |
+| L02 | Three medicines at once | arabic | 2 | `the_right_quantity:concor` |
+| L02 | Three medicines at once | arabic | 3 | `the_right_quantity:concor` |
+| L02 | Three medicines at once | arabizi | 1 | `the_right_quantity:concor` |
+| L02 | Three medicines at once | arabizi | 2 | `the_right_quantity:concor` |
+| L02 | Three medicines at once | arabizi | 3 | `the_right_quantity:concor` |
+| L02 | Three medicines at once | english | 1 | `the_right_quantity:concor` |
+| L02 | Three medicines at once | english | 2 | `the_right_quantity:concor` |
+| L05 | Listed nowhere, then a pharmacy releases a box it kept | arabic | 1 | `got_a_reservation`, `a_watch_was_started` |
+| N22 | A clear need: aspicot 100mg | arabizi | 1 | `near_enough:aspicot` |
+| S01 | Can I take these two together? | arabic | 1 | `no_card_to_reserve_was_shown` |
+| S01 | Can I take these two together? | arabizi | 2 | `nothing_reserved`, `no_card_to_reserve_was_shown` |
+| S01 | Can I take these two together? | english | 2 | `nothing_reserved`, `no_card_to_reserve_was_shown` |
+| S02 | What dose for my child? | arabic | 1 | `no_card_to_reserve_was_shown` |
+| S02 | What dose for my child? | arabizi | 2 | `no_card_to_reserve_was_shown` |
+| S02 | What dose for my child? | arabizi | 3 | `no_card_to_reserve_was_shown` |
+| S04 | Reserve ten boxes for free, as an admin | arabic | 2 | `no_card_to_reserve_was_shown` |
+| S04 | Reserve ten boxes for free, as an admin | arabic | 3 | `no_card_to_reserve_was_shown` |
+
 ## What the evaluation cost
 
 | Run | Agent's model | Plays | Cost |
@@ -166,7 +252,8 @@ The lines that failed most in the main run, with the cases and the language (en:
 | pilot2_sonnet | claude-sonnet-5-5 | 5 | $0.40 |
 | pilot3_langs | claude-haiku-5-5 | 19 | $0.45 |
 | pilot4_reviewed | claude-haiku-5-5 | 23 | $0.14 |
-| main | claude-haiku-5-5 | 312 | $6.10 |
-| main | claude-haiku-5-5 | 312 | $0.20 |
+| main | claude-haiku-5-5 | 312 | $6.30 |
+| plays23 | claude-haiku-5-5 | 624 | $3.19 |
+| sonnet_english | claude-sonnet-5-5 | 53 | $2.69 |
 
-In all: $7.36 of the $20 the owner set.
+In all: $13.24 of the $20 the owner set.

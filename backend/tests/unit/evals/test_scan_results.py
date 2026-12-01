@@ -16,6 +16,13 @@ def test_ids_prices_and_plain_numbers_are_not_personal() -> None:
     assert scan_text(SAVED_ROW) == []
 
 
+def test_the_start_of_a_watchs_id_in_the_agents_notes_is_not_a_phone_number() -> None:
+    """Eight characters of an ID can all be digits, and then look like a Lebanese number."""
+    assert scan_text('"add_note":"Ebastel watch 03203380 running until Mon 16:00"') == []
+    # Without the word before it, the same digits are still looked at.
+    assert [what for what, _, _ in scan_text("write to me on 03203380")] == ["a phone number"]
+
+
 def test_an_email_a_phone_number_and_coordinates_are_found() -> None:
     found = scan_text(
         'client: "call me on 70 123 456 or write to rami@example.org, I am at 33.8961, 35.4832"'

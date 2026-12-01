@@ -4,7 +4,7 @@
 
 | Folder | What it holds |
 |---|---|
-| [`final/`](final/) | **The final evaluation** (decision log BLD-D62): the agent on the frozen demo world, one dataset of 104 cases in the seven kinds of the course's chapter 9, one rubric. [`final/dataset/README.md`](final/dataset/README.md) says what the cases cover and how a play is scored; `final/runs/` holds every run with its conversations and traces; `final/ledger.json` adds up what the runs cost. |
+| [`final/`](final/) | **The final evaluation** (decision log BLD-D62): the agent on the frozen demo world, one dataset of 104 cases in the seven kinds of the course's chapter 9, one rubric. [`final/dataset/README.md`](final/dataset/README.md) says what the cases cover and how a play is scored; **[`final/RESULTS.md`](final/RESULTS.md) is the result** (written by a command from the saved rows) and **[`final/FAILURES.md`](final/FAILURES.md) says what failed and why**; `final/runs/` holds every run with its conversations and traces; `final/rating/` the sample two people rate; `final/ledger.json` adds up what the runs cost. |
 | [`history/`](history/) | **The development evaluation** (2026-11-15 to 2026-12-01). They show how the agent was measured and changed; none of it is the final result. |
 | `history/2026-…` | The 107 runs of suites E1 to E8 on prompts v1.4 to v1.14, one folder each, with [`history/REPORT.md`](history/REPORT.md). They ran in the simulated world below, not in the demo world. |
 | [`history/datasets/`](history/datasets/) | The written sets of those suites: 180 messages, 70 attacks, 50 plan baskets. |
@@ -20,6 +20,7 @@
 | The frozen world's road times, once (free; they are already in the repository) | `uv run --env-file ../.env python -m dawalink.evals.final.world --fetch-travel` |
 | Every case's answer key (free) | `uv run --env-file ../.env python -m dawalink.evals.final.run --check-world` |
 | The dataset files | `uv run python -m dawalink.evals.final.dataset` |
+| The result tables, from the saved runs (free) | `uv run python -m dawalink.evals.final.report --main main --more plays23 --other-model sonnet_english --write` |
 | A paid run, with a hard limit | `uv run --env-file ../.env python -m dawalink.evals.final.run --name <name> --model claude-haiku-5-5 --judge-model claude-sonnet-5-5 --max-usd 6` |
 
 Road data © OpenStreetMap contributors; travel times computed by openrouteservice.org.

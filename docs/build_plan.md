@@ -1287,7 +1287,17 @@ The owner chose one final evaluation in place of re-running the earlier suites: 
 
 **The sample for people to rate is drawn** (`eval/final/rating/`): 29 conversations of the main run, every kind and the three languages, two empty sheets.
 
-**Not done yet:** plays 2 and 3 of every case (running); Sonnet on a subset; the two people's ratings; the failure analysis and what it fixes; the report.
+**Plays 2 and 3 (the same evening, run `plays23`):** 624 conversations, $3.19, no judge; 5 plays stopped by the network were played again. With the first play: served on the first play 303 of 312, in at least one of three 310, in all three 296; 97%, 97% and 98% play by play.
+
+**Claude Sonnet 5.5 as the agent** (run `sonnet_english`, 53 cases in English, one play, the code rubric only, $2.69): 50 served, against 52 for Haiku on the same cases; no faster (median 6.4 s against 6.5 s); $0.050 a conversation against $0.0033. Two of Sonnet's three failures are the harness's, the same two as Haiku's; the third is its own (it would not show any Panadol to a client who could not name the product).
+
+**The failure analysis is written** (`eval/final/FAILURES.md`): each of the 23 unserved plays of the 936 read in its row and trace. 11 are the played client's mistakes, 2 are shared, 10 are the agent's: 5 on a line stricter than a rule, 4 real faults (a product chosen for a child after the dose was refused, 3; a name in Arabic letters never found, 1), 1 arguable. Every count in the page was counted again from the saved rows after a second read found hand-typed numbers that were wrong; the judge's tables now come from the report command. **The two weaknesses of the dataset (the played client pressing one card of two; a client's home missing from its facts) are not corrected:** the cases stay as they were played. What the judge and the automatic checks show is the agent's real weakness: its language in Arabizi, small untrue statements, slow replies, and the reply guard replacing a correct reply with a fixed text (3 plays, twice as medical advice; the trace names the rule and does not keep the refused sentence). `RESULTS.md` now lists every unserved play and sets the judge's verdict against the code rubric's.
+
+**One false alarm of the scan for personal data, fixed:** the first eight characters of a watch's ID, written by the agent in its notes, were all digits and read as a phone number. The scan sets them aside as it already did for a card's ID (`evals/scan_results.py`, with a test).
+
+**Spent:** $13.24 of the $20 (`eval/final/ledger.json`).
+
+**Not done yet:** the two people's ratings (`eval/final/rating/`); the owner's choice of which faults to fix, each fix then replayed and reported with both numbers; the model choice (O1), which the comparison above informs; the report.
 
 **Left:** see §4.
 

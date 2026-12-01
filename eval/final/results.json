@@ -6,7 +6,19 @@
     "every_line_passed": 301,
     "harness_errors": []
   },
-  "spent_usd": 7.357721,
+  "spent_usd": 13.235197,
+  "three_plays": {
+    "pairs_of_case_and_language": 312,
+    "served_on_the_first_play": 303,
+    "served_in_at_least_one_of_3": 310,
+    "served_in_all_3": 296,
+    "served_in_none": 2,
+    "share_per_play": [
+      0.971,
+      0.971,
+      0.984
+    ]
+  },
   "baseline": {
     "expressible": 80,
     "served": 75,
@@ -25,5 +37,17 @@
         "L02"
       ]
     }
+  },
+  "other_model": {
+    "run": "sonnet_english",
+    "model": "claude-sonnet-5-5",
+    "cases": 53,
+    "first": 52,
+    "second": 50,
+    "only_first": [
+      "A02",
+      "E09"
+    ],
+    "only_second": []
   }
 }

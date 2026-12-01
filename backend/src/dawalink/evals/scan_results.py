@@ -29,8 +29,9 @@ _NOT_TEXT = (
     # an ID of ours, and a plan's short ID
     re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.IGNORECASE),
     re.compile(r"plan-[0-9a-f]{6,}-\d+", re.IGNORECASE),
-    # the first characters of a card's ID, as the agent writes it in its own notes
-    re.compile(r"\b(?:card|proposal)\s+[0-9a-f]{8}\b", re.IGNORECASE),
+    # the first characters of a card's or a watch's ID, as the agent writes it in its own
+    # notes: eight of them can all be digits ("watch 03203380")
+    re.compile(r"\b(?:card|proposal|watch|claim)\s+[0-9a-f]{8}\b", re.IGNORECASE),
     re.compile(r"\b[0-9a-f]{16,}\b", re.IGNORECASE),
     # a number field of a saved row: `"price_lbp_shown":76719000`, also inside a string
     re.compile(r'\\*"[a-z_]+\\*":\s*-?\d+(?:\.\d+)?'),

@@ -1,0 +1,25 @@
+{
+  "run": "sonnet_english",
+  "date": "2026-12-01",
+  "prompt_version": "v1.14",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "client_model": "claude-haiku-5-5",
+  "judge_model": null,
+  "langs": [
+    "english"
+  ],
+  "reps": [
+    1
+  ],
+  "cases": 53,
+  "plays": 53,
+  "passed": 50,
+  "harness_errors": [],
+  "usd": 2.685324,
+  "usd_by_part": {
+    "agent": 2.650116,
+    "client": 0.035208
+  },
+  "stopped_by_budget": false
+}
