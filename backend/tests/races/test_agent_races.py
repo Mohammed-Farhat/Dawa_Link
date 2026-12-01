@@ -129,8 +129,7 @@ class TestATapWhileTheAccountIsDeleted:
         )
         # The password's check is the login's own business, tested there.
         monkeypatch.setattr(
-            account_deletion.auth,
-            "confirm_password",
+            "dawalink.services.auth.confirm_password",
             lambda tx, user_id, _: tx.session.get(User, user_id),
         )
 

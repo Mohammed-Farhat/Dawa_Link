@@ -48,6 +48,8 @@ export const strings = {
     close: 'Close',
     loading: 'Loading…',
     tryAgain: 'Try again',
+    // A list whose request failed: said, with [Try again], never a blank page.
+    listFailed: "We couldn't load this list.",
     cancel: 'Cancel',
     save: 'Save',
     packs: (count: number) => (count === 1 ? '1 pack' : `${count} packs`),
@@ -865,8 +867,6 @@ export const strings = {
         `${kept} reserved for clients were kept. To give one up, press Not available on its reservation.`,
       none: 'No box here yet. Upload your stock file, or add a box above.',
       noneFound: 'Nothing matches.',
-      // The list's request failed: without it the page was blank, as if there were no stock.
-      loadFailed: "We couldn't load your stock.",
       // The order of Inventory and Listings: by medicine, the boxes of one medicine (one
       // per batch and expiry) stand side by side.
       sortLabel: 'Order',

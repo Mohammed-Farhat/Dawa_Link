@@ -29,6 +29,7 @@ from dawalink.ops.prepare_db import run_migrations
 # provider but the fakes when `app_env` is "test" (docs/07 §11).
 for _paid in (
     "ANTHROPIC_API_KEY",
+    "OPENROUTER_API_KEY",
     "ORS_API_KEY",
     "LANGFUSE_PUBLIC_KEY",
     "LANGFUSE_SECRET_KEY",

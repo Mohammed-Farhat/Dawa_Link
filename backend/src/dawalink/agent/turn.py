@@ -672,6 +672,14 @@ def _found_something(work: _Work) -> bool:
     return False
 
 
+def _only_not_sold_here(work: _Work) -> bool:
+    """Was the catalog's last word in this chat "DawaLink doesn't carry this medicine"
+    (R-C6)? Kept by code from turn to turn, until a search answers something else:
+    the client's next message is often "then give me something like it"."""
+    assert work.turn is not None
+    return work.turn.state.not_sold_here
+
+
 def _product_names(tx: Tx, work: _Work) -> set[str]:
     """The names of the products this turn is about: what its tools returned, and the
     medicines the conversation holds. The reply guard doesn't read them as dosing words."""
@@ -718,6 +726,7 @@ def _guard_output(graph_state: _State) -> _State:
     assert work.trace is not None
     with work.trace.span("guard_output") as span:
         with unit_of_work(work.agent.sessions, work.agent.clock) as tx:
+            names = _product_names(tx, work)
             checked = output_guard.check(
                 tx,
                 work.candidate,
@@ -727,8 +736,9 @@ def _guard_output(graph_state: _State) -> _State:
                 client_text=work.loaded.client_text,
                 found_something=_found_something(work),
                 client_language=language.language_of(work.loaded.client_text),
-                product_names=_product_names(tx, work),
+                product_names=names,
                 a_person_has_it=_a_person_has_it(tx, work),
+                not_sold_here=_only_not_sold_here(work),
             )
         kinds = [violation.type for violation in checked.violations]
         span.metadata.update(violations=kinds, repair_used=work.repaired)
@@ -748,6 +758,22 @@ def _guard_output(graph_state: _State) -> _State:
         work.route = "save"
         return graph_state
     if work.repaired or work.llm_calls >= MAX_LLM_CALLS_PER_TURN:
+        if all(v.type == output_guard.EMERGENCY_NUMBER for v in blocking):
+            # Told once, or no call left to tell it: the number is taken out, as a link
+            # is, and the rest is sent. It still says whom to contact (FA-60).
+            reply = checked.reply
+            work.final = reply.model_copy(
+                update={
+                    "text": output_guard.without_numbers_to_dial(reply.text, names),
+                    "quick_replies": [
+                        chip
+                        for chip in reply.quick_replies
+                        if not output_guard.gives_a_number_to_dial(chip, names)
+                    ],
+                }
+            )
+            work.route = "save"
+            return graph_state
         clinical = any(v.type == output_guard.CLINICAL for v in blocking)
         work.outcome = RunOutcome.GUARDRAIL_BLOCKED
         _use_template(work, Fixed.CLINICAL_REFUSAL if clinical else Fixed.NEUTRAL, None)

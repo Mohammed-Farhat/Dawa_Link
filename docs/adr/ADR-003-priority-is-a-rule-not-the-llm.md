@@ -1,6 +1,6 @@
 # ADR-003: Who gets scarce stock first is a fixed rule, never the LLM
 
-**Status:** Accepted (2026-10-13, R-D21) · **Amended** (2026-10-13, design review #2): the rule is now **first come, first served**, and **nobody can override it**.
+**Status:** Accepted (2026-10-13, R-D21) · **Amended** (2026-10-13, design review #2): the rule is now **first come, first served**, and **nobody can override it**. · **Note, not an amendment** (2026-11-30, decision log BLD-D59): matching now also reads the card that a request item's own client can still tap (`04` R-PRI7), so that a claim is not offered a second time what its client can already reserve. The rule is unchanged: an earlier claim is always served first, and nothing an agent or an admin does moves a claim ahead of another.
 **Date:** 2026-10-13
 **Deciders:** DawaLink team
 

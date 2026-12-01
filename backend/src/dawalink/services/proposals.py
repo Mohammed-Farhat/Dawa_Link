@@ -202,34 +202,6 @@ def _check_open(tx: Tx, proposal: Proposal) -> None:
         )
 
 
-def open_card_units(tx: Tx, client_id: uuid.UUID) -> dict[uuid.UUID, int]:
-    """The units on this client's [Reserve] cards that can still be tapped, by box.
-
-    Matching leaves them alone for this client while the card is good (N-30): the agent
-    proposed what a shelf has and waited for the rest, and the claim for the rest used to
-    be offered the very boxes of the card, whose tap was then refused. Once the card is
-    tapped, expires or is put away, the boxes are anyone's again, as before.
-    """
-    rows = tx.session.execute(
-        select(Proposal.kind, Proposal.payload)
-        .join(Conversation, Conversation.id == Proposal.conversation_id)
-        .where(
-            Proposal.client_id == client_id,
-            Proposal.used_at.is_(None),
-            Proposal.expires_at > tx.now,
-            Proposal.kind.in_((ProposalKind.RESERVE.value, ProposalKind.RESERVE_GROUP.value)),
-            Conversation.status == "ACTIVE",
-        )
-    ).all()
-    units: dict[uuid.UUID, int] = {}
-    for kind, payload in rows:
-        group = kind == ProposalKind.RESERVE_GROUP.value
-        for line in (payload.get("items") or []) if group else [payload]:
-            item = uuid.UUID(str(line["listing_id"]))
-            units[item] = units.get(item, 0) + int(line["qty"])
-    return units
-
-
 def _key(proposal: Proposal) -> str:
     """The idempotency key of what a card's tap makes: one order, or `key:N` for each order of
     a plan's card (`orders.reserve`), or the request it starts."""
@@ -320,9 +292,9 @@ def execute(
     If it is refused, nothing changed and the card stays usable (the transaction is rolled
     back by the caller). A card works once.
     """
-    # The client's profile is the first lock (docs/05 §6), before the card's: "delete my
-    # account" holds the profile and then expires the cards, and a tap that held the card
-    # first could deadlock with it at the same instant.
+    # The client's profile first, as everywhere (docs/05 §6). A tap that took the card and
+    # then the profile could meet "Delete my account", which takes them the other way
+    # round: each waited for the other until the database cancelled one (FR-43).
     clients.profile(tx, client_id, lock=True)
     proposal = _own(tx, client_id, proposal_id)
     if proposal.used_at is not None and (again := _again(tx, proposal)) is not None:

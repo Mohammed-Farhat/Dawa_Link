@@ -1,0 +1,16 @@
+{
+  "file_name": "WebMarketed20261111-.xls",
+  "source_date": "2026-11-11",
+  "lbp_per_usd": "89500.00",
+  "rows_total": 5739,
+  "rows_with_a_price": 5725,
+  "database_rows": 5976,
+  "matched": 5628,
+  "not_found": 2,
+  "unclear": 95,
+  "otc_listed": 349,
+  "otc_marked": 119,
+  "otc_name_differs": 0,
+  "otc_not_in_catalog": 230,
+  "otc_code_with_another_registration": 2
+}

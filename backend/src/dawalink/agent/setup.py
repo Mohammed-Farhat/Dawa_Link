@@ -34,15 +34,19 @@ def build_model(settings: Settings) -> ChatModel | None:
     _no_real_services_in_tests(settings, "model")
     if settings.llm_provider == "ollama":
         return OllamaModel(base_url=settings.ollama_url, model=settings.llm_model or DEFAULT_MODEL)
-    if settings.anthropic_api_key is None or not settings.llm_model:
-        raise ConfigError("Missing or invalid settings: ANTHROPIC_API_KEY, LLM_MODEL")
+    through_openrouter = settings.llm_provider == "openrouter"
+    key = settings.openrouter_api_key if through_openrouter else settings.anthropic_api_key
+    if key is None or not settings.llm_model:
+        name = "OPENROUTER_API_KEY" if through_openrouter else "ANTHROPIC_API_KEY"
+        raise ConfigError(f"Missing or invalid settings: {name}, LLM_MODEL")
     if not has_price(settings.llm_model):
         # Without a price the spend caps would count this model as free.
         raise ConfigError("LLM_MODEL has no price in dawalink/agent/llm/base.py")
     return ClaudeModel(
-        api_key=settings.anthropic_api_key.get_secret_value(),
+        api_key=key.get_secret_value(),
         model=settings.llm_model,
         effort=settings.llm_effort,
+        base_url=settings.openrouter_url if through_openrouter else None,
     )
 
 

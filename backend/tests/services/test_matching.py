@@ -8,10 +8,9 @@ from typing import Any
 import pytest
 
 from dawalink.domain.state_machine import Actor
-from dawalink.domain.vocabulary import ClaimSource, ProposalKind
-from dawalink.services import claims, counter, matching, orders, proposals
+from dawalink.domain.vocabulary import ClaimSource
+from dawalink.services import claims, counter, matching, orders
 from dawalink.services.errors import Code, ServiceError
-from dawalink.services.proposals import CardText
 from dawalink.services.travel import shared_location
 from tests.db.factories import NOW, TODAY
 from tests.services.conftest import World
@@ -566,72 +565,3 @@ class TestTheSameNameInAnotherBoxSize:
 
         assert again.code is Code.WATCH_EXISTS
         assert again.details["watch_id"] == first
-
-
-class TestTheClientsOwnCard:
-    """A box on the client's own open [Reserve] card is kept for that tap.
-
-    Found by the scenario replay (BLD-D57): a client wanted 3, the shelf had 2. The agent
-    proposed the 2 on a card and waited for the rest; the claim for the rest was offered
-    those very 2 boxes, and the card's tap was refused.
-    """
-
-    def card(self, market: Market, client: uuid.UUID, box: uuid.UUID, qty: int) -> uuid.UUID:
-        tx = market.world.tx()
-        made = proposals.create(
-            tx,
-            conversation_id=market.world.make.conversation(client_id=client),
-            client_id=client,
-            kind=ProposalKind.RESERVE,
-            payload={
-                "listing_id": str(box),
-                "qty": qty,
-                "price_lbp_shown": 600_000,
-                "pickup_day": TODAY.isoformat(),
-                "days_of_use": 1,
-                "request_item_id": None,
-            },
-            card=CardText("A box", []),
-            run_id=None,
-        )
-        market.world.settle(tx)
-        return made.id
-
-    def test_the_claim_waits_only_for_what_the_card_does_not_cover(
-        self, market: Market, world: World
-    ) -> None:
-        client = world.make.client()
-        on_the_card = market.stock(units=2)
-        elsewhere = market.stock(units=5, days_left=90)
-        self.card(market, client, on_the_card, qty=2)
-
-        claim = market.watch(client, qty=3)
-
-        (offer,) = market.offers(claim)
-        assert (offer.inventory_item_id, offer.qty_requested) == (elsewhere, 1)
-
-    def test_nobody_elses_turn_changes(self, market: Market, world: World) -> None:
-        """Priority is untouched: another client waiting is offered the box as before."""
-        client = world.make.client()
-        box = market.stock(units=2)
-        self.card(market, client, box, qty=2)
-
-        someone_else = market.watch(qty=2)
-
-        (offer,) = market.offers(someone_else)
-        assert offer.inventory_item_id == box
-
-    def test_once_the_card_expires_the_box_is_the_claims_again(
-        self, market: Market, world: World
-    ) -> None:
-        client = world.make.client()
-        box = market.stock(units=2)
-        self.card(market, client, box, qty=2)
-        claim = market.watch(client, qty=2)
-        assert market.offers(claim) == []
-
-        world.later(hours=2, seconds=1)  # N-30: the card can no longer be tapped
-        market.sweep()
-
-        (offer,) = market.offers(claim)
-        assert (offer.inventory_item_id, offer.qty_requested) == (box, 2)

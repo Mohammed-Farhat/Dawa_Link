@@ -408,6 +408,21 @@ class TestTappingACard:
         assert len(active["items"]) == 1
         assert [made["id"] for made in again.json()["reservations"]] == [active["items"][0]["id"]]
 
+    def test_a_used_card_whose_reservation_is_gone_says_so(self, chat: Chat) -> None:
+        """A second tap gives back the first one's reservation only while it stands: once
+        the client cancelled it, the card is used, and nothing is reserved again."""
+        http = chat.api.http(*chat.reserve_turn())
+        card = self.card(chat, http)
+        first = http.post(f"/api/v1/proposals/{card}/execute", json={}, headers=chat.headers | KEY)
+        made = first.json()["reservations"][0]["id"]
+        http.post(f"/api/v1/reservations/{made}/cancel", headers=chat.headers)
+
+        again = http.post(f"/api/v1/proposals/{card}/execute", json={}, headers=chat.headers | KEY)
+
+        assert (again.status_code, code_of(again)) == (409, "PROPOSAL_USED")
+        active = http.get("/api/v1/reservations", headers=chat.headers).json()
+        assert [item for item in active["items"] if item["state"] == "RESERVED"] == []
+
     def test_a_tap_needs_its_key(self, chat: Chat) -> None:
         http = chat.api.http(*chat.reserve_turn())
         card = self.card(chat, http)

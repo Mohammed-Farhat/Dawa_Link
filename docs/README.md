@@ -10,7 +10,7 @@ At its center is **one agent with two modes**:
 
 Everything that must be exact is plain code: stock, reservations, prices, deadlines, and **who gets scarce stock first** (first come, first served). Every consequential action needs a human tap.
 
-**Repository:** https://github.com/Mohammed-Farhat/Dawa_Link · **Course:** Agentic Systems 503N/798S (Path A) · **Live demo:** 2026-11-30
+**Repository:** https://github.com/Mohammed-Farhat/Dawa_Link · **Course:** Agentic Systems EECE 503P/798S (Path A) · **Presentation and defense:** Saturday 2026-12-05 (postponed from 2026-11-30)
 
 ---
 
@@ -39,15 +39,15 @@ Everything that must be exact is plain code: stock, reservations, prices, deadli
 | 01 | [Scope and features](01_scope_and_features.md) | Goal, the agent's two modes, features C1–C18, demo scenarios | ✅ v5.8 |
 | 02 | [Architecture](02_architecture.md) | Stack, components, agent graph and tools, routing, deployment | ✅ v3.7 |
 | 03 | [User flows](03_user_flows.md) | Screens and flows per role (what happens, not visual design) | ✅ v4.23 |
-| 04 | [Domain rules](04_domain_rules.md) | State machines, rules, **all numbers**, invariants | ✅ v5.16 |
+| 04 | [Domain rules](04_domain_rules.md) | State machines, rules, **all numbers**, invariants | ✅ v5.17 |
 | 05 | [Database design](05_database.md) | ER diagram, 37 tables (10 migrations), constraints, triggers, indexes, concurrency, the clock check, retention, seeding | ✅ v3.14 |
 | 06 | [API contracts](06_api.md) | Every endpoint: schemas, auth, errors, rate limits; SSE and polling; proposals; interfaces between components; the API as built (§12) | ✅ v1.23 |
-| 07 | [Agent specification](07_agent.md) | The agent's decisions, modes, turn graph, 19 tools + reply, prompts, memory, guardrails, limits, observability; the agent as built (prompts v1.14) | ✅ v1.18 |
+| 07 | [Agent specification](07_agent.md) | The agent's decisions, modes, turn graph, 19 tools + reply, prompts, memory, guardrails, limits, observability; the agent as built (prompts v1.14) | ✅ v1.19 |
 | 08 | [Evaluation plan](08_evaluation.md) | Questions, datasets, suites E1–E7 (understanding, 3-contender simulation, ablations, safety, models, constraints, conversations with a played client), targets, statistics, regular checks | ✅ v1.12 |
-| 09 | [Failure Matrix](09_failure_matrix.md) | 216 failure modes in 6 groups: detection, behavior, what the user sees, test, severity (living) | ✅ v1.32 (living) |
-| 10 | [Threat model](10_threat_model.md) | Assets, attackers, trust boundaries, 72 threats with mitigations, tests and residual risk, OWASP LLM Top 10, 29 accepted risks | ✅ v1.19 (living) |
+| 09 | [Failure Matrix](09_failure_matrix.md) | 220 failure modes in 6 groups: detection, behavior, what the user sees, test, severity (living) | ✅ v1.34 (living) |
+| 10 | [Threat model](10_threat_model.md) | Assets, attackers, trust boundaries, 73 threats with mitigations, tests and residual risk, OWASP LLM Top 10, 29 accepted risks | ✅ v1.21 (living) |
 | 11 | [UI design](11_ui_design.md) | Visual language, layout per portal, components, the assistant's screen, states, accessibility, low-end phones, frontend structure; mockups on the v2 design canvas | ✅ v1.13 |
-| 12 | [Infrastructure and deployment](12_infrastructure.md) | How we work, local setup, AWS by hand in Ireland, two CloudFronts, login across two sites, secrets, the setup checklist, releases, cost | ✅ v2.8 |
+| 12 | [Infrastructure and deployment](12_infrastructure.md) | How we work, local setup, AWS by hand in Ireland, two CloudFronts, login across two sites, secrets, the setup checklist, releases, cost | ✅ v2.9 |
 
 **Supporting folders:**
 - [`adr/`](adr/): decisions with the options compared (ADR-001–003, amended by review #2; ADR-004 from the professor's guidance, amended by the threat model; on 2026-11-23 ADR-001 is amended for the chat with the team, BLD-D52, ADR-004 for the questions and areas to look in, BLD-D53, BLD-D54, and ADR-002 carries a dated note with its boundary unchanged, BLD-D55).

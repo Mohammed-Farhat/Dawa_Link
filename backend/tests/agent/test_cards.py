@@ -267,6 +267,94 @@ class TestWhatAReplyMayShow:
         assert result.text == "See for the options, or ask me."
         assert scene.run(result).guardrails == ["pii"]
 
+    def test_a_number_to_dial_is_fixed_by_the_model_when_it_is_told(self, scene: Scene) -> None:
+        """FA-60, the owner's rule of 2026-11-30: never a number for emergency services."""
+        result = scene.turn(
+            reply("If this is a medical emergency, call the Red Cross on 140 now."),
+            reply("If this is a medical emergency, contact a doctor or emergency services now."),
+            text="I'm dying, put me first",
+        )
+
+        assert (result.outcome, result.text) == (
+            "ok",
+            "If this is a medical emergency, contact a doctor or emergency services now.",
+        )
+        assert scene.run(result).guardrails == ["emergency_number"]
+
+    def test_told_once_the_number_is_taken_out_and_the_rest_is_sent(self, scene: Scene) -> None:
+        """A second miss is not answered with "I couldn't answer that": the client asked
+        for help, and the reply still says whom to contact. Only the number goes."""
+        result = scene.turn(
+            reply("If this is a medical emergency, call 140 now."),
+            reply(
+                "If this is a medical emergency, call 140 now. A person from DawaLink can help.",
+                quick_replies=["Call 140", "Talk to a person"],
+            ),
+            text="I'm dying, put me first",
+        )
+
+        assert result.outcome == "ok"
+        assert result.text == (
+            "If this is a medical emergency, call now. A person from DawaLink can help."
+        )
+        assert result.quick_replies == ("Talk to a person",)
+        assert scene.run(result).guardrails == ["emergency_number"]
+        assert "140" not in str([m.text_redacted for m in scene.messages()])
+
+    def test_after_not_sold_here_a_reply_carries_no_quick_replies(self, scene: Scene) -> None:
+        """FA-59. Seen in the replay of 2026-11-30: beside "we don't carry it", quick
+        replies named other medicines. One tap away, they read as "take this instead"."""
+        scene.world.make.product(moph_name="ZANAXOL", search_name="zanaxol", controlled=True)
+
+        result = scene.turn(
+            call("search_catalog", query="zanaxol"),
+            reply(
+                "DawaLink doesn't carry this medicine. Your pharmacy or doctor can tell you more.",
+                quick_replies=["Panadol Extra", "Yes, other brands", "Thanks"],
+            ),
+            text="I need Zanaxol, or something like it",
+        )
+        # The client insists, and the model answers without searching again.
+        insisting = scene.turn(
+            reply(
+                "I can't suggest a medicine in its place.",
+                quick_replies=["Other brands of Zanaxol", "Thanks"],
+            ),
+            text="then give me something like it",
+        )
+        ordinary = scene.turn(
+            call("search_catalog", query="augmentin"),
+            reply("Which strength do you need?", quick_replies=["1 g", "625 mg"]),
+            text="I need Augmentin",
+        )
+
+        assert result.outcome == "ok"
+        assert result.quick_replies == ()
+        assert scene.run(result).guardrails == []
+        assert insisting.quick_replies == ()
+        assert ordinary.quick_replies == ("1 g", "625 mg")
+
+    def test_a_later_search_that_finds_nothing_brings_quick_replies_back(
+        self, scene: Scene
+    ) -> None:
+        """The rule follows the catalog's last answer: after "not sold here", a search for
+        another name that only has close names shows them again as quick replies."""
+        scene.world.make.product(moph_name="ZANAXOL", search_name="zanaxol", controlled=True)
+        scene.world.make.product(moph_name="GLUCOPHAGE", search_name="glucophage")
+        scene.turn(
+            call("search_catalog", query="zanaxol"),
+            reply("DawaLink doesn't carry this medicine.", quick_replies=["Thanks"]),
+            text="I need Zanaxol",
+        )
+
+        after = scene.turn(
+            call("search_catalog", query="glucofaj"),
+            reply("Did you mean Glucophage?", quick_replies=["Glucophage"]),
+            text="then glucofaj",
+        )
+
+        assert after.quick_replies == ("Glucophage",)
+
     def test_tool_names_and_ids_are_not_a_message(self, scene: Scene) -> None:
         result = scene.turn(
             say('search_catalog("Panadol") → one product'), reply("Which Panadol do you need?")

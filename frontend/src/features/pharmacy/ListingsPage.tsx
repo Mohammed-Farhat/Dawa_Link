@@ -4,6 +4,7 @@ import { type FormEvent, useEffect, useRef, useState } from 'react'
 
 import { api, ApiFailure, type Schemas, unwrap } from '../../api/client'
 import { Banner } from '../../components/layout'
+import { ListFailed } from '../../components/ListFailed'
 import { Pager } from '../../components/Pager'
 import { Placeholder } from '../../components/Placeholder'
 import { usePage } from '../../components/usePage'
@@ -13,7 +14,7 @@ import { usePublicConfig } from '../client/data'
 import { Link } from 'react-router-dom'
 
 import { SEARCH_MAX, type StockSort, usePharmacy, useStock } from './data'
-import { StockFailed, StockOrder } from './InventoryPage'
+import { StockOrder } from './InventoryPage'
 
 const s = strings.pharmacy.listing
 const stockWords = strings.pharmacy.stock
@@ -64,8 +65,8 @@ export function ListingsPage() {
           }}
         />
         <StockOrder sort={sort} onSort={(chosen) => paging.choose('sort', chosen === 'expiry' ? null : chosen)} />
-        {listed.failure ? <StockFailed failure={listed.failure} onRetry={listed.retry} /> : null}
-        {listed.pending && !listed.failure && <Placeholder height={160} />}
+        {listed.pending && <Placeholder height={160} />}
+        {listed.failure !== null && <ListFailed failure={listed.failure} onRetry={listed.retry} />}
         {listed.loaded && items.length === 0 && !listed.total && (
           <div className="empty">{typed.trim() ? stockWords.noneFound : s.none}</div>
         )}

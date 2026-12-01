@@ -6,7 +6,12 @@ it understands the request, decides where the client should go, and keeps search
 six hours. Everything exact (stock, prices, deadlines, who gets scarce stock first) is plain code,
 and every action that matters needs the client's tap.
 
-Course project: Agentic Systems 503N/798S, Fall 2026 (Path A).
+Course project: EECE 503P/798S Agentic Systems, Fall 2026, Path A (application).
+
+**Scope: logistics only.** DawaLink is a marketplace for stock, price, travel time and pickup. It does
+nothing clinical: no diagnosis, no treatment or dosage advice, no judgement of a prescription (the
+pharmacist does that at the counter, as today). The course's professor proposed the topic and approved
+it with this scope.
 
 - **The plan and every decision:** [docs/README.md](docs/README.md)
 - **Status:** the website, its API and the agent are built and tested. What is left: the agent's final evaluation, the deployment to AWS, the report and the demo.
@@ -16,16 +21,26 @@ Course project: Agentic Systems 503N/798S, Fall 2026 (Path A).
 You need [Docker Desktop](https://www.docker.com/products/docker-desktop/). Then:
 
 ```bash
-cp .env.example .env
+python setup_env.py
 ```
 
-Then fill in two values in `.env`, each with the one-line command written above it in the file:
-`APP_SECRET_KEY` (required: `docker compose` stops and says so while it is empty) and
-`DEMO_ACCOUNTS_PASSWORD` (the demo accounts' password; empty, they can't log in).
-`.env.example` leaves both empty because it is public.
+(`python3 setup_env.py` on a Mac or Linux.) It creates `.env` from `.env.example`, makes the
+two values that must be your own (`APP_SECRET_KEY` and `DEMO_ACCOUNTS_PASSWORD`) and prints
+the demo accounts' password. It needs only Python 3, sends nothing anywhere and never
+overwrites an existing `.env`. By hand it is: `cp .env.example .env`, then fill those two
+values with the one-line command written above each of them in the file.
 
-Demo mode is on by default, and it needs the medicine catalog (see [The medicine catalog](#the-medicine-catalog)):
-without it the database step stops. Build the catalog first, or set `DEMO_MODE=false` in `.env`.
+**For the assistant, set three lines in `.env`** (without them everything else works, and
+the chat says the assistant isn't available). **Use Claude Haiku 5.5:** it is the model
+DawaLink was built and measured on; a model the code has no price for is refused at start.
+
+| Your key | Lines in `.env` |
+|---|---|
+| OpenRouter | `LLM_PROVIDER=openrouter` · `LLM_MODEL=anthropic/claude-haiku-5.5` · `OPENROUTER_API_KEY=<your key>` |
+| Anthropic's own API | `LLM_PROVIDER=anthropic` · `LLM_MODEL=claude-haiku-5-5` · `ANTHROPIC_API_KEY=<your key>` |
+
+The medicine catalog is in the repository (see [The medicine catalog](#the-medicine-catalog)),
+so there is nothing to download.
 
 ```bash
 docker compose up --build
@@ -40,7 +55,7 @@ docker compose up --build
 
 **To log in:** create an account on the website (a client's, or a pharmacy's from "Are you a pharmacy?" on the welcome page) and open the confirmation email in the local mailbox above (the link confirms the email; then log in with your password), or use a demo account: `client01@demo.dawalink.test` to `client06@demo.dawalink.test`, or a demo pharmacy, `pharmacy01@demo.dawalink.test` to `pharmacy16@demo.dawalink.test` (it opens the pharmacy's portal), with the password you set as `DEMO_ACCOUNTS_PASSWORD` in `.env`. Without that setting the demo accounts can't log in.
 
-**The assistant** answers only when `LLM_PROVIDER` is set in `.env` (`anthropic` spends API credit, a few cents per conversation). With `none`, the chat says the assistant isn't available, and everything else works.
+**The assistant** answers only when `LLM_PROVIDER` is set in `.env` (see above; a conversation costs well under a cent on Haiku). With `none`, the chat says the assistant isn't available, and everything else works. It has limits that a real client never reaches: about 40 turns per client per day and $2 a day for everyone together (`LLM_MONTHLY_BUDGET_USD`); past one of them it says it is paused, and another demo account, or the next day, goes on.
 
 Use `localhost` in the address bar, not `127.0.0.1`: the API only accepts browser calls from
 the website's exact address.
@@ -85,8 +100,12 @@ docker compose up -d postgres
 ## The medicine catalog
 
 The catalog is the Ministry of Public Health's public price list, joined with its Lebanon
-National Drugs Database (both on [moph.gov.lb](https://www.moph.gov.lb)). The Ministry's files
-are **not in this repository**: download them once, inside `backend/`:
+National Drugs Database and its list of medicines sold without a prescription (all on
+[moph.gov.lb](https://www.moph.gov.lb)). **The catalog built from them is in this repository**
+(`backend/data/moph/catalog.csv`, with `catalog.json` saying which list it was built from:
+the price list of 2026-11-11, 5,628 medicines), so a fresh clone starts with nothing to
+download. The Ministry's own files are not. To build the catalog again from a newer list,
+inside `backend/`:
 
 | Step | Command |
 |---|---|
@@ -98,8 +117,7 @@ are **not in this repository**: download them once, inside `backend/`:
 `--date` is the date of a list on the Ministry's
 [price list page](https://www.moph.gov.lb/en/DynamicPages/index/3/37424/drugs-public-price-list-).
 The team's own rules (controlled medicines, extra words for the no-prescription marks, corrections) are in
-`backend/data/catalog_overrides.toml`. Without the catalog file everything still runs with
-`DEMO_MODE=false`, with nothing to search for; in demo mode the database step stops.
+`backend/data/catalog_overrides.toml`.
 
 ## The places a client can name
 

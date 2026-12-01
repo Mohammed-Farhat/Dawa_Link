@@ -5,6 +5,7 @@ import { type FormEvent, useRef, useState } from 'react'
 import { api, ApiFailure, type Schemas, unwrap } from '../../api/client'
 import { FormProblems } from '../../components/FormProblems'
 import { Banner } from '../../components/layout'
+import { ListFailed } from '../../components/ListFailed'
 import { Pager } from '../../components/Pager'
 import { Placeholder } from '../../components/Placeholder'
 import { usePage } from '../../components/usePage'
@@ -300,8 +301,8 @@ function StockTable() {
         ))}
       </div>
       <StockOrder sort={sort} onSort={(chosen) => paging.choose('sort', chosen === 'expiry' ? null : chosen)} />
-      {stock.failure ? <StockFailed failure={stock.failure} onRetry={stock.retry} /> : null}
-      {stock.pending && !stock.failure && <Placeholder height={56} />}
+      {stock.pending && <Placeholder height={56} />}
+      {stock.failure !== null && <ListFailed failure={stock.failure} onRetry={stock.retry} />}
       {stock.loaded && items.length === 0 && !stock.total && (
         <span className="soft">{typed.trim() || zone ? s.noneFound : s.none}</span>
       )}
@@ -331,26 +332,6 @@ function StockTable() {
       )}
       <Pager paging={paging} total={stock.total} settled={stock.settled} top={top} />
     </section>
-  )
-}
-
-/**
- * A stock list whose request failed (Inventory and Listings). The page used to stay blank,
- * with neither rows nor "nothing matches": the pharmacist could take it for empty stock.
- */
-export function StockFailed({ failure, onRetry }: { failure: unknown; onRetry: () => void }) {
-  return (
-    <Banner
-      tone="red"
-      alert
-      action={
-        <button type="button" className="text-button" onClick={onRetry}>
-          {strings.common.tryAgain}
-        </button>
-      }
-    >
-      {s.loadFailed} {errorMessage(failure instanceof ApiFailure ? failure.code : 'INTERNAL_ERROR')}
-    </Banner>
   )
 }
 

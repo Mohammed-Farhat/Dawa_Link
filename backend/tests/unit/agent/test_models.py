@@ -30,7 +30,7 @@ from dawalink.agent.llm import (
     Usage,
     UserText,
 )
-from dawalink.agent.llm.base import cost_usd
+from dawalink.agent.llm.base import cost_usd, has_price
 from dawalink.agent.llm.claude import ClaudeModel
 from dawalink.agent.llm.ollama import OllamaModel
 from dawalink.agent.setup import build_agent, build_model, build_routing, build_tracer
@@ -221,6 +221,31 @@ class TestCost:
     def test_a_model_without_a_price_is_free(self) -> None:
         assert cost_usd("qwen2.5:7b", Usage(input_tokens=9_000, output_tokens=900)) == 0
 
+    @pytest.mark.parametrize(
+        "name",
+        [
+            "anthropic/claude-haiku-5.5",
+            "anthropic/claude-haiku-5.5[1m]",
+            "anthropic/claude-haiku-5.5:beta",
+            "~anthropic/claude-haiku-5.5",
+            "Anthropic/Claude-Haiku-5.5",
+        ],
+    )
+    def test_openrouters_name_for_a_model_costs_what_the_model_costs(self, name: str) -> None:
+        used = Usage(input_tokens=1_000_000, output_tokens=1_000_000)
+
+        assert has_price(name)
+        assert cost_usd(name, used) == cost_usd("claude-haiku-5-5", used) == Decimal("0.6")
+
+    @pytest.mark.parametrize(
+        "name", ["openai/gpt-5", "anthropic/claude-unknown-9", "meta/llama", "qwen2.5:7b"]
+    )
+    def test_another_model_through_openrouter_has_no_price_and_can_not_start(
+        self, name: str
+    ) -> None:
+        """No price, no start: the spend caps would count it as free."""
+        assert not has_price(name)
+
 
 def ollama(handler: Any) -> OllamaModel:
     client = httpx2.Client(base_url="http://ollama.test", transport=httpx2.MockTransport(handler))
@@ -405,6 +430,11 @@ class TestSetup:
                 "llm_model": "claude-haiku-5-5",
                 "anthropic_api_key": "sk-test",
             },
+            {
+                "llm_provider": "openrouter",
+                "llm_model": "anthropic/claude-haiku-5.5",
+                "openrouter_api_key": "sk-or-test",
+            },
         ],
     )
     def test_a_test_can_not_build_a_real_model(
@@ -448,6 +478,54 @@ class TestSetup:
         model = build_model(local(anthropic_api_key="sk-test", llm_model="claude-haiku-5-5"))
         assert model is not None
         assert model.name == "claude-haiku-5-5"
+
+    def test_openrouter_needs_its_own_key_a_model_and_a_price(self, tmp_path: Path) -> None:
+        """A reader with an OpenRouter key and no Anthropic key runs the same agent: the
+        same class, at OpenRouter's address, with the model priced as the model it is."""
+
+        def local(**overrides: str) -> Any:
+            return make_settings(
+                "postgresql+psycopg://u@h/d",
+                tmp_path,
+                app_env="local",
+                llm_provider="openrouter",
+                **overrides,
+            )
+
+        name = "anthropic/claude-haiku-5.5"
+        with pytest.raises(ConfigError, match="OPENROUTER_API_KEY"):
+            build_model(local(llm_model=name, anthropic_api_key="the-other-key-is-not-enough"))
+        with pytest.raises(ConfigError, match="LLM_MODEL"):
+            build_model(local(openrouter_api_key="sk-or-test"))
+        with pytest.raises(ConfigError, match="no price"):
+            build_model(local(openrouter_api_key="sk-or-test", llm_model="openai/gpt-5"))
+        model = build_model(local(openrouter_api_key="sk-or-test", llm_model=name))
+        assert isinstance(model, ClaudeModel)
+        assert model.name == name
+        assert str(model._client.base_url).startswith("https://openrouter.ai/api")
+        assert model._client.api_key == "sk-or-test"
+        assert model._client.max_retries == 0
+        direct = build_model(
+            make_settings(
+                "postgresql+psycopg://u@h/d",
+                tmp_path,
+                app_env="local",
+                llm_provider="anthropic",
+                anthropic_api_key="sk-test",
+                llm_model="claude-haiku-5-5",
+            )
+        )
+        assert isinstance(direct, ClaudeModel)
+        assert "anthropic.com" in str(direct._client.base_url)
+
+    def test_an_answer_with_nothing_in_it_is_a_failure_to_retry(self) -> None:
+        """A go-between may answer 200 with no content when the provider behind it failed."""
+        nothing = answer(stop_reason="end_turn")
+        nothing.content = None
+        model, _ = claude(nothing)
+
+        with pytest.raises(LLMUnavailable):
+            model.complete(PROMPT, timeout_s=30)
 
     def test_keys_never_show_in_the_settings_text(self, tmp_path: Path) -> None:
         settings = make_settings(

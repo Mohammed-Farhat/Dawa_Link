@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { AppRoutes } from '../../app/App'
-import { strings } from '../../strings/en'
+import { errorMessage, strings } from '../../strings/en'
 import { BOX, PHARMACIST, PRIVATE_BOX, PROFILE, stockOf, UPLOAD } from '../../test/pharmacy'
 import {
   accessibilityProblems,
@@ -33,6 +33,26 @@ function stockApi(more: Record<string, unknown> = {}) {
   })
 }
 
+describe('A list that could not be loaded says so, with [Try again] (FI-41)', () => {
+  it.each([
+    ['inventory', '/pharmacy/inventory'],
+    ['listings', '/pharmacy/listings'],
+  ])('the %s', async (_name, path) => {
+    const api = stockApi({ 'GET /api/v1/pharmacy/inventory': refusal(503, 'SERVICE_UNAVAILABLE') })
+    renderApp(<AppRoutes />, { path })
+    const user = userEvent.setup()
+
+    const alert = await screen.findByRole('alert', {}, { timeout: 15_000 })
+    expect(alert).toHaveTextContent(strings.common.listFailed)
+    expect(alert).toHaveTextContent(errorMessage('SERVICE_UNAVAILABLE'))
+    const asked = api.sent('GET', '/api/v1/pharmacy/inventory').length
+    await user.click(within(alert).getByRole('button', { name: strings.common.tryAgain }))
+    await waitFor(() =>
+      expect(api.sent('GET', '/api/v1/pharmacy/inventory').length).toBeGreaterThan(asked),
+    )
+  }, 20_000)
+})
+
 describe("The pharmacy's inventory (PS-6)", () => {
   it('lists every box with where it stands', async () => {
     stockApi()
@@ -59,20 +79,20 @@ describe("The pharmacy's inventory (PS-6)", () => {
     })
     renderApp(<AppRoutes />, { path: '/pharmacy/inventory' })
 
-    expect(await screen.findByText(new RegExp(stock.loadFailed))).toBeInTheDocument()
+    expect(await screen.findByText(new RegExp(strings.common.listFailed))).toBeInTheDocument()
     expect(screen.queryByText(stock.none)).not.toBeInTheDocument()
 
     fails = false
     await userEvent.click(screen.getByRole('button', { name: strings.common.tryAgain }))
     expect(await screen.findByText('A123')).toBeInTheDocument()
-    expect(screen.queryByText(new RegExp(stock.loadFailed))).not.toBeInTheDocument()
+    expect(screen.queryByText(new RegExp(strings.common.listFailed))).not.toBeInTheDocument()
   })
 
   it('says so on Listings too when they could not be loaded', async () => {
     stockApi({ 'GET /api/v1/pharmacy/inventory': refusal(503, 'SERVICE_UNAVAILABLE') })
     renderApp(<AppRoutes />, { path: '/pharmacy/listings' })
 
-    expect(await screen.findByText(new RegExp(stock.loadFailed))).toBeInTheDocument()
+    expect(await screen.findByText(new RegExp(strings.common.listFailed))).toBeInTheDocument()
     expect(screen.getByRole('button', { name: strings.common.tryAgain })).toBeInTheDocument()
   })
 

@@ -9,11 +9,21 @@ from typing import Any
 
 import pytest
 
+from dawalink.db.models import Claim
 from dawalink.domain.orders import OrderSource
-from dawalink.domain.vocabulary import ClaimSource
-from dawalink.services import claims, counter, orders, requests
+from dawalink.domain.vocabulary import ClaimSource, ProposalKind
+from dawalink.services import (
+    claims,
+    counter,
+    early_release,
+    needs,
+    orders,
+    proposals,
+    requests,
+)
 from dawalink.services.errors import Code, ServiceError
 from dawalink.services.orders import ReserveLine
+from dawalink.services.proposals import CardText
 from dawalink.services.requests import RequestLine
 from dawalink.services.travel import shared_location
 from tests.db.factories import NOW, TODAY
@@ -100,6 +110,66 @@ class Case:
         )
         self.world.settle(tx)
         return made
+
+    def plan_card(self, request_id: uuid.UUID, *boxes: tuple[int, uuid.UUID, int]) -> uuid.UUID:
+        """The agent shows a plan card in the request's thread: `(position, box, units)`
+        per line. Stored as `propose_plan` stores it; nothing is reserved or held."""
+        items = self.items(request_id)
+        thread = self.world.one(
+            "SELECT id FROM conversations WHERE request_id = :id", id=request_id
+        )
+        tx = self.world.tx()
+        requests.items_proposed(
+            tx, request_id, [items[position - 1].id for position, _, _ in boxes]
+        )
+        card = proposals.create(
+            tx,
+            conversation_id=thread.id,
+            client_id=self.client,
+            kind=ProposalKind.RESERVE_GROUP,
+            payload={
+                "pharmacy_id": str(self.pharmacy),
+                "pickup_day": tx.today.isoformat(),
+                "items": [
+                    {
+                        "item_key": str(box),
+                        "listing_id": str(box),
+                        "label": f"x {units}",
+                        "qty": units,
+                        "price_lbp_shown": 600_000,
+                        "days_of_use": items[position - 1].days_of_use,
+                        "request_item_id": str(items[position - 1].id),
+                    }
+                    for position, box, units in boxes
+                ],
+            },
+            card=CardText(title="A plan", lines=[]),
+            run_id=None,
+        )
+        self.world.settle(tx)
+        return card.id
+
+    def tap(self, card: uuid.UUID) -> list[Any]:
+        tx = self.world.tx()
+        done = proposals.execute(tx, client_id=self.client, proposal_id=card)
+        self.world.settle(tx)
+        return done.orders
+
+    def wait_for(self, request_id: uuid.UUID, position: int = 1) -> uuid.UUID:
+        """The agent's `open_claim` for an item, and the matching that follows it."""
+        tx = self.world.tx()
+        claim = requests.open_claim(tx, self.items(request_id)[position - 1].id)
+        self.world.settle(tx)
+        return claim.id
+
+    def offers(self, claim: uuid.UUID) -> list[tuple[uuid.UUID, int]]:
+        """What is held for this claim now: `(box, units)` per offer."""
+        rows = self.world.all(
+            "SELECT inventory_item_id, qty_locked FROM orders "
+            "WHERE claim_id = :c AND state = 'OFFERED' ORDER BY created_at",
+            c=claim,
+        )
+        return [(row.inventory_item_id, row.qty_locked) for row in rows]
 
 
 @pytest.fixture
@@ -961,3 +1031,228 @@ class TestTheSameNameInAnotherBoxSize:
         twice = refusal(lambda: case.start(RequestLine(box_of_100), RequestLine(box_of_30)))
 
         assert twice.code is Code.VALIDATION_ERROR
+
+
+class TestMoreBoxesThanOneShelfHas:
+    """R-PRI7, FR-35. Seen in the scenario evaluation (2026-11-24): a client wanted 3 boxes
+    and a shelf had 2. The agent showed a card for the 2 and started waiting for the item;
+    the claim counted all 3 as missing, took the 2 as an offer, and the card's tap was
+    refused."""
+
+    def watch(self, world: World, product: uuid.UUID, qty: int = 2) -> uuid.UUID:
+        """Another client starts watching the medicine from the search page."""
+        tx = world.tx()
+        claim = claims.create_watch(
+            tx,
+            client_id=world.make.client(),
+            product_id=product,
+            location=HAMRA,
+            source=ClaimSource.SEARCH,
+            qty=qty,
+        )
+        world.settle(tx)
+        return claim.id
+
+    def test_the_card_can_be_tapped_after_the_item_starts_waiting(
+        self, case: Case, world: World
+    ) -> None:
+        """The order of the saved trace: the card for 2 of 3, then `open_claim`, then the
+        matching that follows it."""
+        request_id = case.start(RequestLine(case.concor, qty=3))
+        shelf = case.stock(case.concor, 2)
+        card = case.plan_card(request_id, (1, shelf, 2))
+
+        claim = case.wait_for(request_id)
+        held_before_the_tap = case.offers(claim)
+        reserved = case.tap(card)
+
+        assert held_before_the_tap == []
+        assert [order.qty_locked for order in reserved] == [2]
+        waiting = world.one("SELECT state, qty_missing FROM claims WHERE id = :c", c=claim)
+        assert (waiting.state, waiting.qty_missing) == ("ACTIVE", 1)
+        # Reserved in part: the rest is searched for again (R-RQ6), and its claim waits.
+        item = case.items(request_id)[0]
+        assert (item.state, item.qty_secured) == ("SEARCHING", 2)
+        secured_matches_orders(world)
+
+    def test_the_rest_is_offered_when_it_appears(self, case: Case, world: World) -> None:
+        request_id = case.start(RequestLine(case.concor, qty=3))
+        card = case.plan_card(request_id, (1, case.stock(case.concor, 2), 2))
+        claim = case.wait_for(request_id)
+        case.tap(card)
+        other = world.make.pharmacy(lat=33.898, lon=35.485)
+
+        later = case.stock(case.concor, 4, pharmacy_id=other)
+        world.clock_tasks().matching_sweep()
+
+        assert case.offers(claim) == [(later, 1)]
+
+    def test_the_claim_waits_only_for_what_the_card_leaves(self, case: Case, world: World) -> None:
+        """A second pharmacy has the medicine too: the claim takes there what the card
+        doesn't cover, one box and not three."""
+        request_id = case.start(RequestLine(case.concor, qty=3))
+        other = world.make.pharmacy(lat=33.898, lon=35.485)
+        elsewhere = case.stock(case.concor, 4, pharmacy_id=other)
+        card = case.plan_card(request_id, (1, case.stock(case.concor, 2), 2))
+
+        claim = case.wait_for(request_id)
+
+        assert case.offers(claim) == [(elsewhere, 1)]
+        assert [order.qty_locked for order in case.tap(card)] == [2]
+
+    def test_who_waits_behind_is_not_offered_the_boxes_on_the_card(
+        self, case: Case, world: World
+    ) -> None:
+        """First come, first served: the client with the card asked first. While the card
+        is good its boxes are that claim's turn, as they were when held as an offer."""
+        request_id = case.start(RequestLine(case.concor, qty=3))
+        shelf = case.stock(case.concor, 2)
+        card = case.plan_card(request_id, (1, shelf, 2))
+        first = case.wait_for(request_id)
+        world.later(minutes=5)
+
+        behind = self.watch(world, case.concor)
+
+        assert case.offers(behind) == []
+        assert case.offers(first) == []
+        assert [order.qty_locked for order in case.tap(card)] == [2]
+
+    def test_who_waited_first_is_served_before_the_card_counts(
+        self, case: Case, world: World
+    ) -> None:
+        """A card holds nothing against someone who asked earlier (R-PRI2): the earlier
+        watch is offered the box, and the card then stands for nothing."""
+        earlier = self.watch(world, case.concor)
+        world.later(minutes=5)
+        request_id = case.start(RequestLine(case.concor, qty=3))
+        shelf = case.stock(case.concor, 2)
+        world.clock_tasks().matching_sweep()
+        card = case.plan_card(request_id, (1, shelf, 2))
+
+        claim = case.wait_for(request_id)
+
+        assert case.offers(earlier) == [(shelf, 2)]
+        assert case.offers(claim) == []
+        assert refusal(lambda: case.tap(card)).code is Code.NOT_ENOUGH_STOCK
+
+    def test_a_card_whose_box_is_gone_stops_counting(self, case: Case, world: World) -> None:
+        """A card stays open after someone else reserved its box. The claim must not
+        stand aside for units that are no longer there."""
+        request_id = case.start(RequestLine(case.concor, qty=3))
+        shelf = case.stock(case.concor, 2)
+        case.plan_card(request_id, (1, shelf, 2))
+        claim = case.wait_for(request_id)
+        tx = world.tx()
+        orders.reserve(
+            tx,
+            client_id=world.make.client(),
+            lines=[ReserveLine(shelf, 2, expected_price_lbp=600_000)],
+            pickup_day=tx.today,
+            source=OrderSource.SEARCH,
+            idempotency_key="someone-else",
+        )
+        world.settle(tx)
+        other = world.make.pharmacy(lat=33.898, lon=35.485)
+
+        later = case.stock(case.concor, 4, pharmacy_id=other)
+        world.clock_tasks().matching_sweep()
+
+        assert case.offers(claim) == [(later, 3)]
+
+    def test_an_expired_card_counts_no_more(self, case: Case, world: World) -> None:
+        request_id = case.start(RequestLine(case.concor, qty=3))
+        shelf = case.stock(case.concor, 2)
+        case.plan_card(request_id, (1, shelf, 2))
+        claim = case.wait_for(request_id)
+
+        world.later(hours=2, minutes=1)
+        world.clock_tasks().matching_sweep()
+
+        assert case.offers(claim) == [(shelf, 2)]
+
+    def test_a_card_for_everything_leaves_nothing_to_wait_for_or_to_ask(
+        self, case: Case, world: World
+    ) -> None:
+        """The asks to pharmacies use the same number: a release for all of it beside the
+        card would be more than the need."""
+        request_id = case.start(RequestLine(case.concor, qty=2))
+        card = case.plan_card(request_id, (1, case.stock(case.concor, 2), 2))
+        claim = case.wait_for(request_id)
+
+        asked = refusal(
+            lambda: early_release.request_early_release(
+                world.tx(), claim_id=claim, idempotency_key="turn-1"
+            )
+        )
+
+        assert case.offers(claim) == []
+        assert asked.code is Code.CLAIM_NOT_ACTIVE
+        assert "card" in str(asked)
+        assert [order.qty_locked for order in case.tap(card)] == [2]
+        assert case.request(request_id).outcome == "FULFILLED"
+
+    def test_a_pharmacy_is_asked_only_for_what_the_card_leaves(
+        self, case: Case, world: World
+    ) -> None:
+        request_id = case.start(RequestLine(case.concor, qty=3))
+        case.plan_card(request_id, (1, case.stock(case.concor, 2), 2))
+        claim = case.wait_for(request_id)
+        holding = world.make.pharmacy(
+            owner_user_id=world.make.user("pharmacist"), lat=33.898, lon=35.485
+        )
+        case.stock(case.concor, 4, pharmacy_id=holding, days_left=200)
+
+        tx = world.tx()
+        asked = early_release.request_early_release(tx, claim_id=claim, idempotency_key="turn-1")
+        world.settle(tx)
+
+        assert asked.pharmacies_asked == 1
+        ask = world.one("SELECT qty FROM early_release_requests WHERE claim_id = :c", c=claim)
+        assert ask.qty == 1
+
+    def test_in_the_other_order_no_card_is_made_and_the_offer_serves_the_client(
+        self, case: Case, world: World
+    ) -> None:
+        """The model may call `open_claim` before it makes the card. The claim is then
+        offered the boxes, the card's own check refuses them (so `propose_plan` makes no
+        card that can't be tapped), and the client reserves by accepting the offer."""
+        request_id = case.start(RequestLine(case.concor, qty=3))
+        shelf = case.stock(case.concor, 2)
+
+        claim = case.wait_for(request_id)
+        held = case.offers(claim)
+        tx = world.tx()
+        no_card = refusal(
+            lambda: orders.check_reservable(
+                tx,
+                client_id=case.client,
+                lines=[
+                    ReserveLine(
+                        shelf,
+                        2,
+                        expected_price_lbp=600_000,
+                        request_item_id=case.items(request_id)[0].id,
+                    )
+                ],
+                pickup_day=tx.today,
+            )
+        )
+        offer = world.one("SELECT id FROM orders WHERE claim_id = :c", c=claim)
+        tx = world.tx()
+        orders.accept_offer(tx, case.client, offer.id, TODAY)
+        world.settle(tx)
+
+        assert held == [(shelf, 2)]
+        assert no_card.code is Code.NOT_ENOUGH_STOCK
+        assert case.items(request_id)[0].qty_secured == 2
+        secured_matches_orders(world)
+
+    def test_a_watch_never_counts_a_card(self, case: Case, world: World) -> None:
+        """Only a card made for the very item counts: a watch has no item."""
+        request_id = case.start(RequestLine(case.concor, qty=2))
+        case.plan_card(request_id, (1, case.stock(case.concor, 2), 2))
+
+        watch = self.watch(world, case.aspirin)
+
+        tx = world.tx()
+        assert needs.on_own_cards(tx, tx.session.get_one(Claim, watch)) == {}
