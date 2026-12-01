@@ -1,6 +1,6 @@
 # DawaLink: Build Plan and Progress
 
-**Updated:** 2026-11-24 · **Status:** 🟡 living: updated at the end of every build step.
+**Updated:** 2026-12-01 · **Status:** 🟡 living: updated at the end of every build step.
 
 This is the one place that says **what is built, what comes next, and what was left for later**. A new session reads it to continue exactly where the last one stopped. Decisions stay in the [decision log](00_decision_log.md); this file only tracks the build.
 
@@ -8,7 +8,7 @@ This is the one place that says **what is built, what comes next, and what was l
 
 ## In short
 
-- **Where it stands (2026-12-01):** the deployment waits. First the local version: a clone that starts with `docker compose up` and the reader's own key for Claude Haiku through OpenRouter (§3, the last entry; decision log BLD-D60). **Open:** more demo clients and pharmacies; how the professor reaches the admin side. **Then, with the owner:** what the repository keeps and shows, the final evaluation, the report, the deployment.
+- **Where it stands (2026-12-01):** the deployment waits. First the local version: a clone that starts with `docker compose up` and the reader's own key for Claude Haiku through OpenRouter (§3; decision log BLD-D60), **and a demo world in every district: 60 invented pharmacies and 40 invented clients** (§3, the last entry; BLD-D61). **Open:** how the professor reaches the admin side. **Then, with the owner:** what the repository keeps and shows, the final evaluation, the report, the deployment.
 - **Where it stood on 2026-11-30:** three faults of the agent that the scenario evaluation had left open are fixed, on the owner's answers (§3, the last entry; decision log BLD-D59): the client who wants more boxes than one shelf has, never a phone number for emergency services, a controlled medicine is "not sold here". Prompts stay at v1.14. **Next, with the owner:** what the repository keeps and shows, then the final evaluation (its scenarios, the comparison with search and the fixed rules, a second model), the report, the deployment.
 - **Where it stood on 2026-11-24:** the agent was evaluated on 130 scenarios in English, Arabizi and Arabic (suite E8), and three things it found in code were fixed (§3, the last entry; decision log BLD-D57). **Next, as the owner said: the deployment** (Cognito behind our API first, `12` §10, then AWS). The agent's final evaluation with the held-out data and the choice of model (O1) are still owed.
 - **Where it stood on 2026-11-23:** the API and the website are built (steps 7 and 8), hardened (step 9), and fixed after two reviews and the owner's own rounds on the client's, the pharmacy's and the admin's sides (§3, "After step 9"; decision log BLD-D40 to BLD-D56). "Forgot my password" and "delete my account" are built. The agent is at prompts v1.14: it asks once, then always searches (BLD-D53). **Next: the agent's final evaluation, with the owner** (slice 6b of §2): the architecture trials, the held-out data, the checks that still encode the old questions, and the choice of model (O1). **Then** Cognito and AWS (steps 10 and 11, the owner's), the report, and the demo on 2026-12-05 (postponed from 2026-11-30). The rest of this summary is the history of how it got here.
@@ -168,7 +168,7 @@ The owner decided Q1 (§5): one set of pickup days everywhere, and a later picku
 | The catalog | `catalog/` and `ops/fetch_moph.py`, `build_catalog.py`, `import_catalog.py` | Download the Ministry's two sources, join them, load them. "Same medicine" keys, the controlled flag and the prescription notice are decided here. |
 | The team's catalog rules | `backend/data/catalog_overrides.toml` | Controlled medicines, the no-prescription list (empty for now), corrections for single products |
 | Reference data | `backend/data/districts.csv`, `db/reference.py` | Lebanon's 26 districts with a reference point; the discount tiers |
-| Demo data | `ops/seed_demo.py` | 16 pharmacies with hours, 6 clients, 960 boxes of stock. The same seed gives the same data. |
+| Demo data | `ops/seed_demo.py` | 16 pharmacies with hours, 6 clients, 960 boxes of stock. The same seed gives the same data. *Since 2026-12-01 (BLD-D61): 60 pharmacies and 40 clients in all 26 districts, about 23,500 boxes.* |
 
 **Checked:**
 - 622 backend tests pass: 198 on the database, 108 on the catalog code, 276 on the rules. Ruff and mypy are clean.
@@ -1240,7 +1240,30 @@ The owner put the deployment on hold: first, a person who clones the repository 
 
 **Left:** see §4.
 
+### After step 9: a demo world in every district (2026-12-01) ✅
+
+The owner asked for a local database that resembles real life: "delete all users and create new clients and pharmacies", pharmacies with made-up names on real places all over Lebanon, with many products, a wide range of expiry dates and the same medicine under several dates; clients from all over Lebanon; no orders or activity; his admin account kept (decision log BLD-D61).
+
+**Built:**
+- the demo seed (`ops/seed_demo.py`) is two lists, `DEMO_PHARMACIES` (60) and `DEMO_CLIENTS` (40), with at least one of each in each of the 26 districts; the first six clients are the ones there were;
+- a pharmacy stands on the place its entry names (our own list of places), or on the named place nearest to its district's centre (`demo_pins`);
+- stock by size (120 to 420 medicines); about 85 well-known names on most shelves, each in most of its strengths; one to three batches of a medicine, each with its own expiry date, from 2 days to 3 years; no controlled medicine, no hospital injectable;
+- each pharmacy has its own listing rule (180, 90, 60 or 30 days), opening hours and pickup days;
+- invented names for pharmacies, pharmacists and clients; phone numbers that start with `+961 2` (no Lebanese area or mobile code we know of starts with 2); a client's home is a district, a town, or a place on the map;
+- [`demo_accounts.md`](demo_accounts.md) lists every account; `seed_demo --list` writes it and a test keeps it current;
+- `move_demo_pins_onto_land` is gone: no database seeded before 2026-11-18 is left to correct.
+
+**On the owner's laptop:** the database was saved outside the repository (`Documents/Dawa_Link_backups/`), emptied and seeded again; his admin's row (its password and authenticator key) was carried over, and the second, test admin was not. Now: 60 pharmacies, 40 clients, 1 admin, 23,501 boxes of 1,842 medicines (9,694 listed today), no reservation, chat or request.
+
+**Checked:** 2,704 backend tests; all 60 pins on a named place; no controlled medicine on a shelf; logins of clients and pharmacies and name searches through the API (under a second each); three live turns of the agent on a throwaway copy of the database (Claude Haiku, $0.011): a well-known medicine for a client in Beirut (two cards, road times), a client who says "I'm in Ehden" (searched from there), a medicine listed nowhere (a watch; nobody could be asked, and the reply says so). The first try sent the client of Ehden to Beirut for Concor 5 mg, because a pharmacy held one to three of a name's products: now it holds most of them, and that strength is listed in 18 pharmacies, 14 of them with a box that lasts a month. None of the 14 is in the north on this seed, so that client is still sent far for a month of it: listed near-expiry stock is thin, as it would be.
+
+**Not changed:** the evaluation's own world (`eval/world/`, the scenarios' stages) and every saved result. The planner is still exact on the P-set and the no-AI policy secures the same units as before (`before_commit`).
+
+**Left:** see §4.
+
 ## 4. Left for a later step
+
+**From the demo world (2026-12-01):** the demo data ages, because its expiry dates are counted from the day of the seed: before the demo, the local database is emptied and seeded again (§6 says how). 27 of the 60 pharmacies hold boxes back by their own rule, so 3,917 boxes inside the 180 days are not listed on the day. A pharmacy whose entry names no place stands on the named place nearest to its district's centre, which is sometimes the next village (Bkassine for Jezzine, Aynata for Bint Jbeil). No demo pharmacy has a price of its own, a box listed by hand or a paused box: a person sets those in the pharmacy's portal. A made-up pharmacy name may be a real pharmacy's somewhere.
 
 **For the agent's final evaluation (slice 6b), seen in the browser on 2026-11-16:** the agent offers quick replies that read like buttons: "Yes, start sourcing" next to the [Start sourcing] card, "Reserve at Pharmacy C" next to a [Reserve] card. A quick reply only sends its words as a message and never acts, so nothing wrong happens; but a client may think they reserved. To add as regression cases and to the prompt's rules then. Also: `03` PS-10 lets a pharmacy change its phone in its settings, while `10` TH-59 says only an admin changes it (the number is shown to clients). Claude follows TH-59, the newer and stricter one, in slice 7e.
 
@@ -1469,6 +1492,7 @@ The owner still has the second batch of cases to read (U-0061 to U-0180, R-0029 
 - **One Claude budget until the demo.** The $100 credit renews on 2026-12-09, after the demo (2026-11-30 when this was written; since postponed to 2026-12-05, still before the credit renews). Development, the whole evaluation and the demo share it, so every paid run gets a cost estimate first, and part of the credit is kept for the demo. Spent so far: $0.087 (45 development turns on Claude Haiku 5.5). Development turns cost cents and need no estimate; every bigger run does.
 - **Talking to the agent:** inside `backend/`, `uv run --env-file ../.env python -m dawalink.ops.chat "baddi panadol"`. `--new` starts a new chat, `--tap 1` taps a card, `--work` runs the worker's waiting turns, `--steps` prints every step, `--at` sets the time, `--no-location` starts a chat with no location (to try "ana bel Hamra"). With `--steps`, nothing is sent to Langfuse.
 
+- **To empty the local database and seed the demo world again** (it keeps nothing but an admin's own row): stop `api`, `worker` and `web`; as the database's master login, copy the admin's row of `users` to a file inside the database's container (`COPY (SELECT ...) TO`, binary), `DROP DATABASE dawalink WITH (FORCE)`, `CREATE DATABASE dawalink`; `docker compose up --build -d` (its first step builds the tables and seeds); copy the row back (`COPY users FROM`) and delete the file. Done so on 2026-12-01; a `pg_dump` first. Without an admin to keep, `docker compose down -v` and `up` do the same.
 - A Windows PostgreSQL service holds port 5432, so the project's database is at `127.0.0.1:5433`.
 - Use `127.0.0.1` for the database, not `localhost`: `localhost` tries IPv6 first here and waits for seconds.
 - `npm install` and Docker pulls can take many minutes on this connection.
