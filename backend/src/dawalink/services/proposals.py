@@ -243,6 +243,10 @@ def execute(
     If it is refused, nothing changed and the card stays usable (the transaction is rolled
     back by the caller). A card works once.
     """
+    # The client's profile first, as everywhere (docs/05 §6). A tap that took the card and
+    # then the profile could meet "Delete my account", which takes them the other way
+    # round: each waited for the other until the database cancelled one (FR-43).
+    clients.profile(tx, client_id, lock=True)
     proposal = _own_open(tx, client_id, proposal_id)
     kind = ProposalKind(proposal.kind)
     payload = proposal.payload

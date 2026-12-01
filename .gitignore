@@ -22,8 +22,13 @@ Thumbs.db
 htmlcov/
 dist/
 
-# The Ministry of Public Health price list: downloaded, never committed (decision log O5)
-backend/data/moph/
+# The Ministry of Public Health's own files (the price list, the database pages, the
+# no-prescription PDF): downloaded, never committed. The catalog built from them IS
+# committed since 2026-12-01 (the owner; decision log BLD-D60), so that a fresh clone
+# starts with `docker compose up` and nothing to download: these two files only.
+backend/data/moph/*
+!backend/data/moph/catalog.csv
+!backend/data/moph/catalog.json
 
 # OpenStreetMap's raw answer: downloaded by fetch_osm_places, never committed (decision log BLD-D15)
 backend/data/osm/

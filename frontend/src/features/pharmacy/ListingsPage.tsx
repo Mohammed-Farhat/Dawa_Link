@@ -4,6 +4,7 @@ import { type FormEvent, useEffect, useRef, useState } from 'react'
 
 import { api, ApiFailure, type Schemas, unwrap } from '../../api/client'
 import { Banner } from '../../components/layout'
+import { ListFailed } from '../../components/ListFailed'
 import { Pager } from '../../components/Pager'
 import { Placeholder } from '../../components/Placeholder'
 import { usePage } from '../../components/usePage'
@@ -65,6 +66,7 @@ export function ListingsPage() {
         />
         <StockOrder sort={sort} onSort={(chosen) => paging.choose('sort', chosen === 'expiry' ? null : chosen)} />
         {listed.pending && <Placeholder height={160} />}
+        {listed.failure !== null && <ListFailed failure={listed.failure} onRetry={listed.retry} />}
         {listed.loaded && items.length === 0 && !listed.total && (
           <div className="empty">{typed.trim() ? stockWords.noneFound : s.none}</div>
         )}

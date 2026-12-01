@@ -5,6 +5,7 @@ import { type FormEvent, useRef, useState } from 'react'
 import { api, ApiFailure, type Schemas, unwrap } from '../../api/client'
 import { FormProblems } from '../../components/FormProblems'
 import { Banner } from '../../components/layout'
+import { ListFailed } from '../../components/ListFailed'
 import { Pager } from '../../components/Pager'
 import { Placeholder } from '../../components/Placeholder'
 import { usePage } from '../../components/usePage'
@@ -301,6 +302,7 @@ function StockTable() {
       </div>
       <StockOrder sort={sort} onSort={(chosen) => paging.choose('sort', chosen === 'expiry' ? null : chosen)} />
       {stock.pending && <Placeholder height={56} />}
+      {stock.failure !== null && <ListFailed failure={stock.failure} onRetry={stock.retry} />}
       {stock.loaded && items.length === 0 && !stock.total && (
         <span className="soft">{typed.trim() || zone ? s.noneFound : s.none}</span>
       )}

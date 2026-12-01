@@ -48,6 +48,8 @@ export const strings = {
     close: 'Close',
     loading: 'Loading…',
     tryAgain: 'Try again',
+    // A list whose request failed: said, with [Try again], never a blank page.
+    listFailed: "We couldn't load this list.",
     cancel: 'Cancel',
     save: 'Save',
     packs: (count: number) => (count === 1 ? '1 pack' : `${count} packs`),
