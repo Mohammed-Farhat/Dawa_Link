@@ -8,7 +8,7 @@ This is the one place that says **what is built, what comes next, and what was l
 
 ## In short
 
-- **Where it stands (2026-12-01):** the deployment waits. First the local version: a clone that starts with `docker compose up` and the reader's own key for Claude Haiku through OpenRouter (§3, the last entry; decision log BLD-D60). **Open:** a real conversation through OpenRouter, once the owner adds a key; the evaluation commands with an OpenRouter key; more demo clients and pharmacies; how the professor reaches the admin side. **Then, with the owner:** what the repository keeps and shows, the final evaluation, the report, the deployment.
+- **Where it stands (2026-12-01):** the deployment waits. First the local version: a clone that starts with `docker compose up` and the reader's own key for Claude Haiku through OpenRouter (§3, the last entry; decision log BLD-D60). **Open:** more demo clients and pharmacies; how the professor reaches the admin side. **Then, with the owner:** what the repository keeps and shows, the final evaluation, the report, the deployment.
 - **Where it stood on 2026-11-30:** three faults of the agent that the scenario evaluation had left open are fixed, on the owner's answers (§3, the last entry; decision log BLD-D59): the client who wants more boxes than one shelf has, never a phone number for emergency services, a controlled medicine is "not sold here". Prompts stay at v1.14. **Next, with the owner:** what the repository keeps and shows, then the final evaluation (its scenarios, the comparison with search and the fixed rules, a second model), the report, the deployment.
 - **Where it stood on 2026-11-24:** the agent was evaluated on 130 scenarios in English, Arabizi and Arabic (suite E8), and three things it found in code were fixed (§3, the last entry; decision log BLD-D57). **Next, as the owner said: the deployment** (Cognito behind our API first, `12` §10, then AWS). The agent's final evaluation with the held-out data and the choice of model (O1) are still owed.
 - **Where it stood on 2026-11-23:** the API and the website are built (steps 7 and 8), hardened (step 9), and fixed after two reviews and the owner's own rounds on the client's, the pharmacy's and the admin's sides (§3, "After step 9"; decision log BLD-D40 to BLD-D56). "Forgot my password" and "delete my account" are built. The agent is at prompts v1.14: it asks once, then always searches (BLD-D53). **Next: the agent's final evaluation, with the owner** (slice 6b of §2): the architecture trials, the held-out data, the checks that still encode the old questions, and the choice of model (O1). **Then** Cognito and AWS (steps 10 and 11, the owner's), the report, and the demo on 2026-12-05 (postponed from 2026-11-30). The rest of this summary is the history of how it got here.
@@ -1234,7 +1234,9 @@ The owner put the deployment on hold: first, a person who clones the repository 
 
 **Checked:** a fresh clone, started by the README's steps on an empty database, walked as a client, a pharmacy and a new sign-up (Windows only); 2,696 backend tests; the website's tests and build.
 
-**Not verified:** a real conversation through OpenRouter (it needs a key); a Mac or Linux clone.
+**Tried with a real key (2026-12-01):** four turns through OpenRouter on `anthropic/claude-haiku-5.5`, 14 model calls, with a reservation and a cancel by tap; the app's cost count matched OpenRouter's own (decision log BLD-D60).
+
+**Not verified:** a Mac or Linux clone; a key with no credit left; the scenario suite through OpenRouter.
 
 **Left:** see §4.
 
