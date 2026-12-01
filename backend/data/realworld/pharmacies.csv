@@ -1,0 +1,11 @@
+letter,near_lat,near_lon,district,town,licence,phone,pickup_days,auto_list_days,hours,needs_correction
+A,33.89548,35.48202,Beirut,Hamra,BE41207,01 350 417,1,180,Mon-Sat 08:00-21:00,no
+B,33.89800,35.48800,Beirut,Clemenceau,BE38810,01 366 902,2,90,Mon-Sat 08:00-20:00; Sun 10:00-14:00,no
+C,33.88700,35.51600,Beirut,Achrafieh,BE29954,01 204 561,1,180,Mon-Sat 08:30-22:00; Sun 09:00-13:00,no
+D,33.89200,35.56300,Matn,Jdeideh,MT51120,01 898 233,3,180,Mon-Sat 08:00-20:00,yes
+E,33.56423,35.37532,Sidon,Saida,SA17733,07 721 450,1,180,Mon-Sat 08:00-19:00,no
+F,33.88580,35.48700,Beirut,Verdun,BE47302,01 791 664,1,90,Mon-Sun 08:00-23:00,no
+G,33.85600,35.53800,Baabda,Hazmieh,BA22418,05 451 309,2,180,Mon-Fri 08:00-20:00; Sat 08:00-14:00,no
+H,34.43670,35.83600,Tripoli,Tripoli,TR60125,06 432 718,1,180,Mon-Sat 08:00-20:00,no
+I,33.84600,35.90200,Zahle,Zahle,ZA35576,08 812 064,2,60,Mon-Sat 08:00-19:00,no
+J,33.98080,35.61780,Keserwan,Jounieh,KE14093,09 638 251,1,180,Mon-Sat 08:00-21:00; Sun 09:00-13:00,no

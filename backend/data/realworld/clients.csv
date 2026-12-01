@@ -1,0 +1,6 @@
+key,first,last,birth,phone,lang,home_lat,home_lon,district,town,about
+rima,Rima,Haddad,1988-04-12,03 418 276,english,33.8961,35.4834,,,"You live in Hamra, Beirut, and you have a car."
+karim,Karim,Nasser,1995-09-03,71 552 309,arabizi,,,Beirut,Achrafieh,"You live in Achrafieh, Beirut. You drive."
+fatima,Fatima,Zein,1971-02-20,,arabic,,,Sidon,,"You live in Saida. You don't drive; your son drives you when needed."
+georges,Georges,Khoury,1960-11-05,76 140 887,english,33.8889,35.5612,,,"You live in Jdeideh, in the Metn. You have a car."
+lina,Lina,Mansour,2001-06-30,81 903 114,arabizi,,,Aley,Aley,"You live in Aley but you study in Beirut and often go to Saida. | You can pick a medicine up in Beirut or in Saida, not in Aley."

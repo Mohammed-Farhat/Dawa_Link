@@ -7,6 +7,7 @@
 | [`final/`](final/) | **The final evaluation** (decision log BLD-D62): the agent on the frozen demo world, one dataset of 104 cases in the seven kinds of the course's chapter 9, one rubric. [`final/dataset/README.md`](final/dataset/README.md) says what the cases cover and how a play is scored; `final/runs/` holds every run with its conversations and traces; `final/ledger.json` adds up what the runs cost. |
 | [`history/`](history/) | **The development evaluation** (2026-11-15 to 2026-12-01). They show how the agent was measured and changed; none of it is the final result. |
 | `history/2026-…` | The 107 runs of suites E1 to E8 on prompts v1.4 to v1.14, one folder each, with [`history/REPORT.md`](history/REPORT.md). They ran in the simulated world below, not in the demo world. |
+| `history/2026-12-01_realworld_…` | **The real-world run** (suite E10 of `08`, decision log BLD-D63): 10 real pharmacies from OpenStreetMap, called "Pharmacy A" to "J", with invented stock, 5 invented clients and an admin through the website; development results. |
 | [`history/datasets/`](history/datasets/) | The written sets of those suites: 180 messages, 70 attacks, 50 plan baskets. |
 | [`history/world/`](history/world/) | Their simulated world (30 pharmacies, 200 clients) and its road times. |
 | `history/baseline.json` | What the no-AI policy secures on one simulated day. |

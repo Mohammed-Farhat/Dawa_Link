@@ -264,12 +264,12 @@ def find_by_name(tx: Tx, query: str, *, among: Sequence[uuid.UUID] | None = None
     if not rows:
         return NameSearch([], False, frozenset(), [])
 
-    confident = {row.id: row for row in rows if _is_confident(row)}
+    confident = _confident(rows)
     closest = False
     if confident:
         chosen = confident
-        # Other brand words that look like the query ("brofen" finds ibuprofen by its
-        # letters; Brufen is offered next to it).
+        # Other brand words that look like the query ("ibuprof" finds ibuprofen; a brand
+        # word close to it is offered next to it).
         others = [row for row in rows if row.id not in confident and row.by_word >= CLOSE_WORD]
     else:
         near = [row for row in rows if row.by_word >= CLOSE_WORD]
@@ -310,7 +310,7 @@ def find_in_stock(tx: Tx, query: str, stocked: Collection[uuid.UUID]) -> NameSea
         return _starting_with(tx, name, list(in_stock))
     rows = _scored(tx, name, None)
 
-    confident = {row.id: row for row in rows if _is_confident(row)}
+    confident = _confident(rows)
     if confident:
         chosen = {
             product_id: row for product_id, row in confident.items() if product_id in in_stock
@@ -354,6 +354,36 @@ def _name_and_strengths(query: str) -> tuple[str, list[str]]:
 
 def _is_confident(row: Row[Any]) -> bool:
     return bool(max(row.by_name, row.by_ingredient) >= CONFIDENT)
+
+
+# How much better, as a whole word, another name must match for a name matched only
+# inside a longer one not to count as meant.
+WHOLE_WORD_MARGIN = 0.05
+
+
+def _confident(rows: Sequence[Row[Any]]) -> dict[uuid.UUID, Row[Any]]:
+    """The names the words clearly mean.
+
+    `by_name` finds the typed word **inside** a longer name: "addol" is 0.67 inside
+    "panadol advance" and "brofen" 0.75 inside "ibuprofen b braun". Taken alone, that
+    made the search page answer "addol" with Panadol Advance and "brofen" with an
+    injection, and, with neither in stock, say that nobody had them, while Adol and
+    Brufen, one letter away, were on the shelves (found by the real-world run,
+    2026-11-30). So a name matched that way is not "meant" when another name matches
+    the words clearly better as a whole word: the words are then a misspelling of that
+    one, shown as the closest and said to be (CS-6). A name met by its ingredient
+    ("paracetamol") is meant as before.
+    """
+    best_word = max((row.by_word for row in rows), default=0.0)
+
+    def beaten(row: Row[Any]) -> bool:
+        return (
+            row.by_ingredient < CONFIDENT
+            and best_word >= CLOSE_WORD
+            and best_word > row.by_word + WHOLE_WORD_MARGIN
+        )
+
+    return {row.id: row for row in rows if _is_confident(row) and not beaten(row)}
 
 
 def _best(rows: Sequence[Row[Any]]) -> Row[Any]:

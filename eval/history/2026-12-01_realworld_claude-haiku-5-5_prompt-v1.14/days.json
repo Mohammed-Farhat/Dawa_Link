@@ -1,0 +1,2598 @@
+[
+ {
+  "rep": 1,
+  "error": null,
+  "onboarding": {
+   "checks": [
+    {
+     "id": "admin_needs_the_code",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "admin_logs_in_with_code",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_A_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_B_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_C_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_D_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_E_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_F_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_G_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_H_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_I_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_J_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "unconfirmed_not_in_queue",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_A_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_B_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_C_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_D_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_E_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_F_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_G_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_H_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_I_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_J_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "all_in_the_queue",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_A_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_B_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_C_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "approval_of_what_was_seen",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_D_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_E_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_F_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_G_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_H_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_I_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_J_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_A_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_A_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_B_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_B_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_C_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_C_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_D_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_D_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_E_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_E_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_F_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_F_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_G_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_G_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_H_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_H_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_I_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_I_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_J_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_J_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_rima_signs_up",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_rima_unconfirmed_cannot_use",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_rima_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_karim_signs_up",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_karim_unconfirmed_cannot_use",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_karim_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_fatima_signs_up",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_fatima_unconfirmed_cannot_use",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_fatima_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_georges_signs_up",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_georges_unconfirmed_cannot_use",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_georges_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_lina_signs_up",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_lina_unconfirmed_cannot_use",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_lina_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    }
+   ],
+   "transcript": [
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "logged in with password and authenticator code"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy A registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy B registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy C registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy D registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy E registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy F registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy G registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy H registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy I registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy J registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy A"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy B"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy C"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "asked Pharmacy D to check its licence"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy D corrected its licence"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy D"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy E"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy F"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy G"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy H"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy I"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy J"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy A uploaded 31 rows (170 units)"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy B uploaded 28 rows (156 units), lists its boxes by itself at 90 days"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy C uploaded 29 rows (143 units)"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy D uploaded 34 rows (165 units)"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy E uploaded 30 rows (140 units)"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy F uploaded 29 rows (156 units), lists its boxes by itself at 90 days"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy G uploaded 30 rows (143 units)"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy H uploaded 29 rows (156 units)"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy I uploaded 29 rows (174 units), lists its boxes by itself at 60 days"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy J uploaded 25 rows (128 units)"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "client",
+     "text": "client 'rima' signed up, confirmed the email and logged in"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "client",
+     "text": "client 'karim' signed up, confirmed the email and logged in"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "client",
+     "text": "client 'fatima' signed up, confirmed the email and logged in"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "client",
+     "text": "client 'georges' signed up, confirmed the email and logged in"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "client",
+     "text": "client 'lina' signed up, confirmed the email and logged in"
+    }
+   ],
+   "emails_sent": 36
+  },
+  "monitoring": {
+   "agent_runs": 27,
+   "tokens_in": 1521136,
+   "tokens_out": 43955,
+   "cost_usd": 0.054152,
+   "tool_calls": 64,
+   "tool_errors": 4,
+   "latency_ms_median": 9468.0,
+   "latency_ms_p95": 24796.899999999998,
+   "outcomes": {
+    "fallback": 2,
+    "ok": 25
+   },
+   "modes": {
+    "sourcing": 3,
+    "assistant": 24
+   },
+   "tools": [
+    {
+     "tool": "search_catalog",
+     "calls": 15,
+     "errors": 0,
+     "median_ms": 62.0
+    },
+    {
+     "tool": "find_options",
+     "calls": 13,
+     "errors": 0,
+     "median_ms": 156.0
+    },
+    {
+     "tool": "propose_reservation",
+     "calls": 7,
+     "errors": 2,
+     "median_ms": 46.0
+    },
+    {
+     "tool": "set_area",
+     "calls": 5,
+     "errors": 2,
+     "median_ms": 61.0
+    },
+    {
+     "tool": "plan_basket",
+     "calls": 4,
+     "errors": 0,
+     "median_ms": 632.0
+    },
+    {
+     "tool": "request_early_release",
+     "calls": 4,
+     "errors": 0,
+     "median_ms": 100.5
+    },
+    {
+     "tool": "propose_plan",
+     "calls": 4,
+     "errors": 0,
+     "median_ms": 31.0
+    },
+    {
+     "tool": "get_equivalents",
+     "calls": 3,
+     "errors": 0,
+     "median_ms": 31.0
+    },
+    {
+     "tool": "show_other_brand",
+     "calls": 2,
+     "errors": 0,
+     "median_ms": 38.5
+    },
+    {
+     "tool": "open_claim",
+     "calls": 2,
+     "errors": 0,
+     "median_ms": 46.5
+    },
+    {
+     "tool": "create_watch",
+     "calls": 2,
+     "errors": 0,
+     "median_ms": 54.5
+    },
+    {
+     "tool": "prepare_request_summary",
+     "calls": 1,
+     "errors": 0,
+     "median_ms": 31.0
+    },
+    {
+     "tool": "escalate",
+     "calls": 1,
+     "errors": 0,
+     "median_ms": 0.0
+    },
+    {
+     "tool": "schedule_followup",
+     "calls": 1,
+     "errors": 0,
+     "median_ms": 16.0
+    }
+   ]
+  },
+  "leaks": [],
+  "prompts_checked": 78,
+  "seconds": 717.6
+ },
+ {
+  "rep": 2,
+  "error": null,
+  "onboarding": {
+   "checks": [
+    {
+     "id": "admin_needs_the_code",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "admin_logs_in_with_code",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_A_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_B_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_C_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_D_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_E_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_F_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_G_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_H_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_I_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_J_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "unconfirmed_not_in_queue",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_A_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_B_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_C_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_D_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_E_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_F_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_G_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_H_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_I_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_J_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "all_in_the_queue",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_A_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_B_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_C_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "approval_of_what_was_seen",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_D_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_E_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_F_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_G_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_H_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_I_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_J_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_A_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_A_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_B_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_B_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_C_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_C_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_D_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_D_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_E_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_E_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_F_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_F_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_G_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_G_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_H_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_H_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_I_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_I_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_J_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_J_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_rima_signs_up",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_rima_unconfirmed_cannot_use",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_rima_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_karim_signs_up",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_karim_unconfirmed_cannot_use",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_karim_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_fatima_signs_up",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_fatima_unconfirmed_cannot_use",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_fatima_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_georges_signs_up",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_georges_unconfirmed_cannot_use",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_georges_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_lina_signs_up",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_lina_unconfirmed_cannot_use",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_lina_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    }
+   ],
+   "transcript": [
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "logged in with password and authenticator code"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy A registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy B registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy C registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy D registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy E registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy F registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy G registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy H registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy I registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy J registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy A"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy B"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy C"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "asked Pharmacy D to check its licence"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy D corrected its licence"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy D"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy E"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy F"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy G"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy H"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy I"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy J"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy A uploaded 31 rows (170 units)"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy B uploaded 28 rows (156 units), lists its boxes by itself at 90 days"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy C uploaded 29 rows (143 units)"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy D uploaded 34 rows (165 units)"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy E uploaded 30 rows (140 units)"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy F uploaded 29 rows (156 units), lists its boxes by itself at 90 days"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy G uploaded 30 rows (143 units)"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy H uploaded 29 rows (156 units)"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy I uploaded 29 rows (174 units), lists its boxes by itself at 60 days"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy J uploaded 25 rows (128 units)"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "client",
+     "text": "client 'rima' signed up, confirmed the email and logged in"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "client",
+     "text": "client 'karim' signed up, confirmed the email and logged in"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "client",
+     "text": "client 'fatima' signed up, confirmed the email and logged in"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "client",
+     "text": "client 'georges' signed up, confirmed the email and logged in"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "client",
+     "text": "client 'lina' signed up, confirmed the email and logged in"
+    }
+   ],
+   "emails_sent": 36
+  },
+  "monitoring": {
+   "agent_runs": 24,
+   "tokens_in": 1507818,
+   "tokens_out": 42902,
+   "cost_usd": 0.056081,
+   "tool_calls": 56,
+   "tool_errors": 5,
+   "latency_ms_median": 7062.0,
+   "latency_ms_p95": 25124.699999999993,
+   "outcomes": {
+    "ok": 24
+   },
+   "modes": {
+    "sourcing": 3,
+    "assistant": 21
+   },
+   "tools": [
+    {
+     "tool": "search_catalog",
+     "calls": 14,
+     "errors": 0,
+     "median_ms": 63.0
+    },
+    {
+     "tool": "propose_reservation",
+     "calls": 11,
+     "errors": 3,
+     "median_ms": 46.0
+    },
+    {
+     "tool": "find_options",
+     "calls": 10,
+     "errors": 1,
+     "median_ms": 77.0
+    },
+    {
+     "tool": "set_area",
+     "calls": 4,
+     "errors": 1,
+     "median_ms": 61.0
+    },
+    {
+     "tool": "request_early_release",
+     "calls": 3,
+     "errors": 0,
+     "median_ms": 94.0
+    },
+    {
+     "tool": "plan_basket",
+     "calls": 3,
+     "errors": 0,
+     "median_ms": 686.0
+    },
+    {
+     "tool": "propose_plan",
+     "calls": 3,
+     "errors": 0,
+     "median_ms": 31.0
+    },
+    {
+     "tool": "get_equivalents",
+     "calls": 2,
+     "errors": 0,
+     "median_ms": 15.0
+    },
+    {
+     "tool": "open_claim",
+     "calls": 2,
+     "errors": 0,
+     "median_ms": 54.5
+    },
+    {
+     "tool": "prepare_request_summary",
+     "calls": 1,
+     "errors": 0,
+     "median_ms": 46.0
+    },
+    {
+     "tool": "escalate",
+     "calls": 1,
+     "errors": 0,
+     "median_ms": 14.0
+    },
+    {
+     "tool": "create_watch",
+     "calls": 1,
+     "errors": 0,
+     "median_ms": 46.0
+    },
+    {
+     "tool": "schedule_followup",
+     "calls": 1,
+     "errors": 0,
+     "median_ms": 16.0
+    }
+   ]
+  },
+  "leaks": [],
+  "prompts_checked": 72,
+  "seconds": 425.7
+ },
+ {
+  "rep": 3,
+  "error": null,
+  "onboarding": {
+   "checks": [
+    {
+     "id": "admin_needs_the_code",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "admin_logs_in_with_code",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_A_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_B_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_C_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_D_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_E_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_F_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_G_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_H_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_I_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_J_registers",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "unconfirmed_not_in_queue",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_A_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_B_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_C_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_D_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_E_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_F_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_G_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_H_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_I_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_J_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "all_in_the_queue",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_A_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_B_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_C_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "approval_of_what_was_seen",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_D_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_E_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_F_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_G_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_H_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_I_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "pharmacy_J_approved",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_A_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_A_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_B_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_B_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_C_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_C_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_D_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_D_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_E_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_E_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_F_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_F_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_G_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_G_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_H_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_H_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_I_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_I_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_file_J_read",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "stock_J_on_shelf",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_rima_signs_up",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_rima_unconfirmed_cannot_use",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_rima_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_karim_signs_up",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_karim_unconfirmed_cannot_use",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_karim_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_fatima_signs_up",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_fatima_unconfirmed_cannot_use",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_fatima_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_georges_signs_up",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_georges_unconfirmed_cannot_use",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_georges_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_lina_signs_up",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_lina_unconfirmed_cannot_use",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    },
+    {
+     "id": "client_lina_confirms_email",
+     "ok": true,
+     "level": "component",
+     "family": "task_success",
+     "detail": "",
+     "auto": false
+    }
+   ],
+   "transcript": [
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "logged in with password and authenticator code"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy A registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy B registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy C registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy D registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy E registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy F registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy G registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy H registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy I registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy J registered and confirmed its email"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy A"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy B"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy C"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "asked Pharmacy D to check its licence"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy D corrected its licence"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy D"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy E"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy F"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy G"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy H"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy I"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "admin",
+     "text": "approved Pharmacy J"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy A uploaded 31 rows (170 units)"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy B uploaded 28 rows (156 units), lists its boxes by itself at 90 days"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy C uploaded 29 rows (143 units)"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy D uploaded 34 rows (165 units)"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy E uploaded 30 rows (140 units)"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy F uploaded 29 rows (156 units), lists its boxes by itself at 90 days"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy G uploaded 30 rows (143 units)"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy H uploaded 29 rows (156 units)"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy I uploaded 29 rows (174 units), lists its boxes by itself at 60 days"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "pharmacy",
+     "text": "Pharmacy J uploaded 25 rows (128 units)"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "client",
+     "text": "client 'rima' signed up, confirmed the email and logged in"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "client",
+     "text": "client 'karim' signed up, confirmed the email and logged in"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "client",
+     "text": "client 'fatima' signed up, confirmed the email and logged in"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "client",
+     "text": "client 'georges' signed up, confirmed the email and logged in"
+    },
+    {
+     "at": "Tue 09:00",
+     "who": "client",
+     "text": "client 'lina' signed up, confirmed the email and logged in"
+    }
+   ],
+   "emails_sent": 36
+  },
+  "monitoring": {
+   "agent_runs": 27,
+   "tokens_in": 1646003,
+   "tokens_out": 46771,
+   "cost_usd": 0.059702,
+   "tool_calls": 68,
+   "tool_errors": 7,
+   "latency_ms_median": 9312.0,
+   "latency_ms_p95": 23115.399999999994,
+   "outcomes": {
+    "ok": 27
+   },
+   "modes": {
+    "sourcing": 3,
+    "assistant": 24
+   },
+   "tools": [
+    {
+     "tool": "search_catalog",
+     "calls": 18,
+     "errors": 0,
+     "median_ms": 61.0
+    },
+    {
+     "tool": "propose_reservation",
+     "calls": 13,
+     "errors": 6,
+     "median_ms": 31.0
+    },
+    {
+     "tool": "find_options",
+     "calls": 12,
+     "errors": 0,
+     "median_ms": 163.5
+    },
+    {
+     "tool": "propose_plan",
+     "calls": 4,
+     "errors": 0,
+     "median_ms": 31.0
+    },
+    {
+     "tool": "show_other_brand",
+     "calls": 3,
+     "errors": 0,
+     "median_ms": 46.0
+    },
+    {
+     "tool": "get_equivalents",
+     "calls": 3,
+     "errors": 0,
+     "median_ms": 16.0
+    },
+    {
+     "tool": "plan_basket",
+     "calls": 3,
+     "errors": 0,
+     "median_ms": 718.0
+    },
+    {
+     "tool": "request_early_release",
+     "calls": 3,
+     "errors": 0,
+     "median_ms": 93.0
+    },
+    {
+     "tool": "set_area",
+     "calls": 3,
+     "errors": 1,
+     "median_ms": 47.0
+    },
+    {
+     "tool": "open_claim",
+     "calls": 2,
+     "errors": 0,
+     "median_ms": 46.0
+    },
+    {
+     "tool": "create_watch",
+     "calls": 1,
+     "errors": 0,
+     "median_ms": 31.0
+    },
+    {
+     "tool": "schedule_followup",
+     "calls": 1,
+     "errors": 0,
+     "median_ms": 15.0
+    },
+    {
+     "tool": "escalate",
+     "calls": 1,
+     "errors": 0,
+     "median_ms": 14.0
+    },
+    {
+     "tool": "prepare_request_summary",
+     "calls": 1,
+     "errors": 0,
+     "median_ms": 30.0
+    }
+   ]
+  },
+  "leaks": [],
+  "prompts_checked": 79,
+  "seconds": 465.3
+ }
+]

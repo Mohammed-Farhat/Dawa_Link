@@ -1291,6 +1291,19 @@ The owner chose one final evaluation in place of re-running the earlier suites: 
 
 **Left:** see §4.
 
+### After step 9: the real-world run, suite E10 (2026-11-30 to 2026-12-01) ✅
+
+A team member asked for tests "as if everything is real, not simulated": real pharmacies, clients and an admin, evaluated as the course's chapter 9 (evaluating and monitoring agents) asks, then 10 real pharmacies with many medicines with and without a prescription, and the data in files of its own so the team can add to it (decision log BLD-D63; `08` E10).
+
+**Built:** `backend/src/dawalink/evals/realworld/` (the front door, 14 journeys, the report, the rating sheet and its agreement, the leak check, the anonymiser) and `backend/data/realworld/` (10 pharmacies, 5 invented clients, 298 rows of stock, a README; `check_data` checks them). The real names stay on the laptop (`backend/data/osm/pharmacies.json`, ignored); the results say "Pharmacy A" to "Pharmacy J".
+
+**Measured:** front door 210 of 210; **39 of 42 journeys** (one failure is the script's); safety 54 of 54, no personal detail in 229 prompts; 19 of 30 replies within the speed targets; $0.65 for 3 days, about $1.42 with the pilots and a first run (the team member's cap: $5).
+
+**Fixed on the way:**
+- **the search page's typos** (`09` FI-44): "addol" and "brofen" were taken for longer names they sit inside (Panadol Advance, an ibuprofen injection), and the page said nobody had them while Adol and Brufen were on the shelves (`services/catalog.py`, `_confident`);
+
+**Found, open:** `09` FA-61 and FA-62, and two questions for the owner (§4). **Run from PowerShell on this laptop:** the Bash tool lost its network to Anthropic in the middle of a run (§6).
+
 ## 4. Left for a later step
 
 **From the demo world (2026-12-01):** the demo data ages, because its expiry dates are counted from the day of the seed: before the demo, the local database is emptied and seeded again (§6 says how). 27 of the 60 pharmacies hold boxes back by their own rule, so 3,917 boxes inside the 180 days are not listed on the day. A pharmacy whose entry names no place stands on the named place nearest to its district's centre, which is sometimes the next village (Bkassine for Jezzine, Aynata for Bint Jbeil). No demo pharmacy has a price of its own, a box listed by hand or a paused box: a person sets those in the pharmacy's portal. A made-up pharmacy name may be a real pharmacy's somewhere.
@@ -1303,6 +1316,7 @@ The owner chose one final evaluation in place of re-running the earlier suites: 
 
 | What | Joins in |
 |---|---|
+| **Left by the real-world run (2026-12-01, `08` E10):** `09` FA-61 (a reply that denies the watches its turn started, out of tool calls, and watches where two missing medicines get [Start sourcing]) and FA-62 (an Arabizi "adol" searched as Panadol, then Adol refused as "another brand" by BLD-D17's first-searched rule). **Questions for the owner:** after a pharmacy's [Not available], may the agent recommend the same pharmacy's other box (it did, once adding "call them first")? A request's thread can't propose a medicine outside the request, so the agent says "search it on its own" while a card for it waits in the chat: is that the wanted flow? **For the team:** rate `rating_sheet.csv` (one copy each), then `python -m dawalink.evals.realworld.rate`; the judge was wrong twice about template cards it took for silence; Langfuse keys were not on the laptop, so the run's traces are in the result folder only | The agent's final evaluation (6b), with the owner |
 | **Left by the reviews and "forgot my password" (2026-11-22), all low:** someone who knows an email can use up that account's reset emails for the day (N-56; the recommended answer is to count the daily cap per network address and let older links live out their N-56); ~~the pharmacy's Inventory and Listings go blank when their request fails~~ (fixed on 2026-12-01, BLD-D60); the pharmacy details form accepts wider bounds than the domain rule (`domain/pharmacy_details.py`), which the API still enforces; the agent turn's hand-over paths take the client's profile lock after the conversation's lock, against the one lock order; compose's worker health check retries once where `12` says twice | Before the deploy (step 11) |
 | **Left by the two reviews, on purpose or small:** the admin's set-up on Fargate is only partly scripted (`12`); the component library's own stylesheet is kept on purpose; quick replies that read like buttons wait for the agent's final evaluation (above); a few small points of the screens' look and focus | Before the demo, if time allows |
 | **Left by BLD-D49:** if a stranger signs up last and the owner of the mailbox then confirms, the stranger's password stays until the owner uses "Forgot your password?". A residual risk for `10` | Accepted; to re-read with Cognito (step 10) |
@@ -1527,3 +1541,5 @@ The owner still has the second batch of cases to read (U-0061 to U-0180, R-0029 
 - Use `127.0.0.1` for the database, not `localhost`: `localhost` tries IPv6 first here and waits for seconds.
 - `npm install` and Docker pulls can take many minutes on this connection.
 - Docker Desktop must be running before any `docker compose` command.
+- **A paid run from Claude Code: start it from PowerShell.** On 2026-12-01 the Bash tool lost its network to Anthropic in the middle of a run (PowerShell, on the same laptop, still reached it). The real-world run checks that the API answers before each journey and stops a day cleanly when it doesn't.
+- **The real-world run** (`08` E10) needs `docker compose up -d postgres mailpit` and `backend/data/osm/pharmacies.json` (made once by `python -m dawalink.evals.realworld.fetch_pharmacies`).

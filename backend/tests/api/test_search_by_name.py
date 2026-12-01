@@ -192,6 +192,34 @@ class TestWhatANameFinds:
         assert [group["product"]["name"] for group in found["groups"]] == ["ZADOL"]
         assert found["closest"] is True
 
+    @pytest.mark.parametrize(
+        ("typed", "meant", "inside"),
+        [
+            # 0.67 inside "panadol advance" (the fixture's, on no shelf); 0.57 for Adol.
+            ("addol", "ADOL", None),
+            # 0.75 inside "ibuprofen b braun"; 0.40 for Brufen.
+            ("brofen", "BRUFEN", "IBUPROFEN B. BRAUN"),
+        ],
+    )
+    def test_a_typo_is_never_taken_for_a_longer_name_it_sits_inside(
+        self, shelf: Shelf, typed: str, meant: str, inside: str | None
+    ) -> None:
+        """Found by the real-world run on the real catalog (2026-11-30): "addol" was
+        taken to mean Panadol Advance and "brofen" an ibuprofen injection, because the
+        typed word sits inside their longer names; with neither in stock, the page said
+        that nobody had them, while Adol and Brufen, one letter away, were on a shelf.
+        The word now reads as a misspelling of the name it matches as a whole word."""
+        make = shelf.api.world.make
+        if inside:
+            make.product(moph_name=inside, search_name=inside.lower().replace(".", ""))
+        stocked = make.product(moph_name=meant, search_name=meant.lower())
+        make.item(pharmacy_id=shelf.pharmacy, product_id=stocked, days_left=60, qty_on_hand=4)
+
+        found = shelf.search(typed).json()
+
+        assert [group["product"]["name"] for group in found["groups"]] == [meant]
+        assert found["closest"] is True
+
     def test_a_strength_moves_the_medicine_that_has_it_first(self, shelf: Shelf) -> None:
         assert shelf.names("panadol extra 500")[0] == "PANADOL EXTRA"
         assert shelf.names("panadol 500mg")[0] == "PANADOL"
