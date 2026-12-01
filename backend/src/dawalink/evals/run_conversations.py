@@ -9,7 +9,7 @@ after `MAX_CLIENT_MESSAGES`.
 
 It costs money twice: the agent's turns and the playing model's messages. `--max-usd` is
 a hard stop for both together. The conversations, the traces and the scores are saved in
-`eval/results/` (decision log BLD-D19).
+`eval/history/` (decision log BLD-D19).
 """
 
 import argparse

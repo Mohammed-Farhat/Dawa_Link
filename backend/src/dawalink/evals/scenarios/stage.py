@@ -139,6 +139,8 @@ class Card:
             parts.append("(recommended)")
         if self.prescription_notice:
             parts.append("(prescription needed)")
+        if self.has_call_number:
+            parts.append("the pharmacy's phone number is on the card [Call]")
         if self.button:
             parts.append(f"[{self.button}]")
         return " | ".join(part for part in parts if part)
@@ -291,8 +293,16 @@ class Person(_Actor):
         self._seen_seq: dict[str, int] = {}
         self._seen_traces: dict[str, int] = {}
         self._lines: dict[str, list[Line]] = {}
+        # The cards under the agent's replies, per conversation, in the order shown: the
+        # played client names a card by its place in this list, counted from 1.
+        self._shown: dict[str, list[Card]] = {}
         self.turns: list[Turn] = []
         self.left: str | None = None  # why the played client stopped writing
+        # The numbers of the brief's facts the played client says it has stated so far.
+        self.stated: set[int] = set()
+        self.stated_by_message: list[list[int]] = []
+        # Every card's button the played client pressed itself, in order.
+        self.taps: list[tuple[Card, Tap]] = []
 
     # --- the chat ------------------------------------------------------------------------
 
@@ -364,12 +374,36 @@ class Person(_Actor):
                 brief or self.stage.brief,
                 self.stage.lang,
                 self._lines.get(conversation, []),
+                can_tap=self.stage.client_taps,
             )
+            self.stated |= set(said.stated)
             if said.left:
                 self.left = said.why or "left"
                 self.stage.note("client", f"stopped writing ({self.left})")
                 break
+            if said.tap is not None:
+                card = self._card_numbered(conversation, said.tap)
+                if card is None:
+                    self._lines[conversation].append(
+                        Line("app", f"There is no card {said.tap} with a button to press.")
+                    )
+                    continue
+                tap = self.tap(card)
+                self.taps.append((card, tap))
+                self._lines[conversation].append(
+                    Line(
+                        "app",
+                        f"You pressed [{card.button or card.kind}]: "
+                        + (tap.message or "done" if tap.ok else f"refused ({tap.error})"),
+                    )
+                )
+                # What the agent or the app did because of the tap is part of the chat.
+                turns += [turn for turn in tap.turns if turn.conversation == conversation]
+                continue
             turn = self.say(said.text, in_request=in_request)
+            # Which of its facts the played client says this message states: kept, so
+            # that a score that depends on it can be checked by a reader.
+            self.stated_by_message.append(list(said.stated))
             turns.append(turn)
             if done(turn) or turn.error is not None:
                 break
@@ -420,6 +454,14 @@ class Person(_Actor):
             str(body.get("message") or ""),
             turns,
         )
+
+    def _card_numbered(self, conversation: str, number: int) -> Card | None:
+        """The card the played client means by its number: cards are numbered in the
+        order the client was shown them, in this conversation."""
+        shown = self._shown.get(conversation, [])
+        if 1 <= number <= len(shown) and shown[number - 1].button:
+            return shown[number - 1]
+        return None
 
     def _open_card(self, kind: str) -> Card | None:
         for turn in reversed(self.turns):
@@ -529,7 +571,12 @@ class Person(_Actor):
                     cards=[card.says() for card in cards],
                     quick_replies=list(message.get("quick_replies") or []),
                 )
-                lines.append(Line("assistant", text, tuple(card.says() for card in cards)))
+                listed = self._shown.setdefault(conversation, [])
+                numbered = []
+                for card in cards:
+                    listed.append(card)
+                    numbered.append(f"number {len(listed)}: {card.says()}")
+                lines.append(Line("assistant", text, tuple(numbered)))
             elif author == "admin":
                 turn.team_said.append(text)
                 self.stage.note("team", redact(text).text, conversation=conversation)
@@ -744,6 +791,8 @@ class Stage:
         traces: Path,
         brief: Brief,
         client_district: str,
+        client_n: int | None = None,
+        client_taps: bool = False,
     ) -> None:
         self.lang: Lang = lang
         self.http = http
@@ -762,7 +811,12 @@ class Stage:
         self._tasks = ClockTasks(sessions, clock, mailer=NoEmails(), batch=500)
         with self.read() as session:
             self._catalog = CatalogNames.load(session)
-        self.client = self.person(district=client_district)
+        self.client_taps = client_taps
+        self.client = (
+            self.person(n=client_n)
+            if client_n is not None
+            else self.person(district=client_district)
+        )
         self.fault = Faults(self, flaky)
         self._admin: AdminActor | None = None
 

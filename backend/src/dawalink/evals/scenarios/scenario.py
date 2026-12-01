@@ -45,6 +45,12 @@ class Scenario:
     manner: str = "You answer what you are asked, briefly, from your facts."
     # Where and when the story starts.
     client_district: str = "Beirut"
+    # The client by its number in the world, when the story is about one person in
+    # particular (the final evaluation's demo clients). None: the first of the district.
+    client_n: int | None = None
+    # The played client presses a card's button itself, when the card is what it wants
+    # (`client_model.py`). False: the scenario's own code taps.
+    client_taps: bool = False
     day: int = 0  # days after Monday 2026-11-16
     at: str = "10:00"  # Beirut time
     routing: Literal["none", "down"] = "none"  # "down": a routing service that never answers

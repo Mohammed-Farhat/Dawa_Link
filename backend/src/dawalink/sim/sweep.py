@@ -7,8 +7,8 @@ high value (docs/08 §2.4), one at a time, and shows how far the result moves. A
 that holds across the range doesn't depend on our guess; one that flips does, and the
 report says so.
 
-Free for the search baseline and the no-AI policy. Each run is saved in `eval/results/`,
-and the table in `eval/results/<date>_sweep_<contender>.json`.
+Free for the search baseline and the no-AI policy. Each run is saved in `eval/history/`,
+and the table in `eval/history/<date>_sweep_<contender>.json`.
 """
 
 import argparse

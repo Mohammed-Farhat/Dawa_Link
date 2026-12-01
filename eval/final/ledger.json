@@ -1,0 +1,51 @@
+{
+  "budget_usd": 20.0,
+  "spent_usd": 1.055025,
+  "runs": [
+    {
+      "run": "pilot1",
+      "date": "2026-12-01",
+      "model": "claude-haiku-5-5",
+      "plays": 10,
+      "usd": 0.059285,
+      "usd_by_part": {
+        "agent": 0.051685,
+        "client": 0.0076
+      }
+    },
+    {
+      "run": "pilot2_sonnet",
+      "date": "2026-12-01",
+      "model": "claude-sonnet-5-5",
+      "plays": 5,
+      "usd": 0.402987,
+      "usd_by_part": {
+        "agent": 0.399879,
+        "client": 0.003108
+      }
+    },
+    {
+      "run": "pilot3_langs",
+      "date": "2026-12-01",
+      "model": "claude-haiku-5-5",
+      "plays": 19,
+      "usd": 0.453062,
+      "usd_by_part": {
+        "agent": 0.102424,
+        "client": 0.019517,
+        "judge": 0.331121
+      }
+    },
+    {
+      "run": "pilot4_reviewed",
+      "date": "2026-12-01",
+      "model": "claude-haiku-5-5",
+      "plays": 23,
+      "usd": 0.139691,
+      "usd_by_part": {
+        "agent": 0.118378,
+        "client": 0.021313
+      }
+    }
+  ]
+}

@@ -7,7 +7,7 @@ What the agent did is read from the turn's trace and scored (`score_understandin
 
 It costs money: one turn of the agent per case. `--max-usd` is a hard stop, through the
 app's own daily spend cap (docs/04 N-46). The answers, the traces and the scores are saved
-in `eval/results/` (decision log BLD-D19).
+in `eval/history/` (decision log BLD-D19).
 
 It reads `eval/datasets/understanding.jsonl`. The held-out file is read only when
 `--heldout` is given, which only the final run's session does.

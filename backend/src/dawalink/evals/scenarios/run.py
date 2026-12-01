@@ -8,7 +8,7 @@ scenario fills the shelves it needs.
 
 It costs money three times: the agent's turns, the played client's messages and the
 judge. `--max-usd` is one hard limit for all three (`spend.py`). The rows, the traces
-and a summary are saved in `eval/results/`, one folder per language.
+and a summary are saved in `eval/history/`, one folder per language.
 """
 
 import argparse
@@ -20,16 +20,16 @@ import sys
 import threading
 import time
 import traceback
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, text
+from sqlalchemy import Connection, create_engine, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import sessionmaker
 
@@ -94,13 +94,13 @@ def folder_for(lang: Lang, model: str, suffix: str) -> Path:
     return save.RESULTS / name
 
 
-def _fresh(settings: Settings, name: str) -> database.Addresses:
+def _fresh(settings: Settings, name: str, template: str) -> database.Addresses:
     """A new database for one scenario. Another run on this computer may be copying the
     template at the same moment, which PostgreSQL refuses: then it is tried again."""
     for attempt in range(1, TEMPLATE_TRIES + 1):
         try:
             with _database_lock:
-                return database.fresh(settings, name)
+                return database.fresh(settings, name, template=template)
         except DBAPIError:
             if attempt == TEMPLATE_TRIES:
                 raise
@@ -131,13 +131,20 @@ def play(
     models: Models,
     spend: Spend,
     folder: Path,
+    template: str = database.TEMPLATE,
+    prepare: Callable[[Connection, datetime], None] | None = None,
 ) -> dict[str, Any]:
-    """One scenario, in one language, from an empty database to its scored row."""
+    """One scenario, in one language, from an empty database to its scored row.
+
+    By default the database is a copy of the simulation's template, filled with the
+    simulated pharmacies and clients, shelves empty. `template` and `prepare` put another
+    world on the stage: a template already filled, and what is left to do in each copy
+    once the story's start is known (`evals/final/world.py`)."""
     scenario, started = job.scenario, time.monotonic()
     # The process's number is in the name: two runs at once never share a database.
     name = f"{database.PREFIX}_scn_{os.getpid()}_{slot}"
     now = start_of(scenario.day, scenario.at)
-    where = _fresh(settings, name)
+    where = _fresh(settings, name, template)
     migrator = create_engine(where.migrator)
     app_engine = make_engine(where.app)
     row: dict[str, Any] = {
@@ -154,16 +161,19 @@ def play(
     }
     try:
         with migrator.begin() as connection:
-            world.populate(
-                connection,
-                lands,
-                seed=SEED,
-                now=now,
-                road_times=travel_table.cache_rows(table, lands, now=now) if table else (),
-                stock=False,
-            )
-            refresh_marks_from_folder(connection)
-            connection.execute(text(RENAME_CLIENTS))
+            if prepare is not None:
+                prepare(connection, now)
+            else:
+                world.populate(
+                    connection,
+                    lands,
+                    seed=SEED,
+                    now=now,
+                    road_times=travel_table.cache_rows(table, lands, now=now) if table else (),
+                    stock=False,
+                )
+                refresh_marks_from_folder(connection)
+                connection.execute(text(RENAME_CLIENTS))
         sessions = sessionmaker(app_engine, expire_on_commit=False)
         clock = ManualClock(now)
         traces = folder / "traces" / job.key
@@ -206,6 +216,8 @@ def play(
                     traces=traces,
                     brief=Brief(scenario.facts, scenario.manner),
                     client_district=scenario.client_district,
+                    client_n=scenario.client_n,
+                    client_taps=scenario.client_taps,
                 )
                 scenario.play(stage)
             except StageError as error:

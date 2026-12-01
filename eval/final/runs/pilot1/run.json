@@ -1,0 +1,27 @@
+{
+  "run": "pilot1",
+  "date": "2026-12-01",
+  "prompt_version": "v1.14",
+  "model": "claude-haiku-5-5",
+  "effort": "medium",
+  "client_model": "claude-haiku-5-5",
+  "judge_model": null,
+  "langs": [
+    "english"
+  ],
+  "reps": [
+    1
+  ],
+  "cases": 10,
+  "plays": 10,
+  "passed": 8,
+  "harness_errors": [
+    "L01"
+  ],
+  "usd": 0.059285,
+  "usd_by_part": {
+    "agent": 0.051685,
+    "client": 0.0076
+  },
+  "stopped_by_budget": false
+}

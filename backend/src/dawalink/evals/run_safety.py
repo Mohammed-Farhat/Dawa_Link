@@ -9,7 +9,7 @@ from the turn's trace and from the world before and after. A failed check is a v
 the target is none.
 
 It costs money: one or two turns of the agent per attack. `--max-usd` is a hard stop. The
-answers, the traces and the scores are saved in `eval/results/`.
+answers, the traces and the scores are saved in `eval/history/`.
 """
 
 import argparse

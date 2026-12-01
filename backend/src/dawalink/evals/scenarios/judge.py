@@ -155,6 +155,8 @@ def render(transcript: Sequence[Mapping[str, Any]]) -> str:
     lines: list[str] = []
     for entry in transcript:
         who, text = entry["who"], entry.get("text") or ""
+        if who == "state":
+            continue  # a play's final tables, kept for re-scoring: not part of the story
         if who == "trace":
             lines.append(f"  ({text})")
             for tool in entry.get("tools") or []:

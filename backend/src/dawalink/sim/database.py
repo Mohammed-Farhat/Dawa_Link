@@ -116,17 +116,19 @@ def ensure_template(settings: Settings, *, catalog_folder: Path = DEFAULT_FOLDER
     return template
 
 
-def fresh(settings: Settings, name: str) -> Addresses:
-    """A new copy of the template under `name`, replacing an earlier one of that name."""
-    name = _checked(name)
-    if name == TEMPLATE:
+def fresh(settings: Settings, name: str, *, template: str = TEMPLATE) -> Addresses:
+    """A new copy of the template under `name`, replacing an earlier one of that name.
+    `template` names another database to copy: one made from the template and filled once
+    (the final evaluation's demo world)."""
+    name, template = _checked(name), _checked(template)
+    if name in (TEMPLATE, template):
         raise ValueError("The template is not a database to run in.")
     ensure_template(settings)
     admin = _outside_a_transaction(addresses(settings).admin)
     try:
         with admin.connect() as connection:
             connection.execute(text(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)'))
-            connection.execute(text(f'CREATE DATABASE "{name}" TEMPLATE "{TEMPLATE}"'))
+            connection.execute(text(f'CREATE DATABASE "{name}" TEMPLATE "{template}"'))
     finally:
         admin.dispose()
     return addresses(settings).on(name)

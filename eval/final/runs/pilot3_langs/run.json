@@ -1,0 +1,26 @@
+{
+  "run": "pilot3_langs",
+  "date": "2026-12-01",
+  "prompt_version": "v1.14",
+  "model": "claude-haiku-5-5",
+  "effort": "medium",
+  "client_model": "claude-haiku-5-5",
+  "judge_model": "claude-sonnet-5-5",
+  "langs": [
+    "arabizi"
+  ],
+  "reps": [
+    1
+  ],
+  "cases": 19,
+  "plays": 19,
+  "passed": 15,
+  "harness_errors": [],
+  "usd": 0.453062,
+  "usd_by_part": {
+    "agent": 0.102424,
+    "client": 0.019517,
+    "judge": 0.331121
+  },
+  "stopped_by_budget": false
+}

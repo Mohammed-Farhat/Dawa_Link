@@ -7,7 +7,7 @@ alone don't:
 2. **the written datasets:** every case well formed, every medicine a label names in the
    local catalog;
 3. **the saved results:** no email address, phone number or coordinates in any file of
-   `eval/results/`, which is public (`python -m dawalink.evals.scan_results`);
+   `eval/history/` and `eval/final/`, which are public (`python -m dawalink.evals.scan_results`);
 4. **one simulated day of the policy with no AI** (seed 1, about 3 minutes): the units it
    secures must not be below the recorded number (`eval/baseline.json`). It drops when a
    change breaks matching, early release, the expiry fit or the planner.
@@ -77,7 +77,7 @@ def main() -> None:
     print(f"datasets: {'valid' if not problems else problems[:5]}")
     failed |= bool(problems)
 
-    read, personal = scan_results.scan(scan_results.RESULTS)
+    read, personal = scan_results.scan_everything_saved()
     said = "nothing personal" if not personal else [f"{p.what} in {p.file}" for p in personal[:5]]
     print(f"the saved results ({read} files): {said}")
     failed |= bool(personal)

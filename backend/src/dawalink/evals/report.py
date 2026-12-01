@@ -1,6 +1,6 @@
 """The evaluation's tables, from the saved runs: python -m dawalink.evals.report
 
-Reads every folder of `eval/results/` and prints, as Markdown:
+Reads every folder of `eval/history/` and prints, as Markdown:
 - **the simulation** (docs/08 E2): for each contender, the units secured within the window
   with a 95% interval, and each contender against plain search and against the policy with
   no AI on the same clients (a paired difference);
@@ -10,7 +10,7 @@ Reads every folder of `eval/results/` and prints, as Markdown:
 - **conversations with a played client** (E7): every saved run.
 
 It costs nothing and calls nothing: the numbers are the ones the runs saved. With `--write`
-the same text goes to `eval/results/REPORT.md`.
+the same text goes to `eval/history/REPORT.md`.
 """
 
 import argparse
@@ -308,7 +308,7 @@ def report(results: Path) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
-    parser.add_argument("--write", action="store_true", help="also write eval/results/REPORT.md")
+    parser.add_argument("--write", action="store_true", help="also write eval/history/REPORT.md")
     arguments = parser.parse_args()
     text = report(save.RESULTS)
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
