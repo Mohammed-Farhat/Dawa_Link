@@ -34,13 +34,14 @@ Everything that must be exact is plain code: stock, reservations, prices, deadli
 | # | Document | Content | Status |
 |---|---|---|---|
 | ✔ | [Build plan and progress](build_plan.md) | The build steps in order, what is done, what is next, what was left for later | 🟡 living |
+| ✔ | [The demo accounts](demo_accounts.md) | The 60 invented pharmacies and 40 invented clients a local DawaLink starts with: emails, names, places (written by a command) | 🟡 generated |
 | ✔ | [Requirements checklist](requirements_checklist.md) | Every course requirement → artifact, location, phase; Definition of Done | 🟡 living |
 | 00 | [Decision log](00_decision_log.md) | Every decision and when it was validated | ✅ A–W validated |
 | 01 | [Scope and features](01_scope_and_features.md) | Goal, the agent's two modes, features C1–C18, demo scenarios | ✅ v5.8 |
 | 02 | [Architecture](02_architecture.md) | Stack, components, agent graph and tools, routing, deployment | ✅ v3.7 |
 | 03 | [User flows](03_user_flows.md) | Screens and flows per role (what happens, not visual design) | ✅ v4.23 |
 | 04 | [Domain rules](04_domain_rules.md) | State machines, rules, **all numbers**, invariants | ✅ v5.17 |
-| 05 | [Database design](05_database.md) | ER diagram, 37 tables (10 migrations), constraints, triggers, indexes, concurrency, the clock check, retention, seeding | ✅ v3.14 |
+| 05 | [Database design](05_database.md) | ER diagram, 37 tables (10 migrations), constraints, triggers, indexes, concurrency, the clock check, retention, seeding | ✅ v3.15 |
 | 06 | [API contracts](06_api.md) | Every endpoint: schemas, auth, errors, rate limits; SSE and polling; proposals; interfaces between components; the API as built (§12) | ✅ v1.23 |
 | 07 | [Agent specification](07_agent.md) | The agent's decisions, modes, turn graph, 19 tools + reply, prompts, memory, guardrails, limits, observability; the agent as built (prompts v1.14) | ✅ v1.19 |
 | 08 | [Evaluation plan](08_evaluation.md) | Questions, datasets, suites E1–E7 (understanding, 3-contender simulation, ablations, safety, models, constraints, conversations with a played client), targets, statistics, regular checks | ✅ v1.12 |

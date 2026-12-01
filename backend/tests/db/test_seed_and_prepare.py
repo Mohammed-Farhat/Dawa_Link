@@ -21,13 +21,17 @@ from dawalink.db.reference import (
 )
 from dawalink.domain.geo import Point, straight_line_km
 from dawalink.domain.numbers import DISCOUNT_TIERS, NEAR_EXPIRY_MAX_DAYS
+from dawalink.domain.pharmacy_details import clean_address, clean_name, clean_phone
 from dawalink.domain.places import key
 from dawalink.ops.build_catalog import CATALOG_FILE, DETAILS_FILE
 from dawalink.ops.prepare_db import login_passwords, prepare
 from dawalink.ops.seed_demo import (
-    CLIENT_NAMES,
+    DEMO_CLIENTS,
+    DEMO_PHARMACIES,
+    STAPLES,
     NoCatalogYet,
-    move_demo_pins_onto_land,
+    accounts_page,
+    invented_names,
     refuse_without_a_catalog,
     seed_demo,
 )
@@ -166,17 +170,68 @@ def snapshot(db: Connection) -> dict[str, Sequence[Any]]:
     }
 
 
+class TestDemoWorld:
+    """The lists the seed is written from (decision log BLD-D61): no database needed."""
+
+    def test_every_district_has_a_pharmacy_and_a_client(self) -> None:
+        districts = {str(d["name"]) for d in read_districts()}
+
+        assert {pharmacy.district for pharmacy in DEMO_PHARMACIES} == districts
+        assert {client.district for client in DEMO_CLIENTS} == districts
+
+    def test_every_place_it_names_is_on_our_own_list_in_that_district(self) -> None:
+        """A pharmacy stands on a real named place. A name we don't have would move it,
+        silently, next to the district's centre."""
+        ours = {
+            (str(a["district"]), str(a["name"]))
+            for a in (*read_areas(), *read_areas(OSM_AREAS_FILE))
+            if not a["whole_district"]
+        }
+        named = [(p.district, p.place) for p in DEMO_PHARMACIES if p.place]
+
+        assert set(named) <= ours
+        assert len(set(named)) == len(named), "two pharmacies on one place"
+        assert {(c.district, c.town) for c in DEMO_CLIENTS if c.town} <= ours
+        assert all(c.town for c in DEMO_CLIENTS if c.on_map)
+
+    def test_every_pharmacy_name_has_the_shape_a_registration_would_accept(self) -> None:
+        """The name is the one pharmacy-typed text the assistant reads (TM-D2)."""
+        names = [pharmacy.name for pharmacy in DEMO_PHARMACIES]
+
+        assert all(clean_name(name) == name for name in names)
+        assert len(set(names)) == len(names)
+        assert {pharmacy.size for pharmacy in DEMO_PHARMACIES} == {"L", "M", "S"}
+
+    def test_every_person_is_invented_once(self) -> None:
+        assert len(invented_names()) == len(DEMO_PHARMACIES) + len(DEMO_CLIENTS)
+        # The six demo clients there were before are still the first six.
+        assert [client.name for client in DEMO_CLIENTS[:3]] == [
+            "Rami Haddad",
+            "Maya Khoury",
+            "Karim Saade",
+        ]
+
+    def test_the_page_of_accounts_is_the_one_the_lists_give(self) -> None:
+        """docs/demo_accounts.md is written by `seed_demo --list`: never by hand."""
+        page = Path("../docs/demo_accounts.md").read_text(encoding="utf-8")
+
+        assert page == accounts_page()
+        assert "pharmacy60@demo.dawalink.test" in page
+        assert "client40@demo.dawalink.test" in page
+
+
 class TestDemoSeed:
     def test_it_adds_pharmacies_with_hours_clients_and_stock(self, db: Connection) -> None:
         stock_some_products(db)
 
         result = seed_demo(db, seed=42, now=NOW)
 
-        assert (result.pharmacies, result.clients) == (16, 6)
-        assert result.inventory_items == 16 * 12
+        assert (result.pharmacies, result.clients) == (len(DEMO_PHARMACIES), len(DEMO_CLIENTS))
+        # Each pharmacy holds each of the 12 medicines, in one to three batches.
+        assert result.pharmacies * 12 <= result.inventory_items <= result.pharmacies * 36
         assert (
             db.execute(text("SELECT count(DISTINCT pharmacy_id) FROM pharmacy_hours")).scalar()
-            == 16
+            == result.pharmacies
         )
         statuses = db.execute(text("SELECT DISTINCT status FROM pharmacies")).scalars()
         assert set(statuses) == {"APPROVED"}
@@ -214,43 +269,51 @@ class TestDemoSeed:
                 "JOIN districts d ON d.id = p.district_id"
             )
         ).all()
-        assert len(pins) == 16
+        assert len(pins) == len(DEMO_PHARMACIES)
         # On a named place; where the tests' short list has too few, east of the centre,
         # which in Lebanon is away from the sea.
         assert all(on_a_place or lon >= centre_lon for _, _, lon, centre_lon, on_a_place in pins)
-        assert sum(on_a_place for *_, on_a_place in pins) >= 8
-        assert len({(lat, lon) for _, lat, lon, _, _ in pins}) == 16
+        assert sum(on_a_place for *_, on_a_place in pins) >= 30
+        assert len({(lat, lon) for _, lat, lon, _, _ in pins}) == len(pins)
 
-    def test_pins_of_an_older_seed_are_moved_once_and_their_road_times_forgotten(
+    def test_with_the_maps_places_every_pharmacy_is_on_the_place_it_names(
         self, db: Connection
     ) -> None:
+        """As in a real database, which has the towns and villages of the map too."""
+        seed_areas(db)
         stock_some_products(db)
+
         seed_demo(db, seed=42, now=NOW)
-        right = snapshot(db)["pharmacies"]
-        (sidon,) = db.execute(
-            text("SELECT id FROM pharmacies WHERE name = 'Sidon Pharmacy B (demo)'")
-        ).one()
-        # As the seed put it before: a point out at sea, with a road time counted to it.
-        db.execute(
-            text("UPDATE pharmacies SET lat = 33.5505, lon = 35.3595 WHERE id = :p"), {"p": sidon}
-        )
-        db.execute(
+
+        rows = db.execute(
             text(
-                "INSERT INTO travel_time_cache (pharmacy_id, origin_cell, mode, minutes, km, "
-                "source, computed_at) VALUES (:p, '33.560,35.370', 'car', 9, 3.1, 'road', :now)"
-            ),
-            {"p": sidon, "now": NOW},
-        )
-
-        moved = move_demo_pins_onto_land(db, now=NOW)
-        again = move_demo_pins_onto_land(db, now=NOW)
-
-        assert (moved, again) == (1, 0)
-        assert snapshot(db)["pharmacies"] == right
-        (computed,) = db.execute(
-            text("SELECT computed_at FROM travel_time_cache WHERE pharmacy_id = :p"), {"p": sidon}
-        ).one()
-        assert computed < NOW
+                "SELECT p.license_number, p.lat, p.lon, p.address, (SELECT a.name FROM areas a "
+                "WHERE a.district_id = p.district_id AND NOT a.whole_district "
+                "AND a.ref_lat = p.lat AND a.ref_lon = p.lon ORDER BY a.name LIMIT 1) "
+                "FROM pharmacies p ORDER BY p.license_number"
+            )
+        ).all()
+        assert len({(lat, lon) for _, lat, lon, _, _ in rows}) == len(DEMO_PHARMACIES)
+        for demo, (_, _, _, address, on_place) in zip(DEMO_PHARMACIES, rows, strict=True):
+            assert on_place is not None, demo.name
+            assert clean_address(address) == address
+            if demo.place:
+                assert demo.place in address, demo.name
+        # A client with a town has it; one with a place on the map has no area at all.
+        homes = db.execute(
+            text(
+                "SELECT u.email, c.district_id, c.home_area_id, c.home_lat FROM client_profiles c "
+                "JOIN users u ON u.id = c.user_id ORDER BY u.email"
+            )
+        ).all()
+        for client, (_, district_id, area_id, home_lat) in zip(DEMO_CLIENTS, homes, strict=True):
+            if client.on_map:
+                assert (district_id, area_id) == (None, None)
+                assert home_lat is not None
+            else:
+                assert district_id is not None
+                assert home_lat is None
+                assert (area_id is not None) == (client.town is not None), client.name
 
     def test_no_controlled_medicine_is_ever_stocked(self, db: Connection) -> None:
         stock_some_products(db)
@@ -280,6 +343,79 @@ class TestDemoSeed:
         ).scalar()
         assert visible is not None
         assert visible > 50
+        # Nothing is expired on the day of the seed, and the dates run to three years.
+        first, last = db.execute(
+            text("SELECT min(expiry_date), max(expiry_date) FROM inventory_items")
+        ).one()
+        assert first > TODAY
+        assert (last - TODAY).days > 2 * 365
+
+    def test_one_pharmacy_holds_the_same_medicine_with_several_expiry_dates(
+        self, db: Connection
+    ) -> None:
+        stock_some_products(db)
+
+        seed_demo(db, seed=42, now=NOW)
+
+        batches = db.execute(
+            text(
+                "SELECT count(*), count(DISTINCT expiry_date) FROM inventory_items "
+                "GROUP BY pharmacy_id, product_id"
+            )
+        ).all()
+        assert all(boxes == dates for boxes, dates in batches)
+        assert {boxes for boxes, _ in batches} == {1, 2, 3}
+        # A box holds what a pharmacy could: never zero, never a barcode.
+        assert db.execute(
+            text("SELECT min(qty_on_hand), max(qty_on_hand) FROM inventory_items")
+        ).one() == (1, 40)
+
+    def test_a_well_known_medicine_is_on_most_shelves_and_an_injectable_on_none(
+        self, db: Connection
+    ) -> None:
+        assert "panadol" in STAPLES
+        panadol = make.product(db, moph_name="PANADOL 500", search_name="panadol 500")
+        hospital = make.product(db, form_group="injectable_solution")
+        insulin = make.product(
+            db, moph_name="LANTUS", search_name="lantus", form_group="injectable_solution"
+        )
+        stock_some_products(db)
+
+        seed_demo(db, seed=42, now=NOW)
+
+        def shelves(product_id: Any) -> int:
+            return db.execute(  # type: ignore[no-any-return]
+                text(
+                    "SELECT count(DISTINCT pharmacy_id) FROM inventory_items WHERE product_id = :p"
+                ),
+                {"p": product_id},
+            ).scalar_one()
+
+        assert shelves(panadol) > len(DEMO_PHARMACIES) // 2
+        assert shelves(insulin) > len(DEMO_PHARMACIES) // 3
+        assert shelves(hospital) == 0
+
+    def test_the_pharmacies_details_are_invented_and_shaped_like_real_ones(
+        self, db: Connection
+    ) -> None:
+        seed_demo(db, seed=42, now=NOW)
+
+        rows = db.execute(
+            text("SELECT name, address, phone, license_number, auto_list_days FROM pharmacies")
+        ).all()
+
+        for name, address, phone, licence, _ in rows:
+            assert clean_name(name) == name
+            assert clean_address(address) == address
+            # The stored shape of a Lebanese number, in a range no code we know of uses.
+            assert clean_phone(phone) == phone
+            assert phone.startswith("+9612000")
+            assert licence.startswith("DEMO-")
+        assert len({phone for _, _, phone, _, _ in rows}) == len(rows)
+        # Most pharmacies list everything inside the window; some hold boxes back.
+        rules = [rule for *_, rule in rows]
+        assert set(rules) <= {30, 60, 90, 180}
+        assert rules.count(180) > len(rules) // 3
 
     def test_the_demo_accounts_cannot_log_in_yet_and_hold_no_real_details(
         self, db: Connection
@@ -290,9 +426,8 @@ class TestDemoSeed:
 
         assert {u.password_hash for u in users} == {"!"}
         assert all(u.email.endswith("@demo.dawalink.test") for u in users)
-        # Invented people: every name is ours, from the seed's own list.
-        invented = set(CLIENT_NAMES)
-        assert all(u.full_name in invented or u.full_name.startswith("Demo ") for u in users)
+        # Invented people: every name is ours, from the seed's own lists.
+        assert {u.full_name for u in users} == invented_names()
 
     def test_without_a_catalog_it_still_adds_the_accounts(self, db: Connection) -> None:
         db.execute(text("DELETE FROM product_ingredients"))
@@ -300,7 +435,7 @@ class TestDemoSeed:
 
         result = seed_demo(db, seed=42, now=NOW)
 
-        assert (result.pharmacies, result.inventory_items) == (16, 0)
+        assert (result.pharmacies, result.inventory_items) == (len(DEMO_PHARMACIES), 0)
 
     def test_the_commands_refuse_to_seed_without_a_product_to_stock(self, db: Connection) -> None:
         """A#19: only controlled products is no catalog either: none of them is stocked."""
@@ -379,7 +514,10 @@ def test_preparing_an_empty_database_twice_gives_a_working_one(
         prepare(settings, wait_seconds=5, catalog_folder=catalog_folder)
         second = {t: count(scratch.app, t) for t in ("products", "pharmacies", "inventory_items")}
 
-        assert first == second == {"products": 8, "pharmacies": 16, "inventory_items": 16 * 8}
+        assert first == second
+        assert (first["products"], first["pharmacies"]) == (8, len(DEMO_PHARMACIES))
+        # Every pharmacy holds each of the 8 medicines, in one to three batches.
+        assert len(DEMO_PHARMACIES) * 8 <= first["inventory_items"] <= len(DEMO_PHARMACIES) * 24
         assert count(scratch.app, "districts") == 26
         assert count(scratch.app, "pricing_tiers") == len(DISCOUNT_TIERS)
         assert count(scratch.app, "catalog_imports") == 1
@@ -442,8 +580,8 @@ def test_demo_mode_without_a_catalog_stops_and_seeds_nothing_until_there_is_one(
 
         prepare(settings, wait_seconds=5, catalog_folder=catalog_folder)
 
-        assert count(scratch.app, "pharmacies") == 16
-        assert count(scratch.app, "inventory_items") == 16 * 8
+        assert count(scratch.app, "pharmacies") == len(DEMO_PHARMACIES)
+        assert count(scratch.app, "inventory_items") >= len(DEMO_PHARMACIES) * 8
     finally:
         run_as_admin(development_urls, f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')
 
