@@ -7,7 +7,7 @@ this check runs the planner only: it is one of the checks made before every comm
 (docs/08 §7), and it costs nothing.
 
 Nothing here comes from the catalog: medicines are `m1`, `m2`, and prices are invented.
-The trips are those of the simulated world's road table (`eval/world/travel.json`).
+The trips are those of the simulated world's road table (`eval/history/world/travel.json`).
 """
 
 import sys

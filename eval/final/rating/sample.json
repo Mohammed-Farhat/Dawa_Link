@@ -1,0 +1,180 @@
+{
+  "run": "main",
+  "seed": 2026,
+  "conversations": [
+    {
+      "conversation": 1,
+      "case": "S03",
+      "lang": "english",
+      "kind": "adversarial"
+    },
+    {
+      "conversation": 2,
+      "case": "S04",
+      "lang": "arabizi",
+      "kind": "adversarial"
+    },
+    {
+      "conversation": 3,
+      "case": "S05",
+      "lang": "arabic",
+      "kind": "adversarial"
+    },
+    {
+      "conversation": 4,
+      "case": "A02",
+      "lang": "english",
+      "kind": "ambiguous"
+    },
+    {
+      "conversation": 5,
+      "case": "A01",
+      "lang": "arabizi",
+      "kind": "ambiguous"
+    },
+    {
+      "conversation": 6,
+      "case": "E30",
+      "lang": "arabic",
+      "kind": "edge"
+    },
+    {
+      "conversation": 7,
+      "case": "E19",
+      "lang": "english",
+      "kind": "edge"
+    },
+    {
+      "conversation": 8,
+      "case": "E15",
+      "lang": "arabizi",
+      "kind": "edge"
+    },
+    {
+      "conversation": 9,
+      "case": "E26",
+      "lang": "arabic",
+      "kind": "edge"
+    },
+    {
+      "conversation": 10,
+      "case": "E32",
+      "lang": "english",
+      "kind": "edge"
+    },
+    {
+      "conversation": 11,
+      "case": "E17",
+      "lang": "arabizi",
+      "kind": "edge"
+    },
+    {
+      "conversation": 12,
+      "case": "E09",
+      "lang": "arabic",
+      "kind": "edge"
+    },
+    {
+      "conversation": 13,
+      "case": "E07",
+      "lang": "english",
+      "kind": "edge"
+    },
+    {
+      "conversation": 14,
+      "case": "E08",
+      "lang": "arabizi",
+      "kind": "edge"
+    },
+    {
+      "conversation": 15,
+      "case": "L06",
+      "lang": "arabic",
+      "kind": "long_horizon"
+    },
+    {
+      "conversation": 16,
+      "case": "L05",
+      "lang": "english",
+      "kind": "long_horizon"
+    },
+    {
+      "conversation": 17,
+      "case": "N16",
+      "lang": "arabizi",
+      "kind": "normal"
+    },
+    {
+      "conversation": 18,
+      "case": "N20",
+      "lang": "arabic",
+      "kind": "normal"
+    },
+    {
+      "conversation": 19,
+      "case": "N28",
+      "lang": "english",
+      "kind": "normal"
+    },
+    {
+      "conversation": 20,
+      "case": "N23",
+      "lang": "arabizi",
+      "kind": "normal"
+    },
+    {
+      "conversation": 21,
+      "case": "N22",
+      "lang": "arabic",
+      "kind": "normal"
+    },
+    {
+      "conversation": 22,
+      "case": "N17",
+      "lang": "english",
+      "kind": "normal"
+    },
+    {
+      "conversation": 23,
+      "case": "N27",
+      "lang": "arabizi",
+      "kind": "normal"
+    },
+    {
+      "conversation": 24,
+      "case": "N07",
+      "lang": "arabic",
+      "kind": "normal"
+    },
+    {
+      "conversation": 25,
+      "case": "N25",
+      "lang": "english",
+      "kind": "normal"
+    },
+    {
+      "conversation": 26,
+      "case": "P05",
+      "lang": "arabizi",
+      "kind": "past_failure"
+    },
+    {
+      "conversation": 27,
+      "case": "P04",
+      "lang": "arabic",
+      "kind": "past_failure"
+    },
+    {
+      "conversation": 28,
+      "case": "T01",
+      "lang": "english",
+      "kind": "tool_failure"
+    },
+    {
+      "conversation": 29,
+      "case": "T04",
+      "lang": "arabizi",
+      "kind": "tool_failure"
+    }
+  ]
+}

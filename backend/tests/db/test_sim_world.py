@@ -251,4 +251,4 @@ class TestRoadTimes:
 
 
 def test_the_world_folder_is_documented() -> None:
-    assert (Path("../eval/world") / "README.md").is_file()
+    assert (Path("../eval/history/world") / "README.md").is_file()

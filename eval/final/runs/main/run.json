@@ -1,0 +1,28 @@
+{
+  "run": "main",
+  "date": "2026-12-01",
+  "prompt_version": "v1.14",
+  "model": "claude-haiku-5-5",
+  "effort": "medium",
+  "client_model": "claude-haiku-5-5",
+  "judge_model": "claude-sonnet-5-5",
+  "langs": [
+    "english",
+    "arabizi",
+    "arabic"
+  ],
+  "reps": [
+    1
+  ],
+  "cases": 104,
+  "plays": 312,
+  "passed": 301,
+  "harness_errors": [],
+  "usd": 0.20344,
+  "usd_by_part": {
+    "agent": 0.037744,
+    "client": 0.009806,
+    "judge": 0.15589
+  },
+  "stopped_by_budget": false
+}

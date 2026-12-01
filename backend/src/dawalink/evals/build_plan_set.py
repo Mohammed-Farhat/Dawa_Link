@@ -1,7 +1,7 @@
 """Builds the P-set: python -m dawalink.evals.build_plan_set
 
 50 baskets drawn from a seed, each with its best plans found by trying everything
-(`plan_oracle.py`), written to `eval/datasets/plans.jsonl`. The same seed always gives the
+(`plan_oracle.py`), written to `eval/history/datasets/plans.jsonl`. The same seed always gives the
 same file. `--check` builds it again and compares it with the file, without writing.
 
 The baskets are frozen: the file is built before the planner is run on it, and a basket
@@ -9,7 +9,7 @@ is never dropped or redrawn because the planner gets it wrong. A wrong answer is
 the planner, or a mistake in what "best" means that is corrected in the open.
 
 **What a basket is made of:**
-- the trips: the road times of the simulated world (`eval/world/travel.json`) from one of
+- the trips: the road times of the simulated world (`eval/history/world/travel.json`) from one of
   its client points to some of its pharmacies, and between those pharmacies;
 - the medicines: `m1` to `m5`, with invented prices. A box costs its medicine's full price
   less 25%, 40% or 60%, as in the app, so two pharmacies often ask the same price;
@@ -228,7 +228,7 @@ def main() -> None:
 
     table = travel_table.read()
     if table is None:
-        sys.exit("The road table (eval/world/travel.json) is missing.")
+        sys.exit("The road table (eval/history/world/travel.json) is missing.")
     cases = build(load(), table)
     text = text_of(cases)
     for what, count in what_is_in_it(cases).items():

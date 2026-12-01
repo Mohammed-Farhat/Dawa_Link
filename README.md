@@ -139,7 +139,7 @@ contributors, available under the Open Database License.
 ## The evaluation
 
 The plan is in [docs/08_evaluation.md](docs/08_evaluation.md); the data sheets are in
-[eval/datasets/README.md](eval/datasets/README.md). Everything below is free: no command
+[eval/history/datasets/README.md](eval/history/datasets/README.md). Everything below is free: no command
 here calls a paid model. Inside `backend/`:
 
 | To | Command |

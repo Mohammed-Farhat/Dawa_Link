@@ -57,9 +57,21 @@ def scan_text(text: str) -> list[tuple[str, str, str]]:
     ]
 
 
+# Beside the runs, the history folder holds what the development suites read: cases
+# written by hand (an attack may hold an invented phone number) and the simulated world's
+# invented pins. They are inputs, not results.
+NOT_RESULTS = ("datasets", "world")
+
+
 def scan(folder: Path) -> tuple[int, list[Found]]:
     """How many files were read, and what was found in them."""
-    files = [path for path in sorted(folder.rglob("*")) if path.is_file() and path.suffix in READ]
+    files = [
+        path
+        for path in sorted(folder.rglob("*"))
+        if path.is_file()
+        and path.suffix in READ
+        and path.relative_to(folder).parts[0] not in NOT_RESULTS
+    ]
     found = [
         Found(path, what, text, " ".join(around.split()))
         for path in files

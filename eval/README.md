@@ -1,14 +1,17 @@
 # The evaluation's files
 
-**In short:** `final/` is the evaluation the report's numbers come from. `history/` is every run made while the agent was being built. The rest is what the free regression checks read.
+**In short:** `final/` is the evaluation the report's numbers come from. `history/` is everything from while the agent was being built: every run, and the written sets and the simulated world those runs used.
 
 | Folder | What it holds |
 |---|---|
 | [`final/`](final/) | **The final evaluation** (decision log BLD-D62): the agent on the frozen demo world, one dataset of 104 cases in the seven kinds of the course's chapter 9, one rubric. [`final/dataset/README.md`](final/dataset/README.md) says what the cases cover and how a play is scored; `final/runs/` holds every run with its conversations and traces; `final/ledger.json` adds up what the runs cost. |
-| [`history/`](history/) | **The development runs** (2026-11-15 to 2026-12-01): 107 runs of suites E1 to E8 on prompts v1.4 to v1.14, with [`history/REPORT.md`](history/REPORT.md). They show how the agent was measured and changed; none of them is the final result. They ran in the simulated world of `world/`, not in the demo world. |
-| `datasets/` | The written sets of the development suites: 180 messages, 70 attacks, 50 plan baskets. The planner is still checked against the baskets before every commit. |
-| `world/` | The simulated world of the development suites (30 pharmacies, 200 clients) and its road times. |
-| `baseline.json` | What the no-AI policy secures on one simulated day: the free check that a change broke nothing. |
+| [`history/`](history/) | **The development evaluation** (2026-11-15 to 2026-12-01). They show how the agent was measured and changed; none of it is the final result. |
+| `history/2026-…` | The 107 runs of suites E1 to E8 on prompts v1.4 to v1.14, one folder each, with [`history/REPORT.md`](history/REPORT.md). They ran in the simulated world below, not in the demo world. |
+| [`history/datasets/`](history/datasets/) | The written sets of those suites: 180 messages, 70 attacks, 50 plan baskets. |
+| [`history/world/`](history/world/) | Their simulated world (30 pharmacies, 200 clients) and its road times. |
+| `history/baseline.json` | What the no-AI policy secures on one simulated day. |
+
+**Three of the history's files are still read before every commit,** by the free regression check (`python -m dawalink.evals.before_commit`): the plan baskets (the planner must stay exact on them), the simulated world and `baseline.json` (one simulated day with no AI must secure no fewer units than recorded). That is why they are kept, and kept unchanged.
 
 **To run the final evaluation again** (inside `backend/`, with your own `ANTHROPIC_API_KEY` in `.env`):
 

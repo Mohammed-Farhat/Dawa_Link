@@ -1,6 +1,6 @@
 """Makes the simulated world's map once: python -m dawalink.sim.geometry
 
-30 pharmacies and 200 client points in 8 districts, written to `eval/world/world.json`
+30 pharmacies and 200 client points in 8 districts, written to `eval/history/world/world.json`
 (docs/08 §2.3). The places are fixed for every seed, because road travel times between
 them are computed once and stored next to this file. A run's seed decides everything
 else: the stock, who asks for what and when, and how people behave.
@@ -19,7 +19,7 @@ from typing import Any
 
 from dawalink.db.reference import AREAS_FILE, OSM_AREAS_FILE, read_areas
 
-WORLD_FILE = Path("../eval/world/world.json")
+WORLD_FILE = Path("../eval/history/world/world.json")
 MAP_SEED = 0
 # district, pharmacies, client points: more of both where more people live.
 DISTRICTS = (

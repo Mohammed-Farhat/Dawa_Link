@@ -1,6 +1,6 @@
 """The simulated world's road travel times: python -m dawalink.sim.travel_table
 
-Asked once from the routing service and kept in `eval/world/travel.json` (docs/08 §2.3),
+Asked once from the routing service and kept in `eval/history/world/travel.json` (docs/08 §2.3),
 so a simulation run makes no routing call: it is free and gives the same times every
 time. The table holds, by car and on foot, the trip from every client point and from
 every pharmacy to every pharmacy.
@@ -25,7 +25,7 @@ from dawalink.routing import OpenRouteService
 from dawalink.services.travel import MODES, RoutingService
 from dawalink.sim.world import World, load
 
-TRAVEL_FILE = Path("../eval/world/travel.json")
+TRAVEL_FILE = Path("../eval/history/world/travel.json")
 CREDIT = (
     "Travel times computed by openrouteservice.org; road data © OpenStreetMap contributors, "
     "available under the Open Database License (https://www.openstreetmap.org/copyright)."

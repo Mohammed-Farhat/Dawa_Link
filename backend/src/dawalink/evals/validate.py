@@ -4,7 +4,7 @@ For each file: every line is a well-formed case, no ID is used twice, the mix by
 and by category is printed next to the plan's (docs/08 §2), and, with a catalog in the
 local database, every medicine a label names exists there.
 
-It reads `eval/datasets/` only. The held-out files are never opened by this command
+It reads `eval/history/datasets/` only. The held-out files are never opened by this command
 unless `--heldout` is given, which only the final run's session does.
 """
 
