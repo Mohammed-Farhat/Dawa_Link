@@ -1,5 +1,9 @@
 """Claude, through Anthropic's API: the model of the evaluation and the demo (docs/07 §10).
 
+The same class also reaches Claude **through OpenRouter**, which offers an endpoint in
+Anthropic's own format: only the address and the key differ (`base_url`). Everything
+below holds for both, because the request and the answer have the same shape.
+
 What is particular to Claude models is kept here:
 - **no sampling settings**: the API rejects `temperature`, `top_p` and `top_k`;
 - **`effort` is always sent**, because its default differs from one model to another;
@@ -43,11 +47,15 @@ class ClaudeModel:
         api_key: str,
         model: str,
         effort: Effort,
+        base_url: str | None = None,
         client: anthropic.Anthropic | None = None,
     ) -> None:
         self.name = model
         self._effort = effort
-        self._client = client or anthropic.Anthropic(api_key=api_key, max_retries=0)
+        # `base_url` is set only for another door to the same models (OpenRouter).
+        self._client = client or anthropic.Anthropic(
+            api_key=api_key, base_url=base_url, max_retries=0
+        )
 
     def request(self, prompt: Prompt) -> dict[str, Any]:
         """Exactly what is sent. Kept apart so a test can check it without any network."""
@@ -118,6 +126,10 @@ class ClaudeModel:
             raise LLMRejected(reason) from None
         if response.stop_reason == "refusal":
             raise LLMRefused("the model declined to answer")
+        if response.content is None:
+            # A go-between can answer 200 with no content at all when the provider behind
+            # it failed. That is a failure a retry can fix, never an empty reply.
+            raise LLMUnavailable("an answer with no content")
         text = "".join(block.text for block in response.content if block.type == "text")
         calls = tuple(
             ToolCall(id=block.id, name=block.name, arguments=dict(block.input or {}))

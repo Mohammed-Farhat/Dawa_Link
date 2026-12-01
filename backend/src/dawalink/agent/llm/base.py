@@ -1,5 +1,6 @@
 """What a turn sends to a model and gets back, whichever model it is."""
 
+import re
 from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any, Protocol
@@ -121,9 +122,19 @@ _CACHE_WRITE = Decimal("1.25")
 _MILLION = Decimal(1_000_000)
 
 
+def price_name(model: str) -> str:
+    """The name a model is priced under. OpenRouter writes the same Claude models its own
+    way ("anthropic/claude-haiku-5.5", sometimes with a suffix): they cost what the model
+    costs, so they are priced under the model's own name."""
+    name = model.strip().lower().lstrip("~")
+    name = name.removeprefix("anthropic/")
+    name = re.sub(r"\[[^\]]*\]$|:[a-z0-9-]+$", "", name)
+    return name.replace(".", "-")
+
+
 def cost_usd(model: str, usage: Usage) -> Decimal:
     """What one call cost. A model with no price here (the local one, the scripted one) is free."""
-    prices = _PRICES.get(model)
+    prices = _PRICES.get(price_name(model))
     if prices is None:
         return Decimal(0)
     per_input, per_output = prices
@@ -138,4 +149,4 @@ def cost_usd(model: str, usage: Usage) -> Decimal:
 
 
 def has_price(model: str) -> bool:
-    return model in _PRICES
+    return price_name(model) in _PRICES

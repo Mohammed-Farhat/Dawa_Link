@@ -10,10 +10,12 @@ import uuid
 from datetime import date
 from typing import Any
 
-from dawalink.domain.vocabulary import EscalationReason
-from dawalink.services import account_deletion, auth, escalations
+from dawalink.domain.vocabulary import EscalationReason, ProposalKind
+from dawalink.services import account_deletion, auth, escalations, proposals
+from dawalink.services.context import Tx
 from dawalink.services.errors import Code, ServiceError
-from tests.db.factories import NOW
+from dawalink.services.proposals import CardText
+from tests.db.factories import NOW, TODAY
 from tests.races.conftest import Arena
 
 PASSWORD = "A long passphrase, 1"
@@ -149,3 +151,50 @@ def test_a_reset_link_sent_twice_at_once_sets_one_password(arena: Arena) -> None
     loser = second if winner == first else first
     assert auth._password_matches(stored, winner)
     assert not auth._password_matches(stored, loser)
+
+
+def test_a_card_tapped_while_the_client_deletes_their_account(arena: Arena) -> None:
+    """FR-43. The tap took the card, then the client's profile; the deletion takes the
+    profile, then the client's cards. Opposite orders: each waited for the other until the
+    database cancelled one of them. Both now take the profile first, so they queue.
+    Whichever goes first, the account ends deleted and holds no reservation."""
+    client = a_client(arena)
+    chat = arena.make.conversation(client_id=client)
+    item = arena.make.item(days_left=60, qty_on_hand=3)
+
+    def make_card(tx: Tx) -> uuid.UUID:
+        return proposals.create(
+            tx,
+            conversation_id=chat,
+            client_id=client,
+            kind=ProposalKind.RESERVE,
+            payload={
+                "listing_id": str(item),
+                "qty": 1,
+                "price_lbp_shown": 600_000,
+                "pickup_day": TODAY.isoformat(),
+                "days_of_use": 1,
+                "request_item_id": None,
+            },
+            card=CardText("A box", []),
+            run_id=None,
+        ).id
+
+    card = arena.run(make_card)
+
+    results = arena.together(
+        lambda tx: account_deletion.delete_own_account(tx, client, password=PASSWORD),
+        lambda tx: proposals.execute(tx, client_id=client, proposal_id=card),
+        hold="client_profiles",
+    )
+
+    refused = failures(results)  # a deadlock would be a database error, not a refusal
+    assert results[0] is True  # the deletion always goes through
+    assert [error.code for error in refused] in ([], [Code.PROPOSAL_EXPIRED])
+    assert arena.one("SELECT status FROM client_profiles WHERE user_id = :c", c=client)[0] == (
+        "DELETED"
+    )
+    assert arena.one(
+        "SELECT count(*) FROM orders WHERE client_id = :c AND state = 'RESERVED'", c=client
+    ) == (0,)
+    assert arena.one("SELECT qty_reserved FROM inventory_items WHERE id = :i", i=item) == (0,)

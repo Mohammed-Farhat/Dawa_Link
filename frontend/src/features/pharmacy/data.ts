@@ -133,6 +133,9 @@ export function useStock(zone: Zone | null, typed: string, sort: StockSort, offs
     settled: page.isSuccess && !page.isPlaceholderData,
     // The first page is still coming: nothing to show yet, not even an earlier search.
     pending: page.isPending,
+    // The request failed (after its retries): the page says so, with [Try again].
+    failure: page.isError ? page.error : null,
+    retry: () => void page.refetch(),
   }
 }
 

@@ -84,7 +84,10 @@ class Settings(BaseSettings):
     # Which model the agent thinks with (docs/07 §10). "none" switches the assistant off,
     # and is the default: nothing is ever spent by accident. Tests use a scripted model
     # they build themselves.
-    llm_provider: Literal["none", "ollama", "anthropic"] = "none"
+    # "anthropic" and "openrouter" both reach a Claude model: the first with a key of
+    # Anthropic's own API, the second with an OpenRouter key (a reader of the repository
+    # may only have that one).
+    llm_provider: Literal["none", "ollama", "anthropic", "openrouter"] = "none"
     # Empty: the provider's default (the local model). A Claude model is always named.
     llm_model: str = ""
     # How hard a Claude model thinks. Always sent, because its default differs by model.
@@ -92,6 +95,9 @@ class Settings(BaseSettings):
     ollama_url: str = "http://127.0.0.1:11434"
     # Keys are secrets: they never appear in a log line or an error message.
     anthropic_api_key: SecretStr | None = None
+    openrouter_api_key: SecretStr | None = None
+    # OpenRouter's endpoint in Anthropic's own format: the client adds "/v1/messages".
+    openrouter_url: str = "https://openrouter.ai/api"
     # The month's LLM budget in USD: the global spend caps are counted from it (N-46).
     # The app's own safety net, set by the owner (decision BLD-D13).
     llm_monthly_budget_usd: Decimal = Decimal(20)
@@ -111,6 +117,7 @@ class Settings(BaseSettings):
         "app_secret_key",
         "demo_accounts_password",
         "anthropic_api_key",
+        "openrouter_api_key",
         "ors_api_key",
         "langfuse_public_key",
         "langfuse_secret_key",

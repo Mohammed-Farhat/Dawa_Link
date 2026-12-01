@@ -231,7 +231,7 @@ dawalink/
 │   │   ├── evals/         # the suites' runners and scorers, statistics, report (`08`)
 │   │   └── observability/
 │   ├── data/              # districts.csv, areas.csv, areas_osm.csv (generated), catalog_overrides.toml;
-│   │                      #   moph/ (downloads, not in git)
+│   │                      #   moph/ (the built catalog.csv and catalog.json; the Ministry's downloads, not in git)
 │   ├── migrations/
 │   └── tests/
 ├── frontend/              # client (search, assistant, requests), pharmacy, admin;
