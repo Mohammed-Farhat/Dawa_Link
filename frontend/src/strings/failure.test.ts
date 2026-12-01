@@ -60,3 +60,20 @@ describe('A refusal about an account', () => {
     expect(failureMessage({ code: 'SERVICE_UNAVAILABLE' })).toBe(errorMessage('SERVICE_UNAVAILABLE'))
   })
 })
+
+describe("A card's tap refused by a rule", () => {
+  it('says the rule in our words, from the reason the API names (never "Some fields are missing")', () => {
+    const noPlace = { code: 'VALIDATION_ERROR', details: { reason: 'LOCATION_NEEDED' } }
+    expect(failureMessage(noPlace)).toBe(l.reasons.LOCATION_NEEDED)
+    expect(failureMessage({ code: 'VALIDATION_ERROR', details: { reason: 'RESERVES_NOTHING' } })).toBe(
+      l.reasons.RESERVES_NOTHING,
+    )
+  })
+
+  it('keeps the general sentence for a reason it does not know, or a form the schema refused', () => {
+    expect(failureMessage({ code: 'VALIDATION_ERROR', details: { reason: 'SOMETHING_NEW' } })).toBe(
+      errorMessage('VALIDATION_ERROR'),
+    )
+    expect(failureMessage({ code: 'VALIDATION_ERROR', details: { fields: [] } })).toBe(errorMessage('VALIDATION_ERROR'))
+  })
+})

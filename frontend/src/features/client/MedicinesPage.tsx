@@ -43,7 +43,7 @@ function WatchCard({ watch, now }: { watch: Schemas['Watch']; now: string }) {
     <article className="row-card">
       <div className="row-card__top">
         <span style={{ fontSize: 17, fontWeight: 600 }}>
-          {watch.product.name} × {watch.qty}
+          {watch.product.name}{"\u00a0×\u00a0"}{watch.qty}
         </span>
         <span className={`status-pill status-pill--${offered ? 'amber' : 'blue'}`}>
           {offered ? s.watchOffer : s.watchingTitle}
@@ -178,7 +178,7 @@ export function MedicinesPage() {
               <div className="row-card__top">
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                   <span style={{ fontSize: 17, fontWeight: 600 }}>
-                    {item.product.name} × {item.qty}
+                    {item.product.name}{"\u00a0×\u00a0"}{item.qty}
                   </span>
                   <span className="soft" style={{ fontSize: 14 }}>
                     {item.pharmacy.name}, {item.pharmacy.district} · {lbp(item.total.lbp)}

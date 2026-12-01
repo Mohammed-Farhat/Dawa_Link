@@ -70,7 +70,7 @@ export function OfferCard({ offer, now }: { offer: Schemas['Offer']; now: string
         {o.validUntil(dayAndClock(offer.expires_at, now))}
       </span>
       <h2 className="card__title">
-        {offer.product.name} × {offer.qty}
+        {offer.product.name}{"\u00a0×\u00a0"}{offer.qty}
       </h2>
       <span className="soft" style={{ fontSize: 15 }}>
         {offer.kind === 'early_release' ? o.released : o.matched} · {offer.pharmacy.name},{' '}

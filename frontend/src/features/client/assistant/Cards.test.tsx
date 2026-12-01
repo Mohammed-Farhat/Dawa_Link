@@ -127,3 +127,31 @@ describe('A box held for the client, in the chat (B#15)', () => {
     expect(screen.getByText(s.system.offerWas('CONCOR 5MG'))).toBeInTheDocument()
   })
 })
+
+describe('A used [Reserve] card follows what it reserved', () => {
+  const used = {
+    ...RESERVE_CARD,
+    state: 'used',
+    data: { reservation_ids: ['order-1'] },
+  } satisfies Schemas['Card']
+
+  function showUsed(waiting: Set<string> | null) {
+    return renderApp(<MessageCards cards={[used]} busy={false} waiting={waiting} onAct={() => {}} />)
+  }
+
+  it('says "Reserved" while its reservation still waits for pickup', () => {
+    showUsed(new Set(['order-1']))
+    expect(screen.getByText(s.reserved)).toBeInTheDocument()
+  })
+
+  it('stops saying "Reserved" once the reservation ended (it kept saying so after a cancel)', () => {
+    showUsed(new Set())
+    expect(screen.getByText(s.reservedEnded)).toBeInTheDocument()
+    expect(screen.queryByText(s.reserved)).not.toBeInTheDocument()
+  })
+
+  it('keeps "Reserved" while the reservations are not known yet', () => {
+    showUsed(null)
+    expect(screen.getByText(s.reserved)).toBeInTheDocument()
+  })
+})

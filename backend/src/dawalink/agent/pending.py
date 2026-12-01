@@ -11,6 +11,7 @@ an offer's expiry or a no-show.
 
 import threading
 import uuid
+from collections.abc import Callable
 
 import structlog
 from sqlalchemy import func, or_, select
@@ -24,12 +25,21 @@ BATCH = 10
 
 class PendingTurns:
     """`at_once`: how many turns may run together. The worker runs `AGENT_TURNS_AT_ONCE`
-    (A#30); everything else runs them one after another."""
+    (A#30); everything else runs them one after another. `after_each_turn` runs when a turn
+    ends, whatever its end: the worker writes its heartbeat there."""
 
-    def __init__(self, agent: Agent, *, batch: int = BATCH, at_once: int = 1) -> None:
+    def __init__(
+        self,
+        agent: Agent,
+        *,
+        batch: int = BATCH,
+        at_once: int = 1,
+        after_each_turn: Callable[[], None] | None = None,
+    ) -> None:
         self._agent = agent
         self._batch = batch
         self._at_once = at_once
+        self._after_each_turn = after_each_turn
 
     def due(self) -> list[tuple[uuid.UUID, bool]]:
         """Conversations waiting for a turn, oldest mark first: `(id, only a follow-up?)`."""
@@ -83,7 +93,9 @@ class PendingTurns:
                     # `run_turn` closes its own failures; this is a last guard, so that one
                     # turn can't take the rest of the pass with it.
                     log.error("agent_turn_not_run", error=type(error).__name__)
+                    self._turn_ended()
                     continue
+                self._turn_ended()
                 handing.ended(result)
 
         slots = min(self._at_once, handing.waiting())
@@ -103,6 +115,16 @@ class PendingTurns:
         if handing.done:
             log.info("agent_turns_run", turns=handing.done)
         return handing.done
+
+    def _turn_ended(self) -> None:
+        if self._after_each_turn is None:
+            return
+        try:
+            self._after_each_turn()
+        except OSError:
+            # A heartbeat that couldn't be written is the health check's business: the next
+            # turn writes it again, and a turn must never fail for it.
+            log.warning("agent_heartbeat_not_written")
 
 
 class _Handing:

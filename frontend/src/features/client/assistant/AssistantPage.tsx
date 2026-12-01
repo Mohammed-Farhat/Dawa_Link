@@ -15,6 +15,7 @@ import { type Failure, failureMessage } from '../../../strings/failure'
 import { usePublicConfig } from '../data'
 import { UnverifiedBanner } from '../HomePage'
 import { MessageCards, type OffersKnown } from './Cards'
+import { reservationsMade } from './made'
 import { LocationSheet } from './LocationSheet'
 import { ReportAnswer } from './ReportAnswer'
 
@@ -222,6 +223,19 @@ export type ThreadFrame = {
   canWrite: boolean
 }
 
+type Message = Schemas['ChatMessage']
+
+/** How many messages one page holds: the API's default (`MAX_PAGE_SIZE`, N-31). */
+const MESSAGES_PAGE = 50
+
+/** The messages kept, with these added: a message read again replaces the one kept (its
+ * cards' state may have changed). */
+function withMessages(kept: Map<number, Message>, more: Message[]): Map<number, Message> {
+  const next = new Map(kept)
+  for (const message of more) next.set(message.seq, message)
+  return next
+}
+
 export function Conversation({
   conversationId,
   thread,
@@ -280,7 +294,50 @@ export function Conversation({
   const unsent = useRef<{ text: string; id: string } | null>(null)
   const end = useRef<HTMLDivElement>(null)
 
-  const messages = page.data?.messages ?? []
+  // The page polls the newest page of messages. Once the client reads further back, every
+  // message seen is kept here, by its number, so that new ones never open a gap between
+  // the newest page and what was read before it.
+  const [kept, setKept] = useState<Map<number, Message> | null>(null)
+  const [moreBefore, setMoreBefore] = useState(true)
+  const [readingBack, setReadingBack] = useState(false)
+  const [backFailed, setBackFailed] = useState(false)
+  const newest = page.data?.messages
+  // Adjusted while rendering, from what the previous render saw (React's own pattern for
+  // state that follows a value): another conversation starts again, and each new poll
+  // joins what is kept.
+  const [seen, setSeen] = useState({ conversationId, newest })
+  if (seen.conversationId !== conversationId) {
+    setSeen({ conversationId, newest })
+    setKept(null)
+    setMoreBefore(true)
+    setBackFailed(false)
+  } else if (seen.newest !== newest) {
+    setSeen({ conversationId, newest })
+    if (kept !== null && newest) setKept(withMessages(kept, newest))
+  }
+  const messages = kept === null ? (newest ?? []) : [...kept.values()].sort((a, b) => a.seq - b.seq)
+  const mayHaveEarlier = kept === null ? (newest?.length ?? 0) >= MESSAGES_PAGE : moreBefore
+
+  async function showEarlier() {
+    const oldest = messages[0]
+    if (!oldest) return
+    setReadingBack(true)
+    setBackFailed(false)
+    try {
+      const found = await unwrap(
+        api.GET('/api/v1/conversations/{conversation_id}/messages', {
+          params: { path: { conversation_id: conversationId }, query: { before_seq: oldest.seq } },
+        }),
+      )
+      setKept((before) => withMessages(withMessages(before ?? new Map(), messages), found.messages))
+      setMoreBefore(found.messages.length >= MESSAGES_PAGE)
+    } catch {
+      setBackFailed(true)
+    } finally {
+      setReadingBack(false)
+    }
+  }
+
   const last = messages[messages.length - 1]
   // Said in the chat too (docs/11 §4): a client who asks the assistant to keep looking at
   // night, or while paused, should know before asking. The hour is the app's own
@@ -464,7 +521,9 @@ export function Conversation({
   // The reservations still waiting, for the chat's "Reserved" cards: one that is no
   // longer waiting links to its ticket in plain words (A#36). Asked only when a chat
   // shows such a card; the same list as Home's, so it is shared.
-  const showsReserved = messages.some((message) => message.cards.some((card) => card.type === 'reserved'))
+  const showsReserved = messages.some((message) =>
+    message.cards.some((card) => card.type === 'reserved' || reservationsMade(card).length > 0),
+  )
   const active = useQuery({
     queryKey: ['reservations', 'active'],
     queryFn: () => unwrap(api.GET('/api/v1/reservations', { params: { query: { view: 'active' } } })),
@@ -586,6 +645,18 @@ export function Conversation({
             never read out when the page opens; only what arrives later is. An earlier chat
             is only read: nothing in it is announced. The client's own message is announced
             once, when it is stored (the bubble shown while sending is outside). */}
+        {page.data && mayHaveEarlier && messages.length > 0 && (
+          <button
+            type="button"
+            className="text-button"
+            style={{ alignSelf: 'center' }}
+            disabled={readingBack}
+            onClick={() => void showEarlier()}
+          >
+            {s.showEarlier}
+          </button>
+        )}
+        {backFailed && <Banner tone="red">{s.earlierFailed}</Banner>}
         {page.data && (
           <div
             className="chat__log"
@@ -598,7 +669,9 @@ export function Conversation({
                 message={message}
                 conversationId={conversationId}
                 busy={acting}
-                earlier={Boolean(earlier)}
+                // Where nothing can be written (an earlier chat, a closed request), an
+                // expired card says so without "ask for fresh options": nobody can be asked.
+                earlier={Boolean(earlier) || !writable}
                 waiting={waiting}
                 offers={offers}
                 onAct={act}

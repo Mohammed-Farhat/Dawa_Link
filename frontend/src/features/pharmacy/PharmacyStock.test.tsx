@@ -70,6 +70,32 @@ describe("The pharmacy's inventory (PS-6)", () => {
     expect(await accessibilityProblems(container)).toEqual([])
   })
 
+  it('says so when the stock could not be loaded, on Inventory and on Listings, with [Try again]', async () => {
+    // Both pages used to stay blank, as if the pharmacy had no stock at all.
+    let fails = true
+    stockApi({
+      'GET /api/v1/pharmacy/inventory': () =>
+        fails ? refusal(503, 'SERVICE_UNAVAILABLE') : stockOf([BOX, PRIVATE_BOX]),
+    })
+    renderApp(<AppRoutes />, { path: '/pharmacy/inventory' })
+
+    expect(await screen.findByText(new RegExp(strings.common.listFailed))).toBeInTheDocument()
+    expect(screen.queryByText(stock.none)).not.toBeInTheDocument()
+
+    fails = false
+    await userEvent.click(screen.getByRole('button', { name: strings.common.tryAgain }))
+    expect(await screen.findByText('A123')).toBeInTheDocument()
+    expect(screen.queryByText(new RegExp(strings.common.listFailed))).not.toBeInTheDocument()
+  })
+
+  it('says so on Listings too when they could not be loaded', async () => {
+    stockApi({ 'GET /api/v1/pharmacy/inventory': refusal(503, 'SERVICE_UNAVAILABLE') })
+    renderApp(<AppRoutes />, { path: '/pharmacy/listings' })
+
+    expect(await screen.findByText(new RegExp(strings.common.listFailed))).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: strings.common.tryAgain })).toBeInTheDocument()
+  })
+
   it('corrects a quantity in place, and says when reserved packs were kept', async () => {
     const api = stockApi({
       [`PATCH /api/v1/pharmacy/inventory/items/${BOX.id}`]: {

@@ -28,6 +28,7 @@ export function minutesToWait(seconds: number): number {
  *   is the server's clock (the demo clock may be ahead of the device's), to say "tomorrow".
  * - `ACCOUNT_LOCKED`: how many minutes the account's lock has left.
  * - `SERVICE_UNAVAILABLE` with a wait: DawaLink is busy for a moment.
+ * - `VALIDATION_ERROR` with a `reason`: the rule that refused a card's tap, in our words.
  * - Anything else, or a detail missing: the code's own sentence.
  */
 export function failureMessage(
@@ -49,6 +50,10 @@ export function failureMessage(
   }
   // A 503 with a wait is a busy moment (every password slot taken), not DawaLink down.
   if (failure.code === 'SERVICE_UNAVAILABLE' && details.retry_after_s !== undefined) return l.busy
+  if (failure.code === 'VALIDATION_ERROR' && typeof details.reason === 'string') {
+    const said = l.reasons[details.reason]
+    if (said) return said
+  }
   if (failure.code === 'OUTSIDE_REQUEST_HOURS' && typeof details.opens_at === 'string') {
     const opens = new Date(details.opens_at)
     if (!Number.isNaN(opens.getTime())) return l.comeBack(whenItOpens(opens, now))

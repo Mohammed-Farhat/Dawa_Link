@@ -73,14 +73,14 @@ describe('A pharmacy registers (PS-1)', () => {
     expect(await accessibilityProblems(container)).toEqual([])
   })
 
-  it("never lets a text grow past the API's bound, so it is never refused for its length (A#35)", async () => {
+  it("never lets a text grow past what the rule takes, so it is never refused for its length (A#35)", async () => {
     visitorApi()
     renderApp(<AppRoutes />, { path: '/pharmacy/signup' })
 
-    expect(await screen.findByLabelText(d.name)).toHaveAttribute('maxlength', '120')
+    expect(await screen.findByLabelText(d.name)).toHaveAttribute('maxlength', '60')
     expect(screen.getByLabelText(d.license)).toHaveAttribute('maxlength', '40')
     expect(screen.getByLabelText(d.phone)).toHaveAttribute('maxlength', '30')
-    expect(screen.getByLabelText(d.address)).toHaveAttribute('maxlength', '300')
+    expect(screen.getByLabelText(d.address)).toHaveAttribute('maxlength', '200')
     expect(screen.getByLabelText(r.email)).toHaveAttribute('maxlength', '320')
     expect(screen.getByLabelText(r.password)).toHaveAttribute('maxlength', '200')
   })

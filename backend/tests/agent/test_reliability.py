@@ -239,9 +239,11 @@ class TestATurnThatRunsOutOfTime:
             stopwatch.now += 30
             raise LLMUnavailable("APITimeoutError")
 
-        for _ in range(3):
+        for _ in range(2):
             result = scene.turn(hangs, hangs, monotonic=stopwatch)
             assert scene.run(result).guardrails == []
+        result = scene.another_clients_turn(hangs, hangs, monotonic=stopwatch)
+        assert scene.run(result).guardrails == []
 
         blocked = scene.turn(reply("Hello"))
 

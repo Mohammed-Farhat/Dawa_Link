@@ -79,6 +79,21 @@ class Scene:
         self.world.session.flush()
         return posted.seq
 
+    def another_clients_turn(self, *steps: Step, **more: Any) -> TurnResult:
+        """One turn of another client, in a chat of their own (the circuit breaker counts
+        failures from two clients at least, N-38)."""
+        other = self.world.make.client()
+        chat = self.world.make.conversation(client_id=other)
+        post_client_message(
+            self.world.tx(),
+            client_id=other,
+            conversation_id=chat,
+            text="I need Augmentin",
+            client_message_id=uuid.uuid4(),
+        )
+        self.world.session.flush()
+        return run_turn(self.agent(*steps, **more), chat, runs_in="chat")
+
     def turn(
         self,
         *steps: Step,

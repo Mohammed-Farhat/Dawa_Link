@@ -1202,6 +1202,15 @@ The owner asked whether anything about the agent was left from the two reviews o
 
 **Left:** see §4.
 
+### After step 9: the client's reservation cards, tried live (2026-11-29) ✅
+
+Reservations made by demo clients in the browser, then followed on the ticket, Home and My medicines while the pharmacy pressed [Picked up] or [Not available] at its counter, and cancelled in the awkward moments: while the box was being handed over, after another tab had cancelled it, with a double tap. **Two things were wrong, and are fixed:**
+- **a ticket open at the counter didn't follow the counter.** The client showed the ticket, the pharmacist pressed [Picked up], and 20 seconds later the client's screen still said "Show this at the counter", with [Cancel this reservation]. A ticket still to pick up is now read again every 10 seconds while it is on the screen, and the list on Home and My medicines every 30 seconds (only while the page is visible, as the other lists that refresh);
+- **a cancel refused because the reservation had just changed left the page lying.** When the box was handed over or marked not available while the cancel dialog was open, or another tab had cancelled it, [Yes, cancel it] got "This reservation is no longer active", and the page kept "Show this at the counter" and [Cancel] under it: the client never learned what had happened. The ticket is now read again at once: it shows "Picked up" or "Not available", with "It couldn't be cancelled: it had already changed"; a cancel another tab already made shows "Cancelled" and no error. The new sentence is Claude's wording, for the owner to read.
+
+**Checked and found right:** a double tap on [Yes, cancel it] cancels once; Back after a cancel finds Home without the ticket; each state has its colour and its words in the lists and on the ticket; a reservation that ended moves from Active to History; the counter finds a number, says what it did, and its Today list drops what was handed over.
+
+**Not touched:** the pharmacy's own reservation card (`ReservationCard.tsx`): the open pull request #3 changes it (a confirmation before [Picked up]). **Left, small (§4):** the looks below, and a used [Reserve] card of the chat that keeps its green "Reserved" after the reservation is cancelled: the card doesn't know which reservation it made, so it needs the API to say so.
 ### After step 9: three faults of the agent, fixed (2026-11-30) ✅
 
 Three faults that the scenario evaluation had left open are what a reader's own test case would hit first. The owner was asked with an example each and answered "1A, 2A, 3A" (decision log BLD-D59).
@@ -1303,6 +1312,7 @@ The owner chose one final evaluation in place of re-running the earlier suites: 
 
 | What | Joins in |
 |---|---|
+| **Seen on the reservation cards (2026-11-29), looks only:** a picked-up ticket says "Picked up" twice (its heading and the box under it); on a narrow phone "× 1" can break away from the medicine's name and the yellow saving breaks before "LBP"; Home writes "By Tomorrow 21:00" with a capital where My medicines writes "pick up by tomorrow 21:00"; a used [Reserve] card of the chat keeps "Reserved" after its reservation is cancelled (needs the API to name the reservation a card made) | Before the demo, if time allows |
 | **Left by the reviews and "forgot my password" (2026-11-22), all low:** someone who knows an email can use up that account's reset emails for the day (N-56; the recommended answer is to count the daily cap per network address and let older links live out their N-56); ~~the pharmacy's Inventory and Listings go blank when their request fails~~ (fixed on 2026-12-01, BLD-D60); the pharmacy details form accepts wider bounds than the domain rule (`domain/pharmacy_details.py`), which the API still enforces; the agent turn's hand-over paths take the client's profile lock after the conversation's lock, against the one lock order; compose's worker health check retries once where `12` says twice | Before the deploy (step 11) |
 | **Left by the two reviews, on purpose or small:** the admin's set-up on Fargate is only partly scripted (`12`); the component library's own stylesheet is kept on purpose; quick replies that read like buttons wait for the agent's final evaluation (above); a few small points of the screens' look and focus | Before the demo, if time allows |
 | **Left by BLD-D49:** if a stranger signs up last and the owner of the mailbox then confirms, the stranger's password stays until the owner uses "Forgot your password?". A residual risk for `10` | Accepted; to re-read with Cognito (step 10) |

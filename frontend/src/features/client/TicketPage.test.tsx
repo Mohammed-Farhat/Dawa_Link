@@ -1,11 +1,11 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { parseEvent } from '../../api/chatStream'
 import { AppRoutes } from '../../app/App'
 import { dayAndClock, directionsUrl, lbp } from '../../format'
-import { strings } from '../../strings/en'
+import { errorMessage, strings } from '../../strings/en'
 import {
   accessibilityProblems,
   CLIENT,
@@ -109,6 +109,84 @@ describe('The pickup ticket', () => {
     expect(screen.getByRole('link', { name: new RegExp(`^${s.directions}`) })).toHaveClass('pill-button--dark')
     expect(screen.getByRole('link', { name: s.call })).toHaveClass('pill-button--dark')
     expect(await accessibilityProblems(container)).toEqual([])
+  })
+
+  it('follows the counter: once the pharmacy presses [Picked up], the open ticket says so', async () => {
+    // Found live: a ticket kept open at the counter still said "Show this at the counter",
+    // with [Cancel this reservation], after the pharmacist had handed the box over.
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      loggedIn()
+      let handedOver = false
+      pretendApi({
+        'GET /api/v1/auth/me': CLIENT,
+        [`GET /api/v1${PATH}`]: () =>
+          handedOver ? { ...RESERVATION, state: 'PICKED_UP', status_text: 'Picked up', deadline: null } : RESERVATION,
+      })
+      renderApp(<AppRoutes />, { path: PATH })
+      expect(await screen.findByRole('heading', { level: 1, name: s.header })).toBeInTheDocument()
+
+      handedOver = true
+      await vi.advanceTimersByTimeAsync(10_000)
+
+      expect(await screen.findByRole('heading', { level: 1, name: s.ended.PICKED_UP })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: s.cancel })).not.toBeInTheDocument()
+      // Said once: the banner under the heading only adds what the heading doesn't say.
+      expect(screen.getAllByText(s.ended.PICKED_UP, { exact: true })).toHaveLength(1)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('shows what happened when the box was handed over while the cancel dialog was open', async () => {
+    // Found live: the page kept "Show this at the counter" and [Cancel] under "This
+    // reservation is no longer active", and never said the box had been handed over.
+    loggedIn()
+    let handedOver = false
+    pretendApi({
+      'GET /api/v1/auth/me': CLIENT,
+      [`GET /api/v1${PATH}`]: () =>
+        handedOver ? { ...RESERVATION, state: 'PICKED_UP', status_text: 'Picked up', deadline: null } : RESERVATION,
+      [`POST /api/v1${PATH}/cancel`]: refusal(409, 'RESERVATION_NOT_ACTIVE'),
+      'GET /api/v1/reservations': { items: [], next_cursor: null, server_now: CONFIG.server_now },
+    })
+    renderApp(<AppRoutes />, { path: PATH })
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: s.cancel }))
+    handedOver = true
+    await user.click(await screen.findByRole('button', { name: s.cancelConfirm }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: s.ended.PICKED_UP })).toBeInTheDocument()
+    expect(screen.getByText(s.cancelTooLate)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: s.cancel })).not.toBeInTheDocument()
+    expect(screen.queryByText(s.header)).not.toBeInTheDocument()
+    // The dialog closes (after its short fade).
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('says nothing went wrong when another tab had already cancelled it', async () => {
+    loggedIn()
+    let cancelledElsewhere = false
+    pretendApi({
+      'GET /api/v1/auth/me': CLIENT,
+      [`GET /api/v1${PATH}`]: () =>
+        cancelledElsewhere
+          ? { ...RESERVATION, state: 'CANCELLED_BY_CLIENT', status_text: 'Cancelled by you', deadline: null }
+          : RESERVATION,
+      [`POST /api/v1${PATH}/cancel`]: refusal(409, 'RESERVATION_NOT_ACTIVE'),
+      'GET /api/v1/reservations': { items: [], next_cursor: null, server_now: CONFIG.server_now },
+    })
+    renderApp(<AppRoutes />, { path: PATH })
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole('button', { name: s.cancel }))
+    cancelledElsewhere = true
+    await user.click(await screen.findByRole('button', { name: s.cancelConfirm }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: s.ended.CANCELLED_BY_CLIENT })).toBeInTheDocument()
+    expect(screen.queryByText(errorMessage('RESERVATION_NOT_ACTIVE'))).not.toBeInTheDocument()
+    expect(screen.queryByText(s.cancelTooLate)).not.toBeInTheDocument()
   })
 
   it('goes Home on Close when the ticket was opened straight from a link', async () => {

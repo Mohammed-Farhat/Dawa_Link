@@ -160,7 +160,7 @@ function Tracker({ request }: { request: Request }) {
             <li key={item.id} className="tracker-item">
               <div className="row-card__top">
                 <span style={{ fontWeight: 600 }}>
-                  {item.product.name} × {item.qty}
+                  {item.product.name}{"\u00a0×\u00a0"}{item.qty}
                 </span>
                 {offerWaits(item) ? (
                   // Amber: the client's tap is needed (docs/11 §2.1, B#17).

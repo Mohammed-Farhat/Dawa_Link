@@ -7,6 +7,7 @@ import { calendarDate, clockInSentence, dateAndClock, lbp } from '../../../forma
 import { strings } from '../../../strings/en'
 import { Fit, PriceBlock } from '../search/parts'
 import { travelWords } from '../search/words'
+import { reservationsMade } from './made'
 
 const s = strings.chat
 
@@ -24,12 +25,15 @@ export function ProposalCard({
   card,
   busy,
   earlier = false,
+  waiting = null,
   onAct,
 }: {
   card: Card
   busy: boolean
   /** In an earlier chat, where nothing can be asked any more. */
   earlier?: boolean
+  /** The reservations still to pick up, or null while that isn't known. */
+  waiting?: Set<string> | null
   onAct: (card: Card, selectedItemKeys: string[] | null) => void
 }) {
   const [ticked, setTicked] = useState<string[]>(card.selectable_items.map((item) => item.item_key))
@@ -99,12 +103,15 @@ export function ProposalCard({
       )}
 
       {/* Used or expired cards say so instead of vanishing (docs/11 §6, rule 8). */}
-      {card.state === 'used' && (
-        <span className="status-pill status-pill--green">
-          <CheckIcon small />
-          {card.type === 'reserve' || card.type === 'reserve_group' ? s.reserved : s.used}
-        </span>
-      )}
+      {card.state === 'used' &&
+        (reservationEnded(card, waiting) ? (
+          <span className="status-pill status-pill--grey">{s.reservedEnded}</span>
+        ) : (
+          <span className="status-pill status-pill--green">
+            <CheckIcon small />
+            {reserves(card) ? s.reserved : s.used}
+          </span>
+        ))}
       {card.state === 'expired' && <span className="card__note">{earlier ? s.expiredEarlier : s.expired}</span>}
 
       {open && anotherBrand && card.call_number && (
@@ -284,6 +291,17 @@ export function SystemCard({
   )
 }
 
+function reserves(card: Card): boolean {
+  return card.type === 'reserve' || card.type === 'reserve_group'
+}
+
+/** A used [Reserve] card whose reservations no longer wait: it kept its green "Reserved"
+ * after the client cancelled. Unknown (still loading, or an older card) keeps "Reserved". */
+function reservationEnded(card: Card, waiting: Set<string> | null): boolean {
+  const made = reservationsMade(card)
+  return reserves(card) && waiting !== null && made.length > 0 && !made.some((id) => waiting.has(id))
+}
+
 /** The cards under one message: the recommended one in full, the others folded under
  * "See N other options", so the screen stays short on a phone (docs/11 §6, rule 3). */
 export function MessageCards({
@@ -310,7 +328,14 @@ export function MessageCards({
     card.origin === 'system' ? (
       <SystemCard key={card.card_id} card={card} waiting={waiting} offers={offers} />
     ) : (
-      <ProposalCard key={card.card_id} card={card} busy={busy} earlier={earlier} onAct={onAct} />
+      <ProposalCard
+        key={card.card_id}
+        card={card}
+        busy={busy}
+        earlier={earlier}
+        waiting={waiting}
+        onAct={onAct}
+      />
     )
   return (
     <>

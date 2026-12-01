@@ -273,6 +273,9 @@ export const strings = {
     } as Record<string, string>,
     // The name of the list of messages, for a screen reader.
     messagesLabel: 'Messages',
+    // A chat or a thread longer than one page: the older messages, on demand.
+    showEarlier: 'Show earlier messages',
+    earlierFailed: "We couldn't load the earlier messages.",
     // The answer's stream dropped after the message was kept (A#12): the reply still comes.
     replyComing: 'The connection dropped, but your message was sent. The reply will appear here.',
     newChatFailed: "We couldn't start a new chat. Please try again.",
@@ -282,6 +285,8 @@ export const strings = {
     prescription: 'Prescription needed: bring it to the pharmacy.',
     used: 'Done',
     reserved: 'Reserved',
+    // A used [Reserve] card whose reservations all ended (cancelled, picked up, missed).
+    reservedEnded: 'No longer reserved',
     expired: 'This option expired. Ask for fresh options.',
     // In an earlier chat nothing can be asked (B#32).
     expiredEarlier: 'This option expired.',
@@ -560,6 +565,8 @@ export const strings = {
     cancelBody: 'The box goes back on the shelf. Cancelling is free.',
     cancelConfirm: 'Yes, cancel it',
     keep: 'Keep it',
+    // A cancel refused because the reservation changed while the client was deciding.
+    cancelTooLate: "It couldn't be cancelled: it had already changed, as shown above.",
     notFound: "We couldn't find this reservation.",
     expiresOn: (date: string) => `Box expires ${date}`,
     // A reservation that is no longer waiting: its ticket names what happened (A#36).
@@ -1763,6 +1770,12 @@ export const strings = {
     // Every slot that checks a password is taken for a moment (the API's 503 with a wait).
     // What the person typed stays in the form.
     busy: 'DawaLink is busy. Please try again in a moment.',
+    // A card's tap refused by a rule, not by a form: the API names the rule in
+    // `details.reason`. "Some fields are missing or invalid" meant nothing on a card.
+    reasons: {
+      LOCATION_NEEDED: 'Share your location or choose your area first, then tap again.',
+      RESERVES_NOTHING: 'This card reserves nothing: call the pharmacy and ask the pharmacist first.',
+    } as Record<string, string>,
   },
   // What the website says for each error code (docs/11 §7). Never the server's sentence.
   errors: {

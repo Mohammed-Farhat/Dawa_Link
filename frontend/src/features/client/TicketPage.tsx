@@ -38,6 +38,7 @@ export function TicketPage() {
   const [failed, setFailed] = useState<string | null>(null)
   const [cancelling, setCancelling] = useState(false)
   const [contested, setContested] = useState(false)
+  const [changedMeanwhile, setChangedMeanwhile] = useState(false)
 
   /** [I picked it up]: the pharmacy forgot to press [Picked up] (docs/04 R-N3). */
   async function contest() {
@@ -68,7 +69,22 @@ export function TicketPage() {
       await queryClient.invalidateQueries({ queryKey: ['reservations'] })
       setAsking(false)
     } catch (error) {
-      setFailed(error instanceof ApiFailure ? error.code : 'INTERNAL_ERROR')
+      const code = error instanceof ApiFailure ? error.code : 'INTERNAL_ERROR'
+      if (code !== 'RESERVATION_NOT_ACTIVE') {
+        setFailed(code)
+        return
+      }
+      // The reservation changed while the dialog was open: handed over or marked not
+      // available at the counter, or cancelled in another tab. The page used to keep
+      // "Show this at the counter" and [Cancel] under "no longer active". It is read
+      // again and shows what happened; a cancel that another tab already made is what
+      // the client wanted, and needs no word.
+      const now = (await found.refetch()).data
+      await queryClient.invalidateQueries({ queryKey: ['reservations'] })
+      setAsking(false)
+      if (now?.state === 'CANCELLED_BY_CLIENT') return
+      if (now && now.state !== 'RESERVED') setChangedMeanwhile(true)
+      else setFailed(code)
     } finally {
       setCancelling(false)
     }
@@ -116,7 +132,11 @@ export function TicketPage() {
 
         {reservation && (
           <>
-            {ended && <Banner tone={reservationTone(reservation.state)}>{reservationWords(reservation)}</Banner>}
+            {/* The banner says what the heading doesn't ("Not available: the pharmacy didn't
+                have it"); a picked-up ticket said "Picked up" twice, one under the other. */}
+            {ended && reservationWords(reservation) !== headingOf(reservation) && (
+              <Banner tone={reservationTone(reservation.state)}>{reservationWords(reservation)}</Banner>
+            )}
             <section className="ticket" aria-label={headingOf(reservation)}>
               <div className="ticket__head">
                 {live && (
@@ -128,7 +148,7 @@ export function TicketPage() {
                 <span className="ticket__label">{s.orderNumber}</span>
                 <span className="ticket__ref">{reservation.ref}</span>
                 <span className="ticket__product">
-                  {reservation.product.name} × {reservation.qty}
+                  {reservation.product.name}{"\u00a0×\u00a0"}{reservation.qty}
                 </span>
               </div>
               <div className="ticket__tear" aria-hidden="true">
@@ -215,6 +235,7 @@ export function TicketPage() {
             )}
             <div role="status" aria-live="polite">
               {contested && <Banner tone="green">{s.contested}</Banner>}
+              {changedMeanwhile && <Banner tone="amber">{s.cancelTooLate}</Banner>}
               {failed && !asking && <Banner tone="red">{errorMessage(failed)}</Banner>}
             </div>
           </>

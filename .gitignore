@@ -59,5 +59,9 @@ eval/history/*_rev*/
 # on the laptop (decision log BLD-D46)
 local_reports/
 
+# Playwright end-to-end runs: reports and traces are generated, never committed
+frontend/e2e-report/
+frontend/e2e-results/
+
 # The course's grading notes: the owner's own copy, never public (the owner, 2026-12-01)
 Project_Grading.md

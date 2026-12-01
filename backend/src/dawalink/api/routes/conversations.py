@@ -137,17 +137,27 @@ def read_messages(
     caller: AsClient,
     work: DoWork,
     after_seq: Annotated[int, Query(ge=0, le=MAX_SEQ)] = 0,
+    before_seq: Annotated[int, Query(ge=0, le=MAX_SEQ)] = 0,
     limit: Annotated[int, Query(ge=1, le=MAX_PAGE_SIZE)] = MAX_PAGE_SIZE,
 ) -> MessagesPage:
     """The messages after `after_seq`, oldest first. With `after_seq=0`, the newest ones.
 
     This is what an open chat or request page asks for every few seconds (API-D7).
+    `before_seq` reads further back: the `limit` messages just before it, oldest first. A
+    chat or a thread longer than one page was cut at its newest 50, with no way back.
     """
+    if after_seq and before_seq:
+        raise ApiError(
+            ErrorCode.VALIDATION_ERROR,
+            details={"fields": [{"field": "before_seq", "problem": "Not with after_seq."}]},
+        )
     with work.tx() as tx:
         conversation = conversations.own(tx, caller.user_id, conversation_id)
         statement = select(ChatMessage).where(
             ChatMessage.conversation_id == conversation_id, ChatMessage.kind != "event"
         )
+        if before_seq:
+            statement = statement.where(ChatMessage.seq < before_seq)
         if after_seq:
             rows = (
                 tx.session.execute(
@@ -374,7 +384,8 @@ def execute_proposal(
     """The client tapped an agent card. Everything is checked again as if it were new
     (R-AG7): the card holds no authority, only what to try.
 
-    A card works once, so a second tap of the same card answers `PROPOSAL_USED`.
+    A card works once. A second tap gives back what the first made while it still stands
+    (its answer may have been lost on the way), and answers `PROPOSAL_USED` after that.
     """
     try:
         with work.tx() as tx:
