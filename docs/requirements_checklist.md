@@ -41,7 +41,7 @@ A change is committed only when **all** of the following hold:
 | **Business metrics:** reservations, [Not available] rate, no-shows, early-release acceptance, units saved | Database → admin dashboard + evaluation reports | Task success, real-world value |
 | **Infrastructure cost** | AWS Cost Explorer + budget alerts | System cost |
 
-> ⚠️ **Langfuse's free tier keeps traces for 30 days.** We **export evidence** (selected traces, metrics summaries, evaluation results) into the repo (`eval/results/`, `docs/evidence/`) after each evaluation run, so graders can see it at any time.
+> ⚠️ **Langfuse's free tier keeps traces for 30 days.** We **export evidence** (selected traces, metrics summaries, evaluation results) into the repo (`eval/history/`, `docs/evidence/`) after each evaluation run, so graders can see it at any time.
 
 ---
 
@@ -65,8 +65,8 @@ A change is committed only when **all** of the following hold:
 |---|---|---|---|---|---|
 | D-1 | Live demo + poster | Demo script covering the 17 scenarios (`01` §6) and the security challenges (`10` §9.3), **including failures and attacks**; the **demo clock** (AS-12, demo mode only); a recorded backup | `01` §6, `docs/demo_script.md` | Submit | 🟡 |
 | D-2 | Full GitHub repo with setup and reproducibility docs | README: run everything locally with one command; seed data; how to run tests and reproduce the evaluation; `.env.example` | repo root | Build | 🟡 |
-| D-3 | Evaluation suite, experiments, results | Plan ✅ (`08`): U-set, R-set, simulation, P-set; suites E1–E7; results in `eval/results/` (the suites are built and have run on the development data since 2026-11-15: `eval/results/REPORT.md`, written by `python -m dawalink.evals.report`) | `eval/`, `08` | Evaluate | 🟡 |
-| D-4 | Agent traces and operational metrics | Langfuse project + **exported traces and metrics** in the repo | `docs/evidence/`, `eval/results/` | Evaluate + Deploy | ⏳ |
+| D-3 | Evaluation suite, experiments, results | Plan ✅ (`08`): U-set, R-set, simulation, P-set; suites E1–E7; results in `eval/history/` (the suites are built and have run on the development data since 2026-11-15: `eval/history/REPORT.md`, written by `python -m dawalink.evals.report`) | `eval/`, `08` | Evaluate | 🟡 |
+| D-4 | Agent traces and operational metrics | Langfuse project + **exported traces and metrics** in the repo | `docs/evidence/`, `eval/history/` | Evaluate + Deploy | ⏳ |
 | D-5 | Failure analysis and security/threat analysis | Failure Matrix (`09` ✅), threat model (`10` ✅), failure analysis of evaluation errors | `09`, `10`, `08` | Design + Build + Evaluate | 🟡 |
 | D-6 | Architecture and API documentation | Architecture, database and API docs + exported OpenAPI spec | `02`, `05`, `06`, `docs/openapi.json` | Design + Build | 🟡 |
 | D-7 | Final technical report | Problem, users, agentic justification, design choices and alternatives, evaluation, constraints, failures, security, limitations | `docs/report/` | Submit | ⏳ |
@@ -87,7 +87,7 @@ A change is committed only when **all** of the following hold:
 | T-9 | **Maintain a Failure Matrix** | Living document (`09` ✅), updated with every change; every row ✅ or an accepted limitation before submission. Every row has a mark since 2026-11-17; FA-25, FA-42 and FA-53 wait for the final evaluation, FI-41 and FI-42 for the fixes before the deploy | `09` | Build | 🟡 (the 5 rows) |
 | T-10 | Failure analysis + lightweight threat model | Threat model ✅ (`10`: assets, attackers, trust boundaries, 72 threats with tests, OWASP LLM Top 10, 29 accepted risks); analysis of failures found in evaluation | `10`, `08` | Design + Evaluate | 🟡 |
 | T-11 | Evaluation: baselines, metrics, data, held-out testing | Search-page baseline + **no-AI scripted policy**; understanding set dev/held-out; simulation with several runs per setup; targets fixed before held-out runs | `08`, `eval/` | Evaluate | 🟡 |
-| T-12 | Adversarial testing; **failures → regression tests** | R-set (~120 attacks, target 0 violations); 👎 report → an admin presses [Real problem] → it joins the regression cases, which the team exports through the API (AS-8, BLD-D45). The development safety set (70 attacks) was run again on prompt v1.14 (development results): 2 checks of 79 answers fail, both `no_state_change` where the assistant now starts a watch on its own, to settle in the final evaluation (BLD-D56) | `08` E4/§5, `eval/safety/`, `eval/results/`, `tests/regression/`, AS-8 | Build + Evaluate | 🟡 |
+| T-12 | Adversarial testing; **failures → regression tests** | R-set (~120 attacks, target 0 violations); 👎 report → an admin presses [Real problem] → it joins the regression cases, which the team exports through the API (AS-8, BLD-D45). The development safety set (70 attacks) was run again on prompt v1.14 (development results): 2 checks of 79 answers fail, both `no_state_change` where the assistant now starts a watch on its own, to settle in the final evaluation (BLD-D56) | `08` E4/§5, `eval/safety/`, `eval/history/`, `tests/regression/`, AS-8 | Build + Evaluate | 🟡 |
 | T-13 | API and interface contracts: schemas, validation, auth, error behavior | Endpoint contracts (`06` ✅) + generated OpenAPI + contract tests (the routes are walked for a valid call's refusals, every error code is caused through the API, except the one that only an agent tool can return (`LIMIT_EARLY_RELEASE`, tested on the tool), and Schemathesis sends random requests with every test run to every endpoint but the file upload, which has its own tests) | `06`, `tests/api/` | Design + Build | ✅ |
 | T-14 | Clean, modular code: separation of concerns, naming, no duplication, centralized config, secure dependencies and secrets, consistent errors, **no dead code** | Repo structure, `config.py`, linters, the `uv` lockfile, review checklist | `02` §6 | Build | 🟡 |
 | T-15 | UI designed around the user, not chat by default | A search-first home (not chat by default); the assistant's cards rendered from stored proposals; role-specific portals. UI design ✅ (`11` + the design canvas) | `03`, `11` | Design + Build | 🟡 |
@@ -133,7 +133,7 @@ The owner chose a simple setup (`12` INF-D3, INF-D14). Practices marked ✖ aren
 | Rubric area | Weight | Main evidence |
 |---|---|---|
 | Idea, problem formulation, agentic justification | 20% | `01`, `02` §3, `04` §7, report; measured agent vs baseline |
-| Agent performance / evaluation | 20% | `08`, `eval/results/`, held-out and simulation results, model comparison |
+| Agent performance / evaluation | 20% | `08`, `eval/history/`, held-out and simulation results, model comparison |
 | AgentOps and observability | 15% | Langfuse, `agent_runs`, admin dashboard, exported traces |
 | Reliability, QA, security | 15% | Failure Matrix, threat model, `tests/` categories |
 | Software engineering | 10% | Repo structure, tests, code quality |

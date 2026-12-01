@@ -1,0 +1,272 @@
+"""The final evaluation (decision log BLD-D62):
+
+    python -m dawalink.evals.final.run --check-world              free: every case's answer key
+    python -m dawalink.evals.final.run --name main --model claude-haiku-5-5 \\
+        --judge-model claude-sonnet-5-5 --max-usd 6
+
+Every case of `cases.py` is played in English, Arabizi and Arabic on a copy of the frozen
+demo world (`world.py`), by a second model that writes as the client and presses the
+buttons itself (`play.py`). The rows, the traces and what each run cost are saved in
+`eval/final/runs/<name>/`.
+
+It costs money three times: the agent's turns, the played client's messages and the
+judge. `--max-usd` is one hard limit for the run, and `eval/final/ledger.json` adds up
+every run: a run that could take the total over the evaluation's budget does not start.
+"""
+
+import argparse
+import json
+import queue
+import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+
+from dawalink.agent.llm.base import has_price
+from dawalink.agent.prompts import PROMPT_VERSION
+from dawalink.config import ConfigError, load_settings
+from dawalink.domain.clock import beirut_date
+from dawalink.evals.final import world
+from dawalink.evals.final.cases import CASES, Case
+from dawalink.evals.final.play import expected_of, facts_of, manner_of, player
+from dawalink.evals.scenarios import faults
+from dawalink.evals.scenarios.client_model import LANGS, Lang
+from dawalink.evals.scenarios.run import Job, Models, _template, play
+from dawalink.evals.scenarios.scenario import Scenario
+from dawalink.evals.scenarios.spend import Spend
+from dawalink.evals.scenarios.stage import start_of
+from dawalink.observability.logging import configure_logging
+
+FOLDER = Path("../eval/final")
+RUNS = FOLDER / "runs"
+LEDGER = FOLDER / "ledger.json"
+# What the owner gave for the whole final evaluation (2026-12-01): every paid run counts.
+BUDGET_USD = Decimal("20")
+_file_lock = threading.Lock()
+
+
+def as_scenario(case: Case, *, key_only: bool = False) -> Scenario:
+    today = beirut_date(start_of(case.day, case.at))
+    return Scenario(
+        id=f"{case.group}.{case.id}",
+        kind=case.kind,
+        title=case.title,
+        expected=case.expected or expected_of(case),
+        play=player(case, key_only=key_only),
+        rules=case.rules,
+        facts=facts_of(case, today),
+        manner=manner_of(case),
+        client_n=case.client,
+        client_taps=case.presses,
+        day=case.day,
+        at=case.at,
+        routing=case.routing,
+    )
+
+
+def no_road_times(connection: object, now: object) -> None:
+    """Nothing to add to the copy of the frozen world: no saved road time."""
+
+
+def spent_so_far() -> Decimal:
+    if not LEDGER.exists():
+        return Decimal(0)
+    runs = json.loads(LEDGER.read_text(encoding="utf-8"))["runs"]
+    return sum((Decimal(str(run["usd"])) for run in runs), Decimal(0))
+
+
+def _write_ledger(entry: dict[str, Any]) -> None:
+    runs = json.loads(LEDGER.read_text(encoding="utf-8"))["runs"] if LEDGER.exists() else []
+    runs.append(entry)
+    total = sum(Decimal(str(run["usd"])) for run in runs)
+    LEDGER.write_text(
+        json.dumps(
+            {"budget_usd": float(BUDGET_USD), "spent_usd": float(total), "runs": runs}, indent=2
+        )
+        + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+
+def _done(path: Path) -> dict[str, dict[str, Any]]:
+    if not path.exists():
+        return {}
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+    return {f"{row['id']}__{row['lang']}__r{row['rep']}": row for row in rows}
+
+
+def _chosen(only: str | None, kinds: str | None) -> list[Case]:
+    ids = set((only or "").split(",")) - {""}
+    wanted = set((kinds or "").split(",")) - {""}
+    unknown = ids - {case.id for case in CASES}
+    if unknown:
+        raise ConfigError(f"No such case: {sorted(unknown)}")
+    return [
+        case
+        for case in CASES
+        if (not ids or case.id in ids) and (not wanted or case.kind in wanted)
+    ]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
+    parser.add_argument("--check-world", action="store_true", help="free: only the answer keys")
+    parser.add_argument("--name", help="the run's folder under eval/final/runs/")
+    parser.add_argument("--model", default="claude-haiku-5-5", help="the agent's model (paid)")
+    parser.add_argument("--effort", default="medium", choices=("low", "medium", "high"))
+    parser.add_argument("--client-model", default="claude-haiku-5-5")
+    parser.add_argument("--judge-model", help="the model that judges; left out: no judge")
+    parser.add_argument("--max-usd", type=Decimal, default=Decimal(0))
+    parser.add_argument("--lang", default="all", choices=("all", *LANGS))
+    parser.add_argument("--only", help="only these cases: 'N01,E09'")
+    parser.add_argument("--kind", help="only these kinds: 'normal,edge'")
+    parser.add_argument("--reps", default="1", help="which plays: '1' or '2,3'")
+    parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--resume", action="store_true", help="keep the rows already saved")
+    arguments = parser.parse_args()
+
+    settings = load_settings()
+    configure_logging("ERROR")
+    if settings.app_env == "test" or settings.anthropic_api_key is None:
+        raise ConfigError("This run needs ANTHROPIC_API_KEY, outside the tests.")
+    check = arguments.check_world
+    name = "world_check" if check else arguments.name
+    if not name or not name.replace("_", "").replace("-", "").isalnum():
+        raise ConfigError("Give the run a --name of letters, digits, - and _.")
+    if not check:
+        if arguments.max_usd <= 0:
+            raise ConfigError("A paid run needs --max-usd.")
+        if spent_so_far() + arguments.max_usd > BUDGET_USD:
+            raise ConfigError(
+                f"${spent_so_far()} of the ${BUDGET_USD} are spent: a run of at most "
+                f"${arguments.max_usd} could go over. Lower --max-usd."
+            )
+    models = Models(
+        key=settings.anthropic_api_key.get_secret_value(),
+        agent=arguments.model,
+        effort=arguments.effort,
+        client=arguments.client_model,
+        judge=None if check else arguments.judge_model,
+    )
+    for model in {models.agent, models.client, models.judge} - {None}:
+        if not has_price(str(model)):
+            raise ConfigError(f"{model} has no price in dawalink/agent/llm/base.py.")
+
+    cases = _chosen(arguments.only, arguments.kind)
+    langs: tuple[Lang, ...] = LANGS if arguments.lang == "all" else (arguments.lang,)
+    if check:
+        langs = ("english",)
+    reps = [int(rep) for rep in arguments.reps.split(",")]
+    folder = RUNS / name
+    folder.mkdir(parents=True, exist_ok=True)
+    rows_file = folder / "conversations.jsonl"
+    rows = _done(rows_file) if arguments.resume else {}
+    if not arguments.resume:
+        rows_file.write_text("", encoding="utf-8")
+    by_scenario = {f"{case.group}.{case.id}": case for case in cases}
+    jobs = [
+        Job(as_scenario(case, key_only=check), lang, rep)
+        for rep in reps
+        for case in cases
+        for lang in langs
+    ]
+    jobs = [job for job in jobs if job.key not in rows]
+
+    spend = Spend(arguments.max_usd if not check else Decimal(1))
+    faults.install()
+    _template(settings)
+    lands = world.build(settings)
+    prepare = world.prepare(lands, world.road_times())
+    slots: queue.Queue[int] = queue.Queue()
+    for slot in range(arguments.workers):
+        slots.put(slot)
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+    print(f"{len(jobs)} plays of {len(cases)} cases, at most ${arguments.max_usd}", flush=True)
+
+    def work(job: Job) -> None:
+        if spend.spent:
+            return
+        slot = slots.get()
+        try:
+            row = play(
+                job,
+                slot,
+                settings=settings,
+                lands=lands,
+                table=None,
+                models=models,
+                spend=spend,
+                folder=folder,
+                template=world.TEMPLATE,
+                # With the routing service down there are no saved road times either:
+                # every trip is then a straight-line estimate, which is the case's point.
+                prepare=no_road_times if job.scenario.routing == "down" else prepare,
+            )
+        finally:
+            slots.put(slot)
+        case = by_scenario[job.scenario.id]
+        row |= {
+            "case": case.id,
+            "group": case.group,
+            "outcome": case.outcome,
+            "model": models.agent,
+        }
+        with _file_lock:
+            rows[job.key] = row
+            with rows_file.open("a", encoding="utf-8") as file:
+                file.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
+            failed = [c["id"] for c in row.get("checks") or [] if not c["ok"]]
+            mark = "ERROR" if row["error"] else ("pass" if row.get("passed") else "FAIL")
+            if check:
+                mark = "ERROR" if row["error"] else "ok"
+            print(
+                f"{mark:5s} {case.id} {job.lang:8s} r{job.rep} ${float(spend.total):6.3f} "
+                f"{row['seconds']:5.1f}s  "
+                + (row["error"].splitlines()[-1][:150] if row["error"] else ", ".join(failed)),
+                flush=True,
+            )
+
+    with ThreadPoolExecutor(max_workers=arguments.workers) as pool:
+        list(pool.map(work, jobs))
+
+    played = [row for row in rows.values() if row.get("error") is None]
+    errors = sorted(row["case"] for row in rows.values() if row.get("error"))
+    about = {
+        "run": name,
+        "date": date.today().isoformat(),
+        "prompt_version": PROMPT_VERSION,
+        "model": models.agent,
+        "effort": models.effort,
+        "client_model": models.client,
+        "judge_model": models.judge,
+        "langs": list(langs),
+        "reps": reps,
+        "cases": len(cases),
+        "plays": len(rows),
+        "passed": sum(1 for row in played if row.get("passed")),
+        "harness_errors": errors,
+        "usd": float(spend.total),
+        "usd_by_part": spend.by_part(),
+        "stopped_by_budget": spend.spent and not check,
+    }
+    (folder / "run.json").write_text(json.dumps(about, indent=2) + "\n", encoding="utf-8")
+    if check:
+        print(f"{len(played)} of {len(rows)} cases hold in the frozen world; errors: {errors}")
+        return
+    _write_ledger(
+        {key: about[key] for key in ("run", "date", "model", "plays", "usd", "usd_by_part")}
+    )
+    print(
+        f"{about['passed']} of {len(played)} plays passed every line; ${about['usd']:.3f} "
+        f"({about['usd_by_part']}); ${float(spent_so_far()):.2f} of ${BUDGET_USD} spent in all"
+    )
+    if about["stopped_by_budget"]:
+        print("STOPPED: the run's limit was reached; the plays after it are missing.")
+
+
+if __name__ == "__main__":
+    main()

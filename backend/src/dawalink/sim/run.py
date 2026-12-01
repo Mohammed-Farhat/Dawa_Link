@@ -8,7 +8,7 @@ The agent is the only contender that costs money, and only when asked for by nam
 `--contender agent --model claude-haiku-5-5 --max-usd 0.50`. `--max-usd` is a hard stop: it
 becomes the app's own daily spend cap (docs/04 N-46), so when the day has cost that much
 the agent stops taking turns, as it would in the app. A run with `--save`, and every run of
-the agent, leaves its evidence in `eval/results/` (`sim/save.py`).
+the agent, leaves its evidence in `eval/history/` (`sim/save.py`).
 """
 
 import argparse
@@ -206,7 +206,7 @@ def main() -> None:
     parser.add_argument("--effort", default="medium")
     parser.add_argument("--without", choices=VARIANTS, help="the agent minus one ability")
     parser.add_argument("--max-usd", type=Decimal, help="the most a day of the agent may cost")
-    parser.add_argument("--save", action="store_true", help="keep the evidence in eval/results/")
+    parser.add_argument("--save", action="store_true", help="keep the evidence in eval/history/")
     parser.add_argument("--seeds", default="1", help="'1', '1-5' or '1,3,4'")
     parser.add_argument("--requests", type=int, default=Params().requests)
     parser.add_argument("--not-available", type=float, default=Params().not_available)

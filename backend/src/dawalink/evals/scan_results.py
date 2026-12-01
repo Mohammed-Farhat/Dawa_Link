@@ -18,7 +18,10 @@ from pathlib import Path
 
 from dawalink.agent.guards.redact import COORDINATES, EMAIL, PHONE
 
-RESULTS = Path("../eval/results")
+# The development runs, and the final evaluation: both are public.
+RESULTS = Path("../eval/history")
+# Only its runs: the dataset is written by hand, and the world file holds invented pins.
+FINAL = Path("../eval/final/runs")
 READ = {".jsonl", ".json", ".md", ".csv", ".txt"}
 
 # What looks like a phone number and is not one.
@@ -65,8 +68,18 @@ def scan(folder: Path) -> tuple[int, list[Found]]:
     return len(files), found
 
 
+def scan_everything_saved() -> tuple[int, list[Found]]:
+    """Both folders of saved results: the development runs and the final evaluation."""
+    read = 0
+    found: list[Found] = []
+    for folder in (RESULTS, FINAL):
+        files, personal = scan(folder)
+        read, found = read + files, found + personal
+    return read, found
+
+
 def main() -> None:
-    read, found = scan(RESULTS)
+    read, found = scan_everything_saved()
     print(f"{read} files of saved results read: ", end="")
     if not found:
         print("no email address, phone number or coordinates in them")

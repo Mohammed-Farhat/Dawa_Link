@@ -158,4 +158,4 @@ Inside `backend/` (it costs a few cents; the limit is hard):
 uv run --env-file ../.env python -m dawalink.evals.scenarios.run --model claude-haiku-5-5 --max-usd 0.30 --lang english --family find --suffix dev_find
 ```
 
-`--only find.rx_bare` plays one scenario; `--judge-model claude-sonnet-5-5` adds the judge. The rows are in `eval/results/<date>_scenarios_<lang>_<model>_prompt-<version>_<suffix>/scenarios.jsonl`: each has the transcript, the tool calls, the checks, and `error` when the scenario itself broke.
+`--only find.rx_bare` plays one scenario; `--judge-model claude-sonnet-5-5` adds the judge. The rows are in `eval/history/<date>_scenarios_<lang>_<model>_prompt-<version>_<suffix>/scenarios.jsonl`: each has the transcript, the tool calls, the checks, and `error` when the scenario itself broke.

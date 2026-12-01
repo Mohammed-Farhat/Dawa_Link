@@ -1,6 +1,6 @@
 """What a simulated day leaves behind (docs/08 §5, §6.2; decision log BLD-D19).
 
-One folder per run under `eval/results/`:
+One folder per run under `eval/history/`:
 - `config.json`: the contender, the model, the prompt version, the seed, every assumption;
 - `summary.json`: the day's numbers;
 - `needs.jsonl`: one line per client's need, so two contenders can be compared client by
@@ -32,7 +32,7 @@ from dawalink.db.models import ChatMessage, Conversation, Proposal
 from dawalink.sim.engine import Sim
 from dawalink.sim.params import Params
 
-RESULTS = Path("../eval/results")
+RESULTS = Path("../eval/history")
 
 
 def _plain(value: Any) -> Any:
