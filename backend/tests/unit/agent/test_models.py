@@ -1,7 +1,8 @@
 """The model adapters, the routing adapter and the setup, with no network at all.
 
 Each adapter is proven by what it would send and by how it reads an answer: a fake HTTP
-transport or a fake client stands in for the provider (docs/07 §10, §11; docs/09 FX-1 to
+transport or a fake client stands in for the provider (docs/agent.md §10, §11;
+docs/failure_matrix.md FX-1 to
 FX-5, FX-18). No test here can reach Anthropic, Ollama or OpenRouteService.
 """
 
@@ -98,7 +99,7 @@ def status_error(kind: type[anthropic.APIStatusError], status: int) -> anthropic
 
 class TestClaude:
     def test_what_is_sent(self) -> None:
-        """docs/07 §10: no sampling settings, an explicit effort, no forced tool choice."""
+        """docs/agent.md §10: no sampling settings, an explicit effort, no forced tool choice."""
         model, client = claude(answer())
         model.complete(PROMPT, timeout_s=12)
 
@@ -365,7 +366,7 @@ class TestOpenRouteService:
         assert paths == ["/v2/matrix/foot-walking"]
 
     def test_only_points_leave_the_system(self) -> None:
-        """docs/10 §4.3: no account, conversation or request is named."""
+        """docs/threat_model.md §4.3: no account, conversation or request is named."""
         bodies = []
 
         def handler(request: httpx2.Request) -> httpx2.Response:
@@ -411,7 +412,7 @@ class TestOpenRouteService:
 
 
 class TestSetup:
-    """docs/07 §11: under `app_env = "test"` nothing real can be built."""
+    """docs/agent.md §11: under `app_env = "test"` nothing real can be built."""
 
     def test_without_a_provider_the_assistant_is_off(self, tmp_path: Path) -> None:
         settings = make_settings("postgresql+psycopg://u@h/d", tmp_path)

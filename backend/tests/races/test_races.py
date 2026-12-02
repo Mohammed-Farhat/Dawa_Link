@@ -1,4 +1,5 @@
-"""Two people act at the same moment (docs/05 §6; docs/09 FR-1, FR-2, FR-13).
+"""Two people act at the same moment (docs/database.md §6; docs/failure_matrix.md FR-1, FR-2,
+FR-13).
 
 Each test starts both actions inside open transactions (see `Arena.together`), so the
 outcome never depends on timing luck. Either may win; what is checked is that exactly one
@@ -286,7 +287,7 @@ class TestOffers:
 
         won, refused = split(arena.together(accept, accept, hold="orders"))
 
-        # A#28: the second tap waits for the first, then gets the same reservation.
+        # The second tap waits for the first, then gets the same reservation.
         assert (won, refused) == ([offer.id, offer.id], [])
         assert item_row(arena, item).qty_reserved == 1
         accepted = arena.all(

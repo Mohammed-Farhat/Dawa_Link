@@ -1,5 +1,5 @@
-"""An account changes at the same moment as something else acts for it (docs/04 R-AU9,
-R-AU10; docs/05 §6).
+"""An account changes at the same moment as something else acts for it (docs/rules.md R-AU9,
+R-AU10; docs/database.md §6).
 
 Both actions start inside open transactions (`Arena.together`), so the outcome never
 depends on timing luck. Either may go first; what is checked is what must hold whichever
@@ -68,7 +68,7 @@ def test_a_case_opened_while_the_client_deletes_their_account_does_not_stay_open
 
 
 def test_a_confirmation_link_followed_while_the_account_is_deleted(arena: Arena) -> None:
-    """Both lock the client's profile first, then the user's row (docs/05 §6), so they
+    """Both lock the client's profile first, then the user's row (docs/database.md §6), so they
     queue instead of deadlocking. Whichever goes first, the account ends deleted with no
     login left."""
     client = arena.make.client("UNVERIFIED", person={"password_hash": auth.hash_password(PASSWORD)})
@@ -93,7 +93,7 @@ def test_a_confirmation_link_followed_while_the_account_is_deleted(arena: Arena)
 
 def test_a_sign_up_again_while_the_unconfirmed_client_deletes_the_account(arena: Arena) -> None:
     """Someone signs up with the address of a client who never confirmed it, as that
-    client deletes the account. Both lock the profile first, then the user's row (docs/05
+    client deletes the account. Both lock the profile first, then the user's row (docs/database.md
     §6): they queue instead of deadlocking. The deletion goes through either way (the
     sign-up again keeps the password the same here, so the deletion's check still passes);
     if it went first, the sign-up makes a new account of the freed address."""

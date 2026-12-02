@@ -1,4 +1,4 @@
-"""Every state machine of docs/04 §3: who may make which change, and what can never change."""
+"""Every state machine of docs/rules.md §3: who may make which change, and what can never change."""
 
 from datetime import UTC, datetime, timedelta
 
@@ -92,7 +92,7 @@ def test_forbidden_order_changes_are_refused(current: Order, target: Order, acto
 
 
 def test_the_agent_can_never_move_an_order_a_request_a_claim_or_an_account() -> None:
-    """INV-11 and docs/04 §7: the agent proposes; it has no part in these machines."""
+    """INV-11 and docs/rules.md §7: the agent proposes; it has no part in these machines."""
     for machine in (
         ORDER_MACHINE,
         REQUEST_MACHINE,

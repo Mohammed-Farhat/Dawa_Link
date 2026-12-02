@@ -1,6 +1,6 @@
 """Pickup days and deadlines, request hours and windows.
 
-docs/04 R-T3, R-T4, R-T8, R-F3, R-F6, N-49.
+docs/rules.md R-T3, R-T4, R-T8, R-F3, R-F6, N-49.
 """
 
 import random
@@ -120,7 +120,7 @@ class TestPickupDays:
 
 
 class TestALaterPickupDay:
-    """R-F6, the owner's example: a box expiring in 7 days, a pharmacy that holds for 3 days.
+    """R-F6: a box expiring in 7 days, a pharmacy that holds for 3 days.
 
     Picked up on the third day, only 5 days are left before it expires.
     """

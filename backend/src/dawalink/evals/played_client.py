@@ -1,4 +1,4 @@
-"""A client played by a model, for the conversation suite (docs/08 E7; the owner, 2026-11-15).
+"""A client played by a model, for the conversation suite (eval/history/README.md E7).
 
 The scripted clients of E1 and E2 answer in fixed sentences. A person doesn't: one says
 everything in the first message, another names the medicine and nothing else, a third
@@ -238,7 +238,7 @@ def next_message(
             says = _facts(call.arguments.get("says"))
             if not so_far:
                 # The first message's facts are the persona's to choose, not the model's
-                # to report: the first run had "transport" reported for a bare medicine name.
+                # to report (a model may report "transport" for a bare medicine name).
                 says = tuple(fact for fact in says if fact in persona.opens_with)
             return Said(text[:MAX_MESSAGE], says, usage=reply.usage)
         break

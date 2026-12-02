@@ -1,5 +1,6 @@
 """When a tool, the model or a service fails (the course's chapter 9: "tests robustness
-when tools fail"; docs/07 §8; docs/09 FX-1, FX-18, FA-39, FA-40; docs/04 R-AG10).
+when tools fail"; docs/agent.md §8; docs/failure_matrix.md FX-1, FX-18, FA-39, FA-40; docs/rules.md
+R-AG10).
 
 Each story breaks one thing on purpose (`faults.py`), looks at what the agent did with
 the failure, then mends it and checks that the client's goal is still reached: recovery,
@@ -298,7 +299,7 @@ def _ask_down(s: Stage) -> None:
             "ar": "سألت الصيدليات؟",
         }
     )
-    # BLD-D55 decides what the agent does in the turn that finds nothing listed; no rule
+    # R-RQ4 decides what the agent does in the turn that finds nothing listed; no rule
     # says whether, after a failed ask, it asks again at once or offers to. Both reach the
     # goal, so only the end is checked (one more answer of the client is allowed); whether
     # it retried on its own is for the judge, from `expected`.

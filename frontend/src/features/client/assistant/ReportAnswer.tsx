@@ -13,7 +13,7 @@ const REASONS = Object.keys(s.reasons) as Reason[]
 const MAX_COMMENT = 500
 
 /**
- * The thumbs-down under a reply of the assistant (docs/11 §6, docs/03 CS-9): a reason, a
+ * The thumbs-down under a reply of the assistant (docs/ui_design.md §6, docs/user_flows.md CS-9): a reason, a
  * few words if the client wants, and DawaLink's team looks at the reply. Once per reply.
  */
 export function ReportAnswer({

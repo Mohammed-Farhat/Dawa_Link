@@ -1,5 +1,5 @@
-"""The baseline of the final evaluation: a careful person with the search page alone
-(decision log BLD-D62). It costs nothing: no model is called.
+"""The baseline of the final evaluation: a careful person with the search page alone.
+It costs nothing: no model is called.
 
     python -m dawalink.evals.final.baseline
 

@@ -5,7 +5,7 @@ the API, the worker and the evaluation's code. The same image runs as the API an
 worker. Python 3.12, FastAPI, SQLAlchemy 2.0 on PostgreSQL 16, LangGraph for the agent's
 turn, [uv](https://docs.astral.sh/uv/) for the dependencies.
 
-The design is in [`docs/02_architecture.md`](../docs/02_architecture.md); this page says
+The design is in [`docs/architecture.md`](../docs/architecture.md); this page says
 where each part is in the code.
 
 ## The code, by responsibility
@@ -29,7 +29,7 @@ Each layer only calls the ones below it.
 **Configuration is kept apart from code:** every setting is read from the environment in
 `config.py` (the file [`.env.example`](../.env.example) lists them), and every product
 number is in `domain/numbers.py`, each with the ID it has in
-[`docs/04_domain_rules.md`](../docs/04_domain_rules.md) §5.
+[`docs/rules.md`](../docs/rules.md) §5.
 
 ## A client's route through the code
 
@@ -68,7 +68,7 @@ Then, inside `backend/`:
 | Write the demo accounts' page again | `uv run python -m dawalink.ops.seed_demo --list` |
 | Re-export the API's description | `uv run python -m dawalink.ops.export_openapi ../docs/openapi.json` |
 
-The API's contract is [`docs/06_api.md`](../docs/06_api.md); the machine-readable
+The API's contract is [`docs/api.md`](../docs/api.md); the machine-readable
 description is [`docs/openapi.json`](../docs/openapi.json), and a running API shows it at
 http://localhost:8000/api/v1/docs.
 

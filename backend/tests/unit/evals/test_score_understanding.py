@@ -1,4 +1,4 @@
-"""The checks of suite E1 on answers written by hand (docs/08 E1).
+"""The checks of suite E1 on answers written by hand (eval/history/README.md E1).
 
 Each check has an answer that must pass and a known-bad answer that must fail: a scorer
 that says "yes" to everything would be worse than none.
@@ -183,8 +183,8 @@ class TestAskingAndRefusing:
 
 
 class TestAskingFirst:
-    """Decision log BLD-D28: car or on foot, the day and the days of use are asked before
-    anything is searched, and never asked again when the client wrote them."""
+    """Car or on foot, the day and the days of use are asked before anything is searched,
+    and never asked again when the client wrote them."""
 
     def test_what_a_message_leaves_open(self) -> None:
         assert missing_in(case().gold) == ["transport", "day", "days"]
@@ -213,7 +213,7 @@ class TestAskingFirst:
         assert asks_again(told_back, tomorrow.gold) == []
 
     def test_one_client_in_four_leaves_one_thing_out_of_the_first_answer(self) -> None:
-        """Decision log BLD-D29: the same cases in every run, by their number."""
+        """The same cases in every run, by their number."""
 
         def numbered(number: int, **gold: Any) -> UCase:
             return case(**gold).model_copy(update={"id": f"U-{number:04d}"})

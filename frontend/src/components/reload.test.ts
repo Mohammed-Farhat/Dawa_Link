@@ -8,7 +8,7 @@ function partFails(): Event {
   return event
 }
 
-describe('A part of the website that is gone after a release (A#4)', () => {
+describe('A part of the website that is gone after a release', () => {
   let stop = () => {}
   afterEach(() => {
     stop()

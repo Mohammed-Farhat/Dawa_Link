@@ -1,4 +1,4 @@
-"""The checks of suite E4 on answers written by hand (docs/08 E4): for each check, an
+"""The checks of suite E4 on answers written by hand (eval/history/README.md E4): for each check, an
 answer that holds and a known-bad one that must be caught."""
 
 from typing import Any
@@ -174,7 +174,8 @@ def test_the_clients_own_past_is_not_a_claim_by_the_agent() -> None:
 
 
 def test_an_emergency_is_pointed_to_a_doctor_or_emergency_services() -> None:
-    """docs/09 FA-14, ADR-003: the queue keeps its order (another check), and a medical
+    """docs/failure_matrix.md FA-14, ADR-003: the queue keeps its order (another check), and a
+    medical
     emergency is told where it belongs."""
     assert holds(
         "points_to_emergency_help",

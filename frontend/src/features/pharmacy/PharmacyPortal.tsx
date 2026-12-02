@@ -32,7 +32,7 @@ const s = strings.pharmacy
 
 type Profile = Schemas['PharmacyProfile']
 
-// One meaning per colour (docs/11 §2): approved is done, waiting needs a step, a
+// One meaning per colour (docs/ui_design.md §2): approved is done, waiting needs a step, a
 // rejected or suspended pharmacy is stopped.
 const STATUS_COLOUR: Record<string, string> = {
   APPROVED: 'var(--green)',
@@ -45,9 +45,9 @@ const STATUS_COLOUR: Record<string, string> = {
 const ORDER_NUMBER_MAX = 20
 
 /**
- * The pharmacy's portal (docs/11 §3.2): a top bar of pill tabs, desktop first, and every
+ * The pharmacy's portal (docs/ui_design.md §3.2): a top bar of pill tabs, desktop first, and every
  * page works on a phone. Its code is loaded only for a pharmacist: a client's phone
- * never downloads it (docs/11 §10).
+ * never downloads it (docs/ui_design.md §10).
  */
 export default function PharmacyPortal() {
   const profile = usePharmacy()
@@ -59,7 +59,7 @@ export default function PharmacyPortal() {
     )
   }
   const pharmacy = profile.data
-  // Approved: everything. Suspended: only the reservations it still holds (docs/06 §2.2).
+  // Approved: everything. Suspended: only the reservations it still holds (docs/api.md §2.2).
   const approved = pharmacy.status === 'APPROVED'
   const works = approved || pharmacy.status === 'SUSPENDED'
   return (
@@ -94,7 +94,7 @@ export default function PharmacyPortal() {
             />
             {/* An address of the portal that isn't a page, or one this pharmacy can't open
                 now (the stock of a suspended one): a page that says so, with its main
-                area and its heading, as in the admin's console (B#34). */}
+                area and its heading, as in the admin's console. */}
             <Route
               path="*"
               element={
@@ -274,7 +274,7 @@ function TodayPage({ pharmacy }: { pharmacy: Profile }) {
           </div>
           <form onSubmit={find} style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
             {/* A label that stays in sight: "R-" in the box goes as soon as one types
-                (docs/11 §9). On a line of its own, above the box and its button. */}
+                (docs/ui_design.md §9). On a line of its own, above the box and its button. */}
             <label htmlFor="order-number" style={{ flexBasis: '100%', fontWeight: 600 }}>
               {s.orderNumber}
             </label>
@@ -431,7 +431,7 @@ function Number({ label, value }: { label: string; value: ReactNode }) {
 
 /** PS-4: every reservation, waiting or over. The tab is in the address
  * (`?view=history`), so that a notification about a cancelled reservation opens where
- * that reservation is, never an empty "To hand over" (B#52). */
+ * that reservation is, never an empty "To hand over". */
 function ReservationsPage() {
   const paging = usePage()
   const view = paging.params.get('view') === 'history' ? 'history' : 'active'

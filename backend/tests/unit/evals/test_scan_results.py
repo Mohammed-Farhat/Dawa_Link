@@ -1,4 +1,5 @@
-"""The scan of the saved results for personal data (docs/09 FS-13, FS-18; docs/10 TH-50)."""
+"""The scan of the saved results for personal data (docs/failure_matrix.md FS-13, FS-18;
+docs/threat_model.md TH-50)."""
 
 from pathlib import Path
 

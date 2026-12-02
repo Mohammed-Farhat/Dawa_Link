@@ -1,4 +1,4 @@
-"""The Ministry's list of medicines sold without a prescription (docs/04 R-C7).
+"""The Ministry's list of medicines sold without a prescription (docs/rules.md R-C7).
 
 The Ministry of Public Health publishes a "National OTC Medicines List" as a PDF. It names
 registered products one by one: each row holds the product's code and registration number,

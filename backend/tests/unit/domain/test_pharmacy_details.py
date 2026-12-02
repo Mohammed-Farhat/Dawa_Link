@@ -1,4 +1,5 @@
-"""What a pharmacy types about itself (docs/03 PS-1; docs/10 TH-59, TM-D2)."""
+"""What a pharmacy types about itself (docs/user_flows.md PS-1; docs/threat_model.md TH-59,
+TM-D2)."""
 
 import pytest
 

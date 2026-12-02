@@ -151,7 +151,7 @@ describe("A request's page", () => {
     expect(sent.headers.get('Idempotency-Key')).toMatch(/^[0-9a-f-]{36}$/)
   })
 
-  it('says so when a released box comes with no discount (BLD-D44)', async () => {
+  it('says so when a released box comes with no discount', async () => {
     requestApi({
       'GET /api/v1/offers': {
         items: [{ ...OFFER, saving: { lbp: 0, usd_approx: 0 } }],
@@ -203,7 +203,7 @@ describe("A request's page", () => {
     expect(screen.queryByRole('button', { name: r.cancel })).not.toBeInTheDocument()
   })
 
-  it("shows a medicine whose offer waits for the client's tap in amber (B#17)", async () => {
+  it("shows a medicine whose offer waits for the client's tap in amber", async () => {
     requestApi()
     renderApp(<AppRoutes />, { path: `/requests/${REQUEST_ID}` })
 
@@ -213,7 +213,7 @@ describe("A request's page", () => {
     expect(within(medicines).queryByText('Not listed yet: still looking')).not.toBeInTheDocument()
   })
 
-  it('gives a request with no thread a page of its own, with its heading (B#34)', async () => {
+  it('gives a request with no thread a page of its own, with its heading', async () => {
     requestApi({ [`GET /api/v1/requests/${REQUEST_ID}`]: { ...REQUEST, conversation_id: null } })
     const { container } = renderApp(<AppRoutes />, { path: `/requests/${REQUEST_ID}` })
 

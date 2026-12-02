@@ -14,7 +14,7 @@ import { ReportsPage } from './ReportsPages'
 const s = strings.admin
 
 /**
- * The admin's console (docs/11 §3.3, docs/03 §3): a navy bar of pill tabs, each with
+ * The admin's console (docs/ui_design.md §3.3, docs/user_flows.md §3): a navy bar of pill tabs, each with
  * what waits behind it. Its code is loaded only for an admin.
  *
  * What an admin can do here is small on purpose: approve and correct pharmacies, answer
@@ -22,7 +22,7 @@ const s = strings.admin
  * audit log. Nothing changes a pharmacy's stock, a price, or who gets a box first.
  *
  * A flag has no page of its own: it is on the page of the client it is about, and the
- * Clients tab counts who needs a look (the owner's findings, 2026-11-19).
+ * Clients tab counts who needs a look.
  */
 export default function AdminPortal() {
   const { logout } = useSession()
@@ -89,7 +89,7 @@ export default function AdminPortal() {
           <Route path="audit" element={<AuditPage />} />
           {/* Outside demo mode the clock's screen doesn't exist (R-DEMO). */}
           {waits?.demo_mode && <Route path="clock" element={<ClockPage />} />}
-          {/* The page has no main area of its own: it is given here (B#34). */}
+          {/* The page has no main area of its own: it is given here. */}
           <Route
             path="*"
             element={

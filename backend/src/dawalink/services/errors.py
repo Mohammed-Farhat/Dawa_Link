@@ -1,4 +1,4 @@
-"""Why a service refused, as a stable code (docs/06 §3.2).
+"""Why a service refused, as a stable code (docs/api.md §3.2).
 
 Code and tests depend on the code only, never on the message.
 """

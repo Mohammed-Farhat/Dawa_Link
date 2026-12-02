@@ -1,4 +1,4 @@
-"""The pharmacy's side: its profile, the counter, early-release asks (docs/06 §6.9).
+"""The pharmacy's side: its profile, the counter, early-release asks (docs/api.md §6.9).
 
 **No answer here says anything about a client** (INV-9): an order number, a product,
 units, a price and times. Someone else's reservation or ask doesn't exist.
@@ -64,7 +64,7 @@ from dawalink.services.paging import count_rows
 
 router = APIRouter(prefix="/pharmacy", tags=["pharmacy"])
 
-NEW_FOR = timedelta(hours=24)  # docs/06 §6.9: "is_new"
+NEW_FOR = timedelta(hours=24)  # docs/api.md §6.9: "is_new"
 
 
 def own_pharmacy(caller: AsPharmacist, work: Annotated[Work, Depends(get_work)]) -> uuid.UUID:
@@ -80,7 +80,7 @@ OwnPharmacy = Annotated[uuid.UUID, Depends(own_pharmacy)]
 
 
 def _require(tx: Tx, pharmacy_id: uuid.UUID, *, inventory: bool = False) -> Pharmacy:
-    """The status gate of docs/06 §2.2: an approved pharmacy does everything, a suspended
+    """The status gate of docs/api.md §2.2: an approved pharmacy does everything, a suspended
     one only finishes the reservations it holds, a pending or rejected one neither."""
     pharmacy = tx.session.get_one(Pharmacy, pharmacy_id)
     status = PharmacyStatus(pharmacy.status)

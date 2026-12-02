@@ -1,4 +1,4 @@
-"""The once-a-day tasks: retention and the stale-inventory reminder (docs/04 R-RET, N-16)."""
+"""The once-a-day tasks: retention and the stale-inventory reminder (docs/rules.md R-RET, N-16)."""
 
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -91,7 +91,7 @@ class TestOnceADay:
 
 
 class TestWhenThePurgeFails:
-    """docs/09 FO-4."""
+    """docs/failure_matrix.md FO-4."""
 
     def test_the_rest_of_the_day_is_done_and_the_next_day_deletes_what_was_left(
         self, world: World, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
@@ -135,7 +135,8 @@ class TestWhenThePurgeFails:
 
 
 class TestTheBooks:
-    """docs/09 FO-3, docs/05 §4: once a day, every count is compared with what it counts."""
+    """docs/failure_matrix.md FO-3, docs/database.md §4: once a day, every count is compared with
+    what it counts."""
 
     def test_books_that_add_up_are_quiet(
         self, world: World, caplog: pytest.LogCaptureFixture
@@ -175,8 +176,8 @@ class TestTheBooks:
 
 
 class TestRegistrationsNobodyConfirmed:
-    """The owner, 2026-11-17 (Q49); docs/10 RR-18: a licence number and a phone belong to
-    one pharmacy, so a registration that was never confirmed must not keep them."""
+    """docs/threat_model.md RR-18: a licence number and a phone belong to one pharmacy, so
+    a registration that was never confirmed must not keep them."""
 
     def registration(
         self, world: World, *, hours_ago: float, confirmed: bool = False, **details: Any
@@ -341,7 +342,7 @@ class TestConversations:
         assert count(world, "sourcing_requests", "id = :id", id=closed_long_ago) == 1
 
     def test_the_agents_run_is_kept_without_its_conversation(self, world: World) -> None:
-        """docs/05 §8: the metrics carry no personal data, so they outlive the chat."""
+        """docs/database.md §8: the metrics carry no personal data, so they outlive the chat."""
         conversation = self.chat(world, NOW - 31 * DAY)
         run_id = uuid.uuid4()
         insert(

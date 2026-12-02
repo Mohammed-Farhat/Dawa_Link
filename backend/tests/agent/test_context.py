@@ -1,4 +1,4 @@
-"""What a turn is given to read, and what it remembers (docs/07 §3.1, §6; N-32, N-33).
+"""What a turn is given to read, and what it remembers (docs/agent.md §3.1, §6; N-32, N-33).
 
 The block of facts is written field by field by code. These tests look at that block
 for each kind of thing a conversation can hold.
@@ -47,7 +47,7 @@ class TestTheFacts:
         assert "reservations 0/5, requests 0/2, watches 0/5, early-release requests 0/5" in text
 
     def test_a_named_area_is_given_by_its_name_only(self, scene: Scene) -> None:
-        """R-S2, INV-24, BLD-D14."""
+        """R-S2, INV-24."""
         tx = scene.world.tx()
         chat = tx.session.get_one(Conversation, scene.chat)
         scene.say("ana bel hamra")
@@ -79,8 +79,8 @@ class TestTheFacts:
         assert "closed: no new watch or request now" in block(scene)
 
     def test_at_night_an_open_request_is_still_worked_on(self, scene: Scene) -> None:
-        """R-W1, BLD-D6: a request started in time waits for its medicines after 20:00.
-        Told only "closed", the model stopped (the agent's evaluation of 2026-11-24)."""
+        """R-W1: a request started in time waits for its medicines after 20:00. Told only
+        "closed", the model would stop."""
         scene.world.later(hours=9.5)  # 19:30
         _, thread = scene.start_request()
         scene.world.later(hours=1)  # 20:30
@@ -184,7 +184,7 @@ class TestTheCaseState:
         assert context.load(scene.world.tx(), scene.chat) is None
 
     def test_the_agents_notes_change_only_its_own_fields(self) -> None:
-        """docs/07 §6.2."""
+        """docs/agent.md §6.2."""
         before = CaseState(notes=["first"], escalated=True, open_proposal_ids=[uuid.uuid4()])
         notes = CaseNotes(
             language="arabizi",

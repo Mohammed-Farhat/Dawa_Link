@@ -1,4 +1,4 @@
-"""Client limits and the no-show rule (docs/04 R-L, R-N1, INV-3)."""
+"""Client limits and the no-show rule (docs/rules.md R-L, R-N1, INV-3)."""
 
 from collections.abc import Sequence
 from dataclasses import dataclass

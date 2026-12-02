@@ -1,4 +1,4 @@
-"""Searching visible listings (docs/04 R-S, R-F; the agent's `find_options`).
+"""Searching visible listings (docs/rules.md R-S, R-F; the agent's `find_options`).
 
 The search page and the agent's tool call the same function, so they can never disagree.
 What it returns is what a client may see: never private stock, never a controlled
@@ -61,8 +61,8 @@ class NoMatch:
 
 class WhyNone(StrEnum):
     """Why a search found nothing to offer. One reason, the first that applies, so that
-    whoever explains it to the client never has to guess (the owner, 2026-11-23: a
-    medicine listed nowhere must not be answered with "try another day")."""
+    whoever explains it to the client never has to guess: a medicine listed nowhere must
+    not be answered with "try another day"."""
 
     # No pharmacy lists the medicine at all. Another day changes nothing.
     NONE_LISTED = "none_listed"
@@ -168,7 +168,7 @@ def one_listing(
     days_of_use: int | None = None,
 ) -> Listing:
     """One visible box, for its own page (CS-7). A box that stopped being visible is
-    "not found": the page never shows what can't be reserved (docs/06 §6.2)."""
+    "not found": the page never shows what can't be reserved (docs/api.md §6.2)."""
     clients.require_search(clients.profile(tx, client_id))
     boxes = visible_boxes(tx, item_ids=[item_id])
     if not boxes:
@@ -214,7 +214,7 @@ def search_listings(
 ) -> SearchResult:
     """`districts`: only the pharmacies of these districts, by name: the areas a client
     asked to look in ("in Saida or Beirut"). Travel times still count from `location`,
-    which is where the client is (the owner, 2026-11-23)."""
+    which is where the client is."""
     clients.require_search(clients.profile(tx, client_id))
     _check(tx, days_of_use, pickup_day)
 
@@ -291,7 +291,7 @@ def _result(
     districts: frozenset[str] | None = None,
 ) -> SearchResult:
     """One answer, from these boxes of the shelf. Reads nothing more: the search by name
-    builds one per medicine from a single shelf (review A#29)."""
+    builds one per medicine from a single shelf."""
     limit = max(1, min(limit, MAX_PAGE_SIZE))
     days = days_of_use or DEFAULT_DAYS_OF_USE
     choices = {box.item_id: box.choice(days) for box in boxes}
@@ -447,7 +447,7 @@ def search_by_name(
 ) -> NameResult:
     """Everything in stock for a typed name, grouped by medicine (CS-6). **Only what a
     pharmacy lists now:** a medicine nobody has is not shown, and the name is matched
-    among the medicines in stock, from its first letter (the owner, 2026-11-18, BLD-D42).
+    among the medicines in stock, from its first letter.
 
     Each group is one catalog product under its own name, strength and form, so a
     misspelled name can't lead to reserving another medicine unseen. A medicine is "in
@@ -455,10 +455,10 @@ def search_by_name(
     client's days: a group whose boxes all expire too early says so (R-F4).
 
     A name that the catalog knows is that medicine or nothing: never the closest name in
-    stock, which could be another brand of it (`catalog.find_in_stock`, review B#1).
+    stock, which could be another brand of it (`catalog.find_in_stock`).
 
     Each group is what `search_listings` answers for that one medicine, but the shelf is
-    read once for all of them: one or two letters match up to 40 medicines (review A#29).
+    read once for all of them: one or two letters match up to 40 medicines.
     """
     clients.require_search(clients.profile(tx, client_id))
     _check(tx, days_of_use, pickup_day)

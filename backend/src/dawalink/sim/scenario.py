@@ -1,4 +1,5 @@
-"""What happens during a simulated day (docs/08 §2.4): who needs what and when, and which
+"""What happens during a simulated day (eval/history/README.md §2.4): who needs what and when, and
+which
 new boxes reach the shelves.
 
 A scenario depends on the seed and the world only. It never depends on a contender: the
@@ -17,7 +18,7 @@ from dawalink.domain.clock import at_beirut
 from dawalink.sim.params import Params
 from dawalink.sim.world import SimClient, World, numbers_for, popularity
 
-# How many medicines a need has, and how often (docs/08 §2.4: 1 to 5).
+# How many medicines a need has, and how often (eval/history/README.md §2.4: 1 to 5).
 SIZES = ((1, 35), (2, 30), (3, 20), (4, 10), (5, 5))
 DAYS_OF_USE = ((1, 15), (5, 20), (7, 20), (10, 15), (14, 10), (30, 20))
 PICKUP_IN_DAYS = ((0, 70), (1, 30))

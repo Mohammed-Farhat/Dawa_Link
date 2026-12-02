@@ -1,8 +1,8 @@
-"""Which language a client wrote in, decided by code (the owner's finding, 2026-11-22).
+"""Which language a client wrote in, decided by code.
 
-Until this module the model chose the reply's language alone, and answered "hello" in
-Arabizi. Now code reads the client's message and tells the model which language it is in
-(`agent/context.py`), and the reply guard checks the answer (`guards/output.py`).
+Left alone, the model may answer "hello" in Arabizi. So code reads the client's message
+and tells the model which language it is in (`agent/context.py`), and the reply guard
+checks the answer (`guards/output.py`).
 
 Three answers, the three the assistant is built for (D8): Arabic script, Arabizi (Lebanese
 Arabic in Latin letters) and English. `None` means "can't tell": a message of one or two
@@ -119,7 +119,7 @@ def language_of(text: str | None) -> Language | None:
         return None  # another language: left to the model (D8)
     # English only on evidence: a medicine's name, a place or a short Arabizi answer with
     # no listed word ("concor 5", "hamra", "tlet iyyam") says nothing, and the language
-    # noted earlier must stand (found by review, 2026-11-23).
+    # noted earlier must stand.
     words = [word.lower() for word in _WORD.findall(text)]
     if any(word in _ENGLISH_ALONE for word in words):
         return "english"

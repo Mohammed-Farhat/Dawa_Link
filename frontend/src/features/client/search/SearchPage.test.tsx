@@ -105,7 +105,7 @@ describe('Searching without the assistant', () => {
     expect(row).toHaveAttribute('href', `/listings/${LISTING_ID}`)
     expect(row).toHaveTextContent('600,000 LBP')
     expect(row).toHaveTextContent('Save 400,000')
-    // The car first, then the walk, in the words of the assistant's cards (A#37).
+    // The car first, then the walk, in the words of the assistant's cards.
     expect(row).toHaveTextContent('4 min by car · 21 min on foot')
     expect(row).toHaveTextContent('5+ left')
     expect(within(group).getByText(s.prescription)).toBeInTheDocument()
@@ -122,7 +122,7 @@ describe('Searching without the assistant', () => {
     expect(api.sent('POST', '/api/v1/listings/search').at(-1)?.body).toMatchObject({ product_id: PRODUCT.id })
   })
 
-  it("says a refused place as the hour's limit it is, never as the day's (B#37)", async () => {
+  it("says a refused place as the hour's limit it is, never as the day's", async () => {
     // The place a search carries is limited per hour (N-47); its wait may be long.
     const limited = refusal(429, 'RATE_LIMITED', { retry_after_s: 3600 })
     searchApi({ 'POST /api/v1/listings/search-by-name': limited, 'POST /api/v1/listings/search': limited })
@@ -423,9 +423,9 @@ describe('Reserving from an offer', () => {
   })
 
   it('never sends more days of use than the most, whatever is typed', async () => {
-    // Found by the owner on 2026-11-18: 999 days were sent, the server refused them, the
-    // page said "this offer is no longer available", and every other offer said the
-    // same until the page was loaded again, because the choice travels with each one.
+    // 999 days, if sent, are refused by the server; the page would say "this offer is no
+    // longer available", and every other offer the same until the page is loaded again,
+    // because the choice travels with each one.
     const api = searchApi()
     renderApp(<AppRoutes />, { path: `/listings/${LISTING_ID}` })
     const user = userEvent.setup()
@@ -476,7 +476,7 @@ describe('Reserving from an offer', () => {
   })
 })
 
-describe('What a screen reader hears on Search (A#13, A#39)', () => {
+describe('What a screen reader hears on Search', () => {
   it('has a title from the start, keeps the box focused, and announces a summary, never every row', async () => {
     searchApi()
     const { container } = renderApp(<AppRoutes />, { path: '/search' })
@@ -494,7 +494,7 @@ describe('What a screen reader hears on Search (A#13, A#39)', () => {
   })
 })
 
-describe('A name typed in Arabic letters (B#6)', () => {
+describe('A name typed in Arabic letters', () => {
   it('writes it right to left, and says that search reads English letters, with the assistant as the way on', async () => {
     searchApi({ 'POST /api/v1/listings/search-by-name': byName({ groups: [] }) })
     renderApp(<AppRoutes />, { path: '/search' })
@@ -505,7 +505,7 @@ describe('A name typed in Arabic letters (B#6)', () => {
 
     expect(await screen.findByText(s.arabicLetters)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: s.askToFind })).toBeInTheDocument()
-    // Read with an Arabic voice, as it is written (B#10).
+    // Read with an Arabic voice, as it is written.
     expect(box).toHaveAttribute('lang', 'ar')
   })
 
@@ -532,7 +532,7 @@ describe('A name typed in Arabic letters (B#6)', () => {
   })
 })
 
-describe("A medicine's page that the filters emptied (B#7)", () => {
+describe("A medicine's page that the filters emptied", () => {
   it('says the filters hide it, clears them, and offers no watch or assistant meanwhile', async () => {
     const api = searchApi({ 'POST /api/v1/listings/search': result([]) })
     renderApp(<AppRoutes />, { path: `/search?product=${PRODUCT.id}` })
@@ -558,7 +558,7 @@ describe("A medicine's page that the filters emptied (B#7)", () => {
   })
 })
 
-describe('[Notify me] speaks of notifying (B#38, B#39)', () => {
+describe('[Notify me] speaks of notifying', () => {
   const WATCH = {
     id: 'aaaaaaaa-7777-4777-8777-aaaaaaaaaaaa',
     product: PRODUCT,
@@ -617,7 +617,7 @@ describe("An offer's page", () => {
   })
 })
 
-describe("The reserve sheet's own words (A#40, B#14)", () => {
+describe("The reserve sheet's own words", () => {
   async function tapReserve() {
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: strings.offer.reserve }))
@@ -688,7 +688,7 @@ describe("The reserve sheet's own words (A#40, B#14)", () => {
   })
 })
 
-describe('One reservation per tap, whatever the network did (A#28)', () => {
+describe('One reservation per tap, whatever the network did', () => {
   function keysSent(api: ReturnType<typeof searchApi>) {
     return api.sent('POST', '/api/v1/reservations').map((call) => call.headers.get('Idempotency-Key'))
   }

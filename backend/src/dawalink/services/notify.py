@@ -1,4 +1,5 @@
-"""In-app notifications and the email outbox (docs/04 R-NT; docs/03 CN- and PN- lists).
+"""In-app notifications and the email outbox (docs/rules.md R-NT; docs/user_flows.md CN- and PN-
+lists).
 
 One notification per event per recipient: sending the same one twice does nothing.
 The email address is never stored here; it is looked up when the email is sent.

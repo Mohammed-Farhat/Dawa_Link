@@ -31,7 +31,7 @@ function show(cards: Schemas['Card'][], offers: OffersKnown | null = null) {
   return renderApp(<MessageCards cards={cards} busy={false} offers={offers} onAct={() => {}} />)
 }
 
-describe("An assistant's card shows its box as search does (B#5, B#31, A#37)", () => {
+describe("An assistant's card shows its box as search does", () => {
   it('gives the price with its saving, the fit, the day’s hours and the trip in search’s words', async () => {
     const { container } = show([WITH_BOX])
 
@@ -87,7 +87,7 @@ describe("An assistant's card shows its box as search does (B#5, B#31, A#37)", (
   })
 })
 
-describe('A box held for the client, in the chat (B#15)', () => {
+describe('A box held for the client, in the chat', () => {
   const HELD = {
     ...RESERVE_CARD,
     card_id: '3:0',

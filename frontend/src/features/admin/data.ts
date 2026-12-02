@@ -49,7 +49,7 @@ export type Note = { tone: 'green' | 'red' | 'amber'; text: string; at?: string 
 
 /**
  * A refusal, to be said in the panel whose button caused it: a message at the top of the
- * page, far from the button, went unseen. "This changed since you opened it" is the
+ * page, far from the button, goes unseen. "This changed since you opened it" is the
  * exception: the page is read again and the panel may be gone, so it is said at the top.
  */
 export function refusal(error: unknown, at: string, words: (code: string) => string = errorMessage): Note {
@@ -125,7 +125,7 @@ function asPage<Data extends { items: unknown[]; total: number }>(query: UseQuer
     total: query.data?.total,
     settled: !query.isPlaceholderData,
     loaded: query.isSuccess,
-    // Nothing yet, and no failure: the list's placeholder is shown (B#43).
+    // Nothing yet, and no failure: the list's placeholder is shown.
     loading: query.isPending,
     // The request failed (after its retries): the page says so, with [Try again].
     failure: query.isError ? query.error : null,

@@ -1,4 +1,4 @@
-"""CORS: only the website may call the API from a browser (docs/06 §2.1)."""
+"""CORS: only the website may call the API from a browser (docs/api.md §2.1)."""
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient

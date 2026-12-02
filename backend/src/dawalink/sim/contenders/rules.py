@@ -1,4 +1,5 @@
-"""B1, the policy with no AI (docs/08 E2): the agent's own tools, driven by fixed rules.
+"""B1, the policy with no AI (eval/history/README.md E2): the agent's own tools, driven by fixed
+rules.
 
 For the agent's runtime this is a model like any other: it is given the same prompt, it
 answers with tool calls, and its turns go through the same limits, guards and records
@@ -23,9 +24,9 @@ What the client writes is read with keywords only ("cheap", "rkhis", "ma 3ande s
 writes is not understood. That is the point of this contender.
 
 These rules were frozen before the agent's first run, and stay as they are. A second
-policy, `rules_asking`, adds one rule in front (decision log BLD-D28: the product asks
-before it searches): 0. until the client has answered, ask the fixed question (car or on
-foot, which day) and do nothing else. Its answer is read with the same keywords.
+policy, `rules_asking`, asks before it searches, with one rule in front: 0. until the
+client has answered, ask the fixed question (car or on foot, which day) and do nothing
+else. Its answer is read with the same keywords.
 """
 
 import json
@@ -38,7 +39,7 @@ from dawalink.agent.llm import AssistantTurn, ModelReply, Prompt, ToolCall, Tool
 NAME = "rules"
 ASKING = "rules_asking"  # the same rules, behind one question (rule 0)
 ANSWERED = "answered"  # its note, once the client has answered the question
-CALLS_PER_TURN = 6  # the same limit as the agent's (docs/04 N-34)
+CALLS_PER_TURN = 6  # the same limit as the agent's (docs/rules.md N-34)
 BRANDS_PER_TURN = 2  # three tool calls each
 
 # --- what the client's words mean, by keyword ----------------------------------------------
@@ -373,7 +374,7 @@ def _cards(view: View) -> list[str]:
 
 def _best_plan(view: View, plans: list[dict[str, Any]]) -> dict[str, Any]:
     """With a stated preference: the planner's own first plan. Without one: the fixed score
-    of docs/08: what covers most, then the shortest drive, then the lowest price."""
+    of eval/history/README.md: what covers most, then the shortest drive, then the lowest price."""
     if preference_of(view) is not None:
         return plans[0]
     return min(

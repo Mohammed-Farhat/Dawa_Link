@@ -1,4 +1,4 @@
-"""Rows turned into what the API answers with (docs/06 §5).
+"""Rows turned into what the API answers with (docs/api.md §5).
 
 Nothing here decides anything: it reads, formats, and leaves out what the caller must not
 see (a client never gets coordinates or private stock; a pharmacy never gets a client).
@@ -232,7 +232,7 @@ def me(tx: Tx, user: User) -> account_schemas.Me:
 
 # --- Reservations -----------------------------------------------------------------------
 
-# An offer isn't a reservation yet: it has its own screens and endpoints (docs/06 §6.3).
+# An offer isn't a reservation yet: it has its own screens and endpoints (docs/api.md §6.3).
 RESERVATION_STATES = (
     OrderState.RESERVED,
     OrderState.PICKED_UP,
@@ -245,7 +245,7 @@ CONTEST_WITHIN_DAYS = 30  # R-N3
 
 
 def clock_words(moment: datetime, now: datetime) -> str:
-    """ "today 21:00", "tomorrow 13:00" or "Fri 21:00", in Beirut time (docs/11 §8)."""
+    """ "today 21:00", "tomorrow 13:00" or "Fri 21:00", in Beirut time (docs/ui_design.md §8)."""
     local, today = beirut(moment), beirut(now).date()
     # A pharmacy open until midnight gives a deadline at 00:00 of the next day: that is
     # "today 24:00", as its opening hours say, not "tomorrow 00:00".
@@ -257,7 +257,8 @@ def clock_words(moment: datetime, now: datetime) -> str:
 
 
 def status_text(order: Order, now: datetime) -> str:
-    """An order's state in plain words: the website never shows a raw state (docs/03 §1.1)."""
+    """An order's state in plain words: the website never shows a raw state (docs/user_flows.md
+    §1.1)."""
     state = OrderState(order.state)
     if state is OrderState.RESERVED and order.deadline is not None:
         return f"Reserved: pick up by {clock_words(order.deadline, now)}"
@@ -346,7 +347,7 @@ def reservations(tx: Tx, orders: Sequence[Order]) -> list[order_schemas.Reservat
 
 # --- Cards and messages -----------------------------------------------------------------
 
-# The one button of each agent card (docs/11 §4). A card with no entry has no button.
+# The one button of each agent card (docs/ui_design.md §4). A card with no entry has no button.
 ACTION_LABEL: dict[ProposalKind, str] = {
     ProposalKind.RESERVE: "Reserve",
     ProposalKind.RESERVE_GROUP: "Reserve these",
@@ -380,8 +381,8 @@ SYSTEM_CARD_FACTS = frozenset(
 
 
 def _card_box(stored: Any, lbp_per_usd: Decimal | None) -> chat_schemas.CardBox | None:
-    """A card's boxes as search shows a box (B#5). Absent on cards made before they were
-    stored: those show their lines alone, as they always did."""
+    """A card's boxes as search shows a box. Absent on cards stored without them: those
+    show their lines alone."""
     if not isinstance(stored, dict):
         return None
     way = stored.get("travel")
@@ -397,7 +398,7 @@ def _card_box(stored: Any, lbp_per_usd: Decimal | None) -> chat_schemas.CardBox 
 
 def _proposal_card(tx: Tx, proposal: Proposal, lbp_per_usd: Decimal | None) -> chat_schemas.Card:
     stored = proposal.payload.get("card", {})
-    # The screen's own lines when the card has them; the model reads `lines` (B#31, A#37).
+    # The screen's own lines when the card has them; the model reads `lines`.
     lines = stored.get("screen_lines", stored.get("lines", []))
     kind = ProposalKind(proposal.kind)
     items = [

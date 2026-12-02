@@ -1,4 +1,4 @@
-"""How the agent and the system are doing (docs/03 AS-2, AS-10; docs/04 R-AL).
+"""How the agent and the system are doing (docs/user_flows.md AS-2, AS-10; docs/rules.md R-AL).
 
 Everything here is counted from our own tables, over the last days of the app's clock:
 `agent_runs` for the agent, the orders and requests for what it achieved, and the rows
@@ -350,9 +350,10 @@ def _alerts(
         alerts.append("clock_check_late")
     if system["turns_stuck"]:
         alerts.append("agent_turn_stuck")
-    # Two things about the admins themselves, for the other admins (R-AU6, docs/10 RR-5):
+    # Two things about the admins themselves, for the other admins (R-AU6, docs/threat_model.md
+    # RR-5):
     # each stays up for a day, on the clock of the audit log it is read from.
-    # What the worker's daily run found (docs/09 FO-3, FO-4).
+    # What the worker's daily run found (docs/failure_matrix.md FO-3, FO-4).
     if system["stock_off"] or system["requests_off"]:
         alerts.append("books_do_not_add_up")
     if system["retention_failed_days"] >= RETENTION_FAILED_DAYS_ALERT:

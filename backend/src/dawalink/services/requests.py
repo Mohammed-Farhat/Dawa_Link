@@ -1,4 +1,4 @@
-"""Sourcing requests: "find these medicines for me now" (docs/04 SM-8, R-RQ, ADR-002).
+"""Sourcing requests: "find these medicines for me now" (docs/rules.md SM-8, R-RQ, ADR-002).
 
 The client starts a request with a tap. The agent then owns it for the six-hour window:
 it plans, proposes cards, opens claims and asks pharmacies. What it can never do is
@@ -145,7 +145,7 @@ def create_request(
     named: set[uuid.UUID] = set()
     for line in lines:
         catalog.allowed_product(tx, line.product_id)
-        # Two catalog rows of one name (two box sizes) are one medicine (Q38): one item.
+        # Two catalog rows of one name (two box sizes) are one medicine: one item.
         if line.product_id in named:
             raise ServiceError(Code.VALIDATION_ERROR, "Each medicine appears once in a request.")
         named |= catalog.same_brand(tx, line.product_id)
@@ -419,7 +419,7 @@ def open_claim(tx: Tx, request_item_id: uuid.UUID) -> Claim:
 
     Request hours aren't checked here: the request itself was started during them, and
     its 6 hours are what the client was promised, so the agent may start waiting for
-    one of its medicines at 21:00 (decision log BLD-D6). A watch keeps the rule.
+    one of its medicines at 21:00 (R-W1). A watch keeps the rule.
     """
     seen = tx.session.get(RequestItem, request_item_id)
     if seen is None:

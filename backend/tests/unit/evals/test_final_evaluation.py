@@ -1,5 +1,5 @@
-"""The final evaluation's dataset and its played client (decision log BLD-D62). No database
-and no model: what a play does with a real model is the evaluation itself."""
+"""The final evaluation's dataset and its played client. No database and no model: what a
+play does with a real model is the evaluation itself."""
 
 import json
 from collections import Counter
@@ -14,7 +14,15 @@ from dawalink.agent.llm.base import ModelReply, Prompt, ToolCall, Usage, has_pri
 from dawalink.config import ConfigError
 from dawalink.evals.final.cases import CASES
 from dawalink.evals.final.play import EXPECTED, F_DAYS, F_PICKUP, F_WHERE, facts_of, manner_of
-from dawalink.evals.final.run import BUDGET_USD, _write_ledger, as_scenario, spent_so_far
+from dawalink.evals.final.run import (
+    BUDGET_USD,
+    LEDGER,
+    RUNS,
+    _write_ledger,
+    as_scenario,
+    spent_so_far,
+    whole_run,
+)
 from dawalink.evals.scenarios.client_model import Brief, Line, next_message, prompt_for
 from dawalink.evals.scenarios.run import door, named
 from dawalink.evals.scenarios.scenario import KINDS
@@ -93,7 +101,7 @@ class TestTheCases:
             assert row["the_played_client"]["manner"] == manner_of(case)
             assert row["answer_key"]["medicines"] is not None
 
-    def test_the_budget_is_the_owners(self) -> None:
+    def test_the_budget_is_twenty_dollars(self) -> None:
         assert BUDGET_USD == 20
 
 
@@ -139,7 +147,7 @@ class TestThePlayedClientWhoPressesButtons:
 
 
 class TestARerunWithTheReadersOwnKey:
-    """A reader reruns the evaluation with an Anthropic key or an OpenRouter one (BLD-D60)."""
+    """A reader reruns the evaluation with an Anthropic key or an OpenRouter one."""
 
     def settings(self, tmp_path: Path, **overrides: str) -> Any:
         return make_settings("postgresql+psycopg://u@h/d", tmp_path, app_env="local", **overrides)
@@ -191,3 +199,42 @@ class TestARerunWithTheReadersOwnKey:
         assert spent_so_far(theirs) == Decimal("1.75")
         assert json.loads(theirs.read_text(encoding="utf-8"))["spent_usd"] == 1.75
         assert spent_so_far() == ours
+
+
+class TestWhatARunCost:
+    def test_a_first_start_states_its_own_cost(self) -> None:
+        assert whole_run(None, 1.25, {"agent": 1.0, "client": 0.25}) == {
+            "usd": 1.25,
+            "usd_by_part": {"agent": 1.0, "client": 0.25},
+            "starts": 1,
+        }
+
+    def test_a_resumed_run_states_every_start_and_not_the_last_alone(self) -> None:
+        first = whole_run(
+            None, 6.099256, {"agent": 1.261054, "client": 0.262089, "judge": 4.576113}
+        )
+        both = whole_run(first, 0.20344, {"agent": 0.037744, "client": 0.009806, "judge": 0.15589})
+
+        assert both == {
+            "usd": 6.302696,
+            "usd_by_part": {"agent": 1.298798, "client": 0.271895, "judge": 4.732003},
+            "starts": 2,
+        }
+
+    def test_a_run_file_written_before_starts_were_counted_is_one_start(self) -> None:
+        assert whole_run({"usd": 1.0, "usd_by_part": {"agent": 1.0}}, 0.5, {"agent": 0.5}) == {
+            "usd": 1.5,
+            "usd_by_part": {"agent": 1.5},
+            "starts": 2,
+        }
+
+    def test_every_saved_run_states_what_the_ledger_adds_up_for_it(self) -> None:
+        """A run's own file and the ledger's lines for it must tell the same cost."""
+        lines = json.loads(LEDGER.read_text(encoding="utf-8"))["runs"]
+        for name in sorted({line["run"] for line in lines}):
+            about = json.loads((RUNS / name / "run.json").read_text(encoding="utf-8"))
+            mine = [line for line in lines if line["run"] == name]
+            total = sum(Decimal(str(line["usd"])) for line in mine)
+
+            assert Decimal(str(about["usd"])) == total, name
+            assert about.get("starts", 1) == len(mine), name

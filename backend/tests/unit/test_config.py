@@ -98,10 +98,10 @@ def test_website_url_must_be_an_origin(value: str) -> None:
         Settings(database_url="postgresql+psycopg://u@h/d", website_url=value)
 
 
-def test_the_monthly_model_budget_defaults_to_the_owners_20(
+def test_the_monthly_model_budget_defaults_to_20(
     clean_environment: pytest.MonkeyPatch,
 ) -> None:
-    """BLD-D13: a forgotten LLM_MONTHLY_BUDGET_USD must not allow five times as much."""
+    """A forgotten LLM_MONTHLY_BUDGET_USD must not allow five times as much."""
     clean_environment.setenv("DATABASE_URL", "postgresql+psycopg://user:pw@db/dawalink")
     clean_environment.setenv("WEBSITE_URL", "https://example.cloudfront.net")
 
@@ -109,7 +109,7 @@ def test_the_monthly_model_budget_defaults_to_the_owners_20(
 
 
 class TestInAws:
-    """A#16: what is fine on a laptop is refused in AWS, by name and never by value."""
+    """What is fine on a laptop is refused in AWS, by name and never by value."""
 
     def aws(self, env: pytest.MonkeyPatch, **values: str) -> Settings:
         settings = {

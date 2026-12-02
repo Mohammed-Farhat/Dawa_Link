@@ -1,19 +1,19 @@
-"""Handing a client's case to a person (docs/04 SM-9).
+"""Handing a client's case to a person (docs/rules.md SM-9).
 
 An escalation gives nobody any power over who gets stock: a person can reply and help,
 and that is all (R-PRI4). A client has one open escalation at a time; a second ask is
 added to it as a note, and it shows as a new ask on the admin's screens.
 
 The admin's side is here too: reply, then close. A first reply says by itself that
-someone is on it (OPEN → IN_PROGRESS); there is no separate "I take it" (the owner,
-2026-11-19). **A reply is a message in the client's conversation**, signed "DawaLink
-team", stored as the admin typed it. It never starts an agent turn.
+someone is on it (OPEN → IN_PROGRESS); there is no separate "I take it". **A reply is a
+message in the client's conversation**, signed "DawaLink team", stored as the admin typed
+it. It never starts an agent turn.
 
-**Once the team has replied, the chat is between the client and the team** (the owner,
-2026-11-22): the client's messages there go to the team, and the assistant answers
-again when the admin closes the case, or N-55 after the team's last reply there
-(`held_by_team`). Nothing new is stored for it: it is worked out from the case's state
-and the notes the replies leave (`{"kind": "replied", …}`).
+**Once the team has replied, the chat is between the client and the team**: the client's
+messages there go to the team, and the assistant answers again when the admin closes the
+case, or N-55 after the team's last reply there (`held_by_team`). Nothing new is stored for
+it: it is worked out from the case's state and the notes the replies leave
+(`{"kind": "replied", …}`).
 
 What a case's `notes` hold (jsonb, appended to, never rewritten):
 - an ask added later: `{"reason", "summary", "at", "conversation_id", "request_id"}`;
@@ -152,8 +152,8 @@ def asks(escalation: Escalation) -> list[Ask]:
 
 
 def team_replies(escalation: Escalation) -> list[TeamReply]:
-    """The team's replies the case remembers, the first one first. A reply sent before
-    replies were remembered (2026-11-23) is in the chat, not here."""
+    """The team's replies the case remembers, the first one first. A reply the case has no
+    note of is in the chat, not here."""
     found = []
     for place, note in enumerate(escalation.notes):
         if isinstance(note, dict) and note.get("kind") == REPLIED:
@@ -195,14 +195,14 @@ def escalate(
 
     `contested_order`: the reservation of a contested missed pickup (R-N3). The case
     remembers it in its notes, so that its page shows that reservation and how it ended,
-    whatever else the client has going (B#61). An ID names no person.
+    whatever else the client has going. An ID names no person.
 
     A client whose case is closed (RESOLVED) gets a new case.
     """
     summary = summary.strip()
     if not summary or len(summary) > MAX_SUMMARY:
         raise ServiceError(Code.VALIDATION_ERROR, "A summary has 1 to 300 characters.")
-    # The client's profile is the first lock (docs/05 §6). A deletion holds it until its
+    # The client's profile is the first lock (docs/database.md §6). A deletion holds it until its
     # open cases are closed, so a turn that was running when the client deleted their
     # account opens nothing afterwards: there is nobody left to answer (R-AU10).
     client = clients.profile(tx, client_id, lock=True)
@@ -302,7 +302,7 @@ def refs_in_complaints(escalation: Escalation) -> list[str]:
     return sorted({ref for text in said for ref in ORDER_REF.findall(text)})
 
 
-# --- Whether the team has the chat (the owner, 2026-11-22) ----------------------------------
+# --- Whether the team has the chat ----------------------------------------------------------
 
 
 def _in_progress(tx: Tx, client_id: uuid.UUID) -> Escalation | None:
@@ -343,7 +343,7 @@ def team_hold_ends_at(tx: Tx, conversation_id: uuid.UUID) -> datetime | None:
 
 def held_by_team(tx: Tx, conversation_id: uuid.UUID) -> bool:
     """True when the client's messages in this conversation go to DawaLink's team, and
-    the assistant doesn't answer them (the owner, 2026-11-22; amends SM-9 and BLD-D34).
+    the assistant doesn't answer them (SM-9).
 
     Worked out from the tables, never stored: the conversation's client has a case that
     is IN_PROGRESS (the team replied and has not closed it), a reply of the team went to
@@ -355,7 +355,7 @@ def held_by_team(tx: Tx, conversation_id: uuid.UUID) -> bool:
       the team replies in it.
     - A case opened by a button, with no chat: nothing is held until the team replies;
       the reply goes to the client's chat, which is then held.
-    - A reply sent before replies were remembered (2026-11-23) holds nothing.
+    - A reply the case has no note of holds nothing.
 
     What the agent's side does with it: a held chat runs no agent turn for the client's
     messages; a held request's thread still re-plans on its events.
@@ -459,7 +459,7 @@ def _with_team_before(tx: Tx, conversation_id: uuid.UUID, before_seq: int) -> bo
 
     A turn reads only its last messages: without this, a long exchange with the team
     pushes the team's reply out of that window, and the client's messages to the team
-    would read as messages to the assistant (found by review, 2026-11-23).
+    would read as messages to the assistant.
     """
     earlier = tx.session.execute(
         select(ChatMessage)
@@ -518,7 +518,8 @@ def team_has_the_last_word(
     return with_team
 
 
-# --- The admin's side (docs/03 AS-6) ------------------------------------------------------
+# --- The admin's side (docs/user_flows.md AS-6)
+# ------------------------------------------------------
 
 
 @dataclass(frozen=True)
@@ -815,8 +816,8 @@ def _where_to_answer(tx: Tx, escalation: Escalation) -> Conversation:
 def reply(tx: Tx, admin_id: uuid.UUID, escalation_id: uuid.UUID, *, text: str) -> ChatMessage:
     """An admin answers the client: a "DawaLink team" message, and CN-14 (SM-9).
 
-    **The text is stored as the admin typed it** (the owner, 2026-11-16, Q46: a person may
-    have to give a phone number). It is the one message kind stored that way: whatever
+    **The text is stored as the admin typed it** (a person may have to give a phone
+    number). It is the one message kind stored that way: whatever
     reads it for the model, a trace or an export cleans it first. The reply changes
     nothing else: **no order, no offer, no priority** (R-PRI4), and no agent turn.
 
@@ -826,7 +827,7 @@ def reply(tx: Tx, admin_id: uuid.UUID, escalation_id: uuid.UUID, *, text: str) -
     text = text.strip()
     if not text or len(text) > MAX_REPLY:
         raise ServiceError(Code.VALIDATION_ERROR, "A reply has 1 to 500 characters.", field="text")
-    # The escalation first, the conversation last: the global lock order (docs/05 §6).
+    # The escalation first, the conversation last: the global lock order (docs/database.md §6).
     escalation = _locked(tx, escalation_id)
     _still_open(escalation)
     conversation = _where_to_answer(tx, escalation)
@@ -891,7 +892,7 @@ def _told_of_the_close(escalation: Escalation) -> list[uuid.UUID]:
 
 def resolve(tx: Tx, admin_id: uuid.UUID, escalation_id: uuid.UUID, *, note: str) -> Escalation:
     """→ RESOLVED: the case is closed. A note of what was done may go with it; the
-    replies already say most of it, so it is not asked for (the owner, 2026-11-19).
+    replies already say most of it, so it is not asked for.
 
     The team's hold on the client's chat ends with it (`held_by_team`): the chat gets one
     `team_closed` card, which says the assistant answers again. Only a chat the client
@@ -922,7 +923,7 @@ def resolve(tx: Tx, admin_id: uuid.UUID, escalation_id: uuid.UUID, *, note: str)
         before={"state": before},
         after={"state": escalation.state},
     )
-    # The escalation is locked first, each conversation last (docs/05 §6).
+    # The escalation is locked first, each conversation last (docs/database.md §6).
     for conversation_id in _told_of_the_close(escalation):
         if _writable(tx, conversation_id) is None:
             continue

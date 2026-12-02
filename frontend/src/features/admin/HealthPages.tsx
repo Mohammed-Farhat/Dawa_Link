@@ -76,7 +76,7 @@ export function HealthPage() {
     return (
       <main className="portal__main">
         {/* The section's name as the page's heading: the focus and the tab's title find it
-            when the page could not be read (B#19, B#34). */}
+            when the page could not be read. */}
         <h1 className="page-title">{h.title}</h1>
         <Banner tone="red" alert>
           {loadProblem(found.error)}
@@ -141,7 +141,7 @@ export function HealthPage() {
               [h.prompt, typeof agent.prompt_version === 'string' ? agent.prompt_version : h.none],
             ]}
           />
-          {/* Two different limits (the owner, 2026-11-23): each client's own, counted in
+          {/* Two different limits: each client's own, counted in
               messages and tokens (never in dollars: a token's price depends on the
               model), and one budget in dollars for everyone, a setting of this
               deployment. The numbers are the server's. */}

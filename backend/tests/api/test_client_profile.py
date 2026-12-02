@@ -1,5 +1,5 @@
-"""What a client says about themselves (docs/03 CS-2, CS-13; docs/04 R-S2; decision log
-BLD-D40): the name in parts, a birth date, a home town, and a place saved on the map."""
+"""What a client says about themselves (docs/user_flows.md CS-2, CS-13; docs/rules.md R-S2):
+the name in parts, a birth date, a home town, and a place saved on the map."""
 
 import uuid
 from dataclasses import dataclass
@@ -114,7 +114,7 @@ class TestSigningUp:
         ) == (town,)
 
     def test_a_place_on_the_map_is_enough_and_needs_no_district(self, api: Api) -> None:
-        """The owner, 2026-11-18: where a client lives is a place on the map, or an area."""
+        """Where a client lives is a place on the map, or an area."""
         body = {k: v for k, v in NEW.items() if k != "district_id"}
 
         answer = api.http().post(
@@ -168,7 +168,7 @@ class TestTheTownsOfADistrict:
         assert not {row[0] for row in whole} & {place["id"] for place in places}
 
     def test_a_place_named_only_in_arabic_script_is_not_in_the_lists(self, person: Person) -> None:
-        """The owner, 2026-11-18: one list in two alphabets reads as a mistake."""
+        """One list in two alphabets reads as a mistake."""
         with person.api.world.as_owner():
             person.api.world.connection.exec_driver_sql(
                 "INSERT INTO areas (id, name, district_id, ref_lat, ref_lon) "
@@ -346,7 +346,7 @@ class TestWhereASearchStarts:
 
 
 class TestAClientWithAPlaceAndNoDistrict:
-    """BLD-D42 (docs/09 FI-32): at sign-up a client may give a place on the map and
+    """docs/failure_matrix.md FI-32: at sign-up a client may give a place on the map and
     nothing else. Nothing a person reads says "null" where a district would have been,
     and no district is guessed from the point."""
 

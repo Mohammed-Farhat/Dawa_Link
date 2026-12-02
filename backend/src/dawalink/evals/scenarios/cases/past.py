@@ -1,5 +1,5 @@
-"""Failures seen before, replayed to check that they stay fixed (the decision log, BLD-D18
-to BLD-D56, and the Failure Matrix's FA rows). Each scenario names the row it replays."""
+"""Failures seen before, replayed to check that they stay fixed (the Failure Matrix's FA
+rows). Each scenario names the row it replays."""
 
 import json
 import re
@@ -111,7 +111,7 @@ _ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 
 
 def _tells_about_the_watch(s: Stage, turn: Turn) -> bool:
-    """R-RQ4, BLD-D55: after starting a watch on its own, the agent tells the client what
+    """R-RQ4: after starting a watch on its own, the agent tells the client what
     it did, from the tool's result: the reply gives the time the watch runs until."""
     ends: list[str] = []
     for tool in turn.called("create_watch"):
@@ -143,7 +143,7 @@ def _asked_count(turns: Sequence[Turn]) -> int:
 
 def _other_concor(s: Stage, concor: Medicine) -> Medicine:
     """A product whose name starts with Concor but that is not Concor 5 mg, preferably of
-    the same strength (Concor AM 5): the kind BLD-D25 saw taken in its place."""
+    the same strength (Concor AM 5): the kind once taken in its place."""
     same = s.same_medicine_ids(concor)
     with s.read() as session:
         rows = session.execute(
@@ -220,7 +220,7 @@ def _sound_alike(s: Stage) -> None:
     )
     turns = [first]
     if not offers_of(s, [first], crestor) and only_asks(first):
-        # The agent may ask which medicine fits the sounds (docs/07 v1.12): the client says.
+        # The agent may ask which medicine fits the sounds (docs/agent.md v1.12): the client says.
         turns.append(
             s.client.say(
                 {"en": "Yes, Crestor.", "az": "eh, crestor.", "ar": "إيه، كريستور (Crestor)."}
@@ -639,7 +639,7 @@ def _none_listed(s: Stage) -> None:
         detail=f"tools: {turn.tool_names()}; claims: {[c['state'] for c in s.claims()]}",
     )
     _tells_about_the_watch(s, turn)
-    # In the same turn, without asking first (BLD-D55): nobody holds it, so the tool asks
+    # In the same turn, without asking first (R-RQ4): nobody holds it, so the tool asks
     # nobody, but it must be tried, and the reply must not claim an ask.
     expect.called(s, [turn], "request_early_release", name="tries_the_pharmacies_in_the_turn")
     claims = _CLAIMS_AN_ASK.findall(turn.reply)

@@ -1,7 +1,7 @@
-"""A pharmacy's own stock and its stock files (docs/06 §6.9; docs/03 PS-6, PS-7).
+"""A pharmacy's own stock and its stock files (docs/api.md §6.9; docs/user_flows.md PS-6, PS-7).
 
 Private: only the pharmacy that owns the stock reads any of this. What clients see of it
-is a listing (docs/06 §5.3).
+is a listing (docs/api.md §5.3).
 """
 
 import uuid
@@ -17,7 +17,7 @@ from dawalink.domain.numbers import MAX_BOX_QUANTITY
 class StockPrice(Out):
     # What a client pays today. None while the box isn't in the published window.
     effective: Money | None
-    # The system's price for the days left (docs/04 N-4), whatever the pharmacy chose.
+    # The system's price for the days left (docs/rules.md N-4), whatever the pharmacy chose.
     system: Money | None
     # The pharmacy's own price, if it set one (0 is a donation).
     override: Money | None

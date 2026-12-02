@@ -1,4 +1,4 @@
-"""Numbers from docs/04_domain_rules.md §5, by ID.
+"""Numbers from docs/rules.md §5, by ID.
 
 This is their only home in code: everything else imports these names and never repeats a value.
 """
@@ -32,8 +32,7 @@ DEFAULT_DAYS_OF_USE = 1  # N-44
 UPCOMING_DAYS_NAMED = 7  # N-49: the days given to the agent, one of each weekday
 # N-55: after a reply of DawaLink's team, the client's messages in that chat go to the
 # team, not the assistant, until the case is closed or this long after the team's last
-# reply there, on the app's clock (SM-9, the owner, 2026-11-22; the 12 hours are his
-# answer of 2026-11-23: "After 12 hours"; decision log BLD-D52).
+# reply there, on the app's clock (SM-9).
 TEAM_HOLD = timedelta(hours=12)
 
 # --- Client limits (N-10) ---
@@ -71,7 +70,7 @@ STRAIGHT_LINE_CAR_KMH = 30
 STRAIGHT_LINE_WALK_KMH = 4.5
 DEFAULT_PAGE_SIZE = 20  # R-S1
 MAX_PAGE_SIZE = 50  # N-31
-# N-8 (the owner, 2026-11-18): a reminder every 12 hours while reserved, a last one
+# N-8: a reminder every 12 hours while reserved, a last one
 # 2 hours before the deadline, and none in the first hour (nor two within an hour).
 PICKUP_REMINDER_EVERY = timedelta(hours=12)
 PICKUP_REMINDER_LAST_BEFORE = timedelta(hours=2)
@@ -81,19 +80,19 @@ SAME_PRODUCT_EARLY_RELEASE_WAIT = timedelta(hours=24)  # R-E5
 # --- The system ---
 CLOCK_CHECK_INTERVAL_S = 5  # N-26
 CLOCK_CHECK_LATE_AFTER_S = 120  # N-21 (R-AL): the clock check counts as late after 2 min
-# docs/12 §6: told to stop, the worker waits this long for the work in progress, then
+# docs/configuration.md §6: told to stop, the worker waits this long for the work in progress, then
 # exits. Longer than a worker turn (N-37), shorter than the 120 s ECS may be set to give.
 WORKER_STOP_WAIT_S = 100
-# docs/06 §6.1: how long GET /health waits for the database's answer before saying "down".
+# docs/api.md §6.1: how long GET /health waits for the database's answer before saying "down".
 HEALTH_DB_WAIT_S = 1
 DB_STATEMENT_TIMEOUT_S = 5  # N-40
 DB_CONNECT_TIMEOUT_S = 2  # N-40
 HTTP_TIMEOUT_S = 10  # N-41: outbound calls that aren't the LLM (email, routing, tracing)
 # Inside an agent turn the routing service gets less: a tool must stay quick, and the
-# straight-line estimate is ready if it doesn't answer (docs/07 §8).
+# straight-line estimate is ready if it doesn't answer (docs/agent.md §8).
 ROUTING_TIMEOUT_S = 4
-# docs/07 §8 (A#25): after a failure the routing service isn't asked again for this long;
-# the straight-line estimate is used meanwhile, so a service that is down costs one wait.
+# docs/agent.md §8: after a failure the routing service isn't asked again for this long; the
+# straight-line estimate is used meanwhile, so a service that is down costs one wait.
 ROUTING_PAUSE_AFTER_FAILURE_S = 60
 # SM-12: a failed email is tried again after each of these, then given up (DEAD).
 EMAIL_RETRY_AFTER = (timedelta(minutes=1), timedelta(minutes=5), timedelta(minutes=30))
@@ -103,12 +102,12 @@ STALE_INVENTORY_AFTER = timedelta(days=7)  # N-16
 # such as a barcode pasted into the quantity column.
 MAX_BOX_QUANTITY = 100_000
 
-# --- The agent (N-17, N-27, N-30, N-32 to N-39, N-45, N-46; docs/04 R-AS) ---
+# --- The agent (N-17, N-27, N-30, N-32 to N-39, N-45, N-46; docs/rules.md R-AS) ---
 MAX_MESSAGE_CHARS = 1_000  # N-17
 MAX_TOOL_CALLS_PER_TURN = 6  # N-17: after these, the model may only reply
 MAX_TURNS_PER_REQUEST = 20  # N-17, R-RQ10: above this, a person takes over
 # R-AS. Every token a client's turns read or write in a day, cached ones included.
-# Measured on Claude Haiku 5.5 (build step 5): a turn uses about 30,000, most of them
+# Measured on Claude Haiku 5.5: a turn uses about 30,000, most of them
 # the cached prompt. This allows about 100 turns, the same as the daily message limit.
 DAILY_TOKEN_BUDGET_PER_CLIENT = 3_000_000
 TURN_LEASE = timedelta(minutes=2)  # N-27: renewed while a turn runs
@@ -120,7 +119,7 @@ LLM_TIMEOUT_S = 30  # N-35
 LLM_RETRY_BACKOFF_S = (1, 3)  # N-36: two retries, on timeouts, 429 and 5xx
 TURN_TIME_LIMIT_CHAT_S = 60  # N-37
 TURN_TIME_LIMIT_WORKER_S = 90  # N-37
-# docs/07 §8 (A#30): how many worker turns run at once, each on another conversation (the
+# docs/agent.md §8: how many worker turns run at once, each on another conversation (the
 # lease keeps one turn per conversation). A turn holds one database connection at a time,
 # so the worker needs this many, plus the clock check's, plus a moment's read of the demo
 # clock: the engine's default pool (5, and 10 more when busy) has room.
@@ -137,7 +136,7 @@ MAX_FOLLOWUPS_PER_REQUEST = 4  # N-39
 MAX_ALTERNATIVES_RECOMMENDED = 2  # N-45: one recommendation, and up to this many others
 DAILY_SPEND_CAP_SHARE = 10  # N-46: a day may use this many % of the month's LLM budget
 
-# --- Accounts and the API (R-AU, N-28, N-29, N-47; docs/06 §4) ---
+# --- Accounts and the API (R-AU, N-28, N-29, N-47; docs/api.md §4) ---
 # These limits protect logins, so they are counted in real time, never on the demo clock.
 PASSWORD_MIN_CHARS = 10  # R-AU1
 COMMON_PASSWORDS = 10_000  # R-AU1: a password among the most common ones is refused
@@ -169,12 +168,12 @@ CHAT_MESSAGES_PER_MINUTE = 20  # N-17
 CHAT_MESSAGES_PER_DAY = 100  # N-17
 LOCATION_UPDATES_PER_HOUR = 10  # N-47
 POLL_EVERY_S = 3  # N-28: how often an open chat or request page asks for new messages
-MAX_JSON_BODY_BYTES = 64 * 1024  # docs/06 §1
-SSE_HEARTBEAT_S = 15  # docs/06 §6.6.1
+MAX_JSON_BODY_BYTES = 64 * 1024  # docs/api.md §1
+SSE_HEARTBEAT_S = 15  # docs/api.md §6.6.1
 
 # --- Retention (N-19, R-RET) ---
 CONVERSATION_RETENTION = timedelta(days=30)
-# A client's last searches (BLD-D42): how many are shown, how many are kept, how long.
+# A client's last searches (N-53): how many are shown, how many are kept, how long.
 SEARCH_HISTORY_SHOWN = 8
 SEARCH_HISTORY_KEPT = 20
 SEARCH_HISTORY_RETENTION = timedelta(days=30)

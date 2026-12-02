@@ -33,7 +33,7 @@ function anotherTab(oldValue: string | null, newValue: string | null) {
   window.dispatchEvent(new StorageEvent('storage', { key: TOKEN_KEY, oldValue, newValue }))
 }
 
-describe('Who is logged in, when the API is out of reach (A#8)', () => {
+describe('Who is logged in, when the API is out of reach', () => {
   it('says it is retrying, never sends a logged-in client to the welcome page, and comes back', async () => {
     loggedIn()
     const api = pretendApi({ 'GET /api/v1/auth/me': CLIENT, ...HOME_ROUTES })
@@ -107,7 +107,7 @@ describe('Who is logged in, when the API is out of reach (A#8)', () => {
   })
 })
 
-describe('Only the API ends a session (A#11)', () => {
+describe('Only the API ends a session', () => {
   it('says a wrong current password on its field, and the person stays logged in', async () => {
     loggedIn()
     const api = pretendApi({
@@ -234,7 +234,7 @@ describe('Only the API ends a session (A#11)', () => {
   })
 })
 
-describe('Another tab (A#33)', () => {
+describe('Another tab', () => {
   it('logs this tab out when another one logs out', async () => {
     loggedIn()
     pretendApi({ 'GET /api/v1/auth/me': CLIENT, ...HOME_ROUTES })
@@ -283,7 +283,7 @@ describe('Another tab (A#33)', () => {
   })
 })
 
-describe('A refused field is named the way the forms name it (A#35)', () => {
+describe('A refused field is named the way the forms name it', () => {
   it('reads the field of a body the API refused', () => {
     const body = {
       error: {

@@ -9,7 +9,7 @@ import { accessibilityProblems, CONFIG, DISTRICTS, loggedIn, pretendApi, renderA
 import { when } from './data'
 
 // A new ask on an open case is seen as a new ask; a client who writes to the team is seen;
-// the lists are numbered pages (the owner, 2026-11-22 and 2026-11-23).
+// the lists are numbered pages.
 
 const s = strings.admin
 const e = s.escalations
@@ -96,7 +96,7 @@ describe("An escalation's page", () => {
     expect(screen.getAllByText(e.anotherChat)).toHaveLength(1)
     expect(screen.getByText(e.withTeam(when(ASKED_AGAIN.hold_ends_at)))).toBeInTheDocument()
     expect(screen.getByText(e.newAsk)).toBeInTheDocument()
-    // One reply box and [Close this case], as the owner set them: nothing more.
+    // One reply box and [Close this case]: nothing more.
     expect(screen.getByRole('button', { name: e.send })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: e.close })).toBeInTheDocument()
     expect(await accessibilityProblems(container)).toEqual([])

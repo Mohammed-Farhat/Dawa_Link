@@ -1,5 +1,5 @@
 """FX-11, FX-12: the database is there but slow, or has no free connection. And what the
-log keeps of an error the database raised (docs/09 FS-13)."""
+log keeps of an error the database raised (docs/failure_matrix.md FS-13)."""
 
 import json
 import time

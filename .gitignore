@@ -24,13 +24,13 @@ dist/
 
 # The Ministry of Public Health's own files (the price list, the database pages, the
 # no-prescription PDF): downloaded, never committed. The catalog built from them IS
-# committed since 2026-12-01 (the owner; decision log BLD-D60), so that a fresh clone
-# starts with `docker compose up` and nothing to download: these two files only.
+# committed, so that a fresh clone starts with `docker compose up` and nothing to
+# download: these two files only.
 backend/data/moph/*
 !backend/data/moph/catalog.csv
 !backend/data/moph/catalog.json
 
-# OpenStreetMap's raw answer: downloaded by fetch_osm_places, never committed (decision log BLD-D15)
+# OpenStreetMap's raw answer: downloaded by fetch_osm_places, never committed
 backend/data/osm/
 
 # Files made to try the website by hand (stock files with the Ministry's medicine names):
@@ -43,34 +43,16 @@ local_test_files/
 .ruff_cache/
 nohup.out
 
-# Claude Code's own working files (worktrees, local settings)
+# Editor and assistant working files (worktrees, local settings)
 .claude/
 
 # Evaluation: a targeted re-check of a few cases stays on the laptop. Full runs are
-# committed with their scores and traces (decision log BLD-D19).
+# committed with their scores and traces.
 eval/history/*_part/
 
 # Trial runs of the scenario suite (a few scenarios, to check the harness): on the laptop only.
-# Only the scenario suite's: "_dev" alone also matched the full runs on the development
-# sets ("..._safety_dev_claude-..."), and hid 16 of them when the runs moved into history.
+# Only the scenario suite's: "_dev" alone would also match the full runs on the development
+# sets ("..._safety_dev_claude-...").
 eval/history/*_smoke/
 eval/history/*_scenarios_*_dev*/
 eval/history/*_rev*/
-
-# Review and evaluation reports that list weaknesses: the repository is public, they stay
-# on the laptop (decision log BLD-D46)
-local_reports/
-
-# The course's grading notes: the owner's own copy, never public (the owner, 2026-12-01)
-Project_Grading.md
-
-# The owner's working instructions for his coding assistant: his own, not part of the
-# project (the owner, 2026-12-02)
-/CLAUDE.md
-
-# The team's working log, build notes and early overview: how the work was organised,
-# not part of what the project is (the owner, 2026-12-02). The docs that describe the
-# product, the agent and the evaluation stay public.
-/docs/00_decision_log.md
-/docs/build_plan.md
-/docs/project_overview.md

@@ -1,4 +1,4 @@
-"""The admin's console (docs/06 §6.10; docs/03 §3).
+"""The admin's console (docs/api.md §6.10; docs/user_flows.md §3).
 
 Every endpoint here asks for the admin role, every change writes an audit event with
 the admin's ID, and an action that needs a reason is refused without one. **What is not
@@ -304,7 +304,7 @@ def _contested(tx: Tx, client_id: uuid.UUID) -> list[schemas.ContestedReservatio
 
 
 def _contested_in_case(tx: Tx, row: Escalation) -> list[schemas.ContestedReservation]:
-    """What this case is about, never what the client contests elsewhere (B#61): the
+    """What this case is about, never what the client contests elsewhere: the
     reservation pressed, with its trip and how it ended. Nothing for a case of another
     kind. A complaint from before the case remembered its reservation is about the
     contested reservations its summary names."""

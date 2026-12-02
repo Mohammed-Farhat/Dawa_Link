@@ -9,7 +9,7 @@ import {
   UNREACHABLE,
 } from './client'
 
-// A chat message's answer arrives as a short stream of events (docs/06 §6.6.1):
+// A chat message's answer arrives as a short stream of events (docs/api.md §6.6.1):
 // progress lines while the agent works, then the complete, already-checked reply.
 // It is a POST with the login header, so the browser's own EventSource can't be used:
 // the stream is read with fetch.
@@ -24,7 +24,7 @@ export type ChatEvent =
 /**
  * The stream of an answer broke before its end. **The message was kept**: the API stores
  * it before the stream opens, and the agent's turn runs on without anyone listening. Its
- * reply arrives by the page's polling (A#12, docs/09 FX-16), so this is not a refusal.
+ * reply arrives by the page's polling (docs/failure_matrix.md FX-16), so this is not a refusal.
  */
 export class StreamDropped extends Error {
   constructor() {
@@ -83,7 +83,7 @@ export async function sendMessage(
   }
   if (!response.ok) {
     const failure = failureFrom(await response.json().catch(() => null), response.status)
-    // This call bypasses the API client, so it ends the session the same way (A#11).
+    // This call bypasses the API client, so it ends the session the same way.
     if (failure.code === UNAUTHENTICATED) sessionEnded(token)
     throw failure
   }

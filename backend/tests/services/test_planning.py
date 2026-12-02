@@ -1,4 +1,4 @@
-"""Plans for several medicines, on the database side (docs/04 R-RQ5, N-48).
+"""Plans for several medicines, on the database side (docs/rules.md R-RQ5, N-48).
 
 The planner's own rules are tested in `tests/unit/domain/test_planning.py`. Here: which
 pharmacies it is given when a basket has more of them than it can weigh.
@@ -46,7 +46,7 @@ class TestMorePharmaciesThanThePlannerWeighs:
         assert first_stop("cheapest") == row[-1]
 
     def test_a_medicine_that_only_a_far_pharmacy_has_is_planned(self, world: World) -> None:
-        """It used to come back as "none listed", and the agent waited for stock instead."""
+        """Never "none listed", which would leave the agent waiting for stock instead."""
         client = world.make.client()
         concor, aspirin = world.make.product(), world.make.product()
         row = street(world)
@@ -69,7 +69,7 @@ class TestMorePharmaciesThanThePlannerWeighs:
         assert found.unplannable == []
 
     def test_the_nearest_are_the_nearest_by_road(self, world: World) -> None:
-        """The owner, 2026-11-15: a pharmacy far in a straight line and a minute away by road
+        """A pharmacy far in a straight line and a minute away by road
         is among the nearest; the one it replaces is the last of the others."""
         concor = world.make.product()
         row = street(world)
@@ -127,8 +127,8 @@ class TestMorePharmaciesThanThePlannerWeighs:
 
 class TestTheSameNameInAnotherBoxSize:
     def test_the_other_box_size_is_planned_and_another_brand_is_not(self, world: World) -> None:
-        """R-C10, the owner's Q38: a plan for the box of 100 takes the box of 30 that a
-        pharmacy has. It came back as "none listed"."""
+        """R-C10: a plan for the box of 100 takes the box of 30 that a pharmacy has,
+        never "none listed"."""
         key = "aspirin=100mg | tablet | B01AC06"
         same = {"equivalence_key": key, "moph_name": "ZASPICOT", "search_name": "zaspicot"}
         box_of_100, box_of_30 = world.make.product(**same), world.make.product(**same)

@@ -1,4 +1,5 @@
-"""Emails, notifications, the audit log, the travel-time cache and system values (docs/05 §3.8).
+"""Emails, notifications, the audit log, the travel-time cache and system values (docs/database.md
+§3.8).
 
 There is no jobs table: the clock check reads the deadlines stored on the rows themselves.
 """
@@ -55,7 +56,7 @@ class EmailOutbox(Base):
 
 
 class Notification(Base):
-    """An in-app notification (docs/04 R-NT)."""
+    """An in-app notification (docs/rules.md R-NT)."""
 
     __tablename__ = "notifications"
     __table_args__ = (Index("ix_notifications_user_created", "user_id", text("created_at DESC")),)
@@ -96,7 +97,7 @@ class AuditEvent(Base):
 
 
 class TravelTimeCache(Base):
-    """A travel time from a rounded client location to a pharmacy (docs/04 R-RT1)."""
+    """A travel time from a rounded client location to a pharmacy (docs/rules.md R-RT1)."""
 
     __tablename__ = "travel_time_cache"
     __table_args__ = (

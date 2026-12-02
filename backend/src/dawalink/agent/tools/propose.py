@@ -1,4 +1,4 @@
-"""The proposal tools: they create cards, and only a client's tap acts (docs/07 §4.3).
+"""The proposal tools: they create cards, and only a client's tap acts (docs/agent.md §4.3).
 
 Each tool runs the same checks as the real action, without locking or changing anything.
 If the action wouldn't be allowed now, the tool answers with the reason instead of a
@@ -135,7 +135,7 @@ def _item_of_request(turn: Turn, tx: Tx, product_id: uuid.UUID) -> uuid.UUID | N
     # The item that names this very row first, then one it can serve.
     for item in sorted(looked_for, key=lambda item: item.product_id != product.id):
         wanted = catalog.allowed_product(tx, item.product_id)
-        # Another catalog row of the same name is the item's own medicine (Q38).
+        # Another catalog row of the same name is the item's own medicine.
         allowed = {
             *catalog.same_brand(tx, wanted.id),
             *catalog.products_in_group(tx, wanted, with_equivalents=request.alternatives_ok),
@@ -172,7 +172,7 @@ def _another_brand(turn: Turn, tx: Tx, product_id: uuid.UUID, item_id: uuid.UUID
     In a request the item says what was asked. In a chat it is the first product of that
     medicine that was searched (`note_asked`): code can't read the client's words, so a
     brand the agent searched first, before the client's own, is not caught here.
-    Another catalog row of the same name (another box size) is never another brand (Q38).
+    Another catalog row of the same name (another box size) is never another brand.
     """
     if item_id is not None:
         asked = tx.session.get_one(RequestItem, item_id).product_id
@@ -277,7 +277,7 @@ class ShowOtherBrand(Arguments):
 
 
 def _agreed_to_other_brands(turn: Turn, tx: Tx, args: ShowOtherBrand) -> bool:
-    """G4: has the client said yes to hearing about other brands?
+    """Has the client said yes to hearing about other brands?
 
     A request has its own setting, changed only by the client's tap. In a chat it is the
     profile's default, a yes noted earlier, or a yes in the client's message that started
@@ -582,7 +582,7 @@ def prepare_request_summary(turn: Turn, tx: Tx, args: PrepareRequestSummary) -> 
     named: set[uuid.UUID] = set()
     for item in args.items:
         product = catalog.allowed_product(tx, item.product_id)
-        # Two catalog rows of one name (two box sizes) are one medicine (Q38): one item.
+        # Two catalog rows of one name (two box sizes) are one medicine: one item.
         if product.id in named:
             raise ServiceError(Code.VALIDATION_ERROR, "Each medicine appears once in a request.")
         named |= catalog.same_brand(tx, product.id)
@@ -700,7 +700,7 @@ def propose_constraint_change(turn: Turn, tx: Tx, args: ProposeConstraintChange)
                 ("Budget now", display.money(item.max_price_lbp, money)),
                 ("New budget", display.money(new_limit, money)),
             ],
-            # The dollars as the website writes them (B#31).
+            # The dollars as the website writes them.
             screen_lines=[
                 ("Request", request.ref),
                 ("Medicine", product.moph_name),

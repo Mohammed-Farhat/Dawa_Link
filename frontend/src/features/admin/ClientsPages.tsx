@@ -236,7 +236,7 @@ export function ClientPage() {
     return (
       <main className="portal__main">
         {/* The section's name as the page's heading: the focus and the tab's title find it
-            when the page could not be read (B#19, B#34). */}
+            when the page could not be read. */}
         <h1 className="page-title">{c.title}</h1>
         <Banner tone="red" alert>
           {loadProblem(found.error)}
@@ -302,7 +302,7 @@ export function ClientPage() {
   }
 
   // A flag's own buttons only note what was done. Suspending is under Actions, and it
-  // closes the client's open flags itself (B#58): one button, one meaning.
+  // closes the client's open flags itself: one button, one meaning.
   const noteWarning = (flag: Flag) => (reason: string) =>
     act(
       () =>

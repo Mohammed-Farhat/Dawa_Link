@@ -8,8 +8,8 @@ import { BOX, PHARMACIST, PROFILE, stockOf } from '../../test/pharmacy'
 import { CONFIG, loggedIn, pretendApi, refusal, renderApp, RESERVATION } from '../../test/render'
 import { BATCH_MAX, batchFits, tidyBatch } from './draft'
 
-// What the forms of the stock let through is what the API takes: a box the API always
-// refuses was sent, then came back as "Enter the batch", which the pharmacist had done.
+// What the forms of the stock let through is what the API takes: a box the API refuses
+// would come back as "Enter the batch", which the pharmacist had done.
 
 const stock = strings.pharmacy.stock
 const a = stock.add

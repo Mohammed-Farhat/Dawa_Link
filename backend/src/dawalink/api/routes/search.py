@@ -1,4 +1,4 @@
-"""The catalog, the search page and reserving from it (docs/06 §6.2, §6.3).
+"""The catalog, the search page and reserving from it (docs/api.md §6.2, §6.3).
 
 **Nothing here involves the agent**: a reservation made from the search page writes no
 chat message and asks for no agent turn (R-AG5). With the assistant switched off, all of
@@ -292,7 +292,7 @@ def search_by_name(
             per_medicine=body.per_medicine,
         )
         # Every group's boxes are presented at once: their pharmacies are read once, not
-        # once per medicine (review A#29).
+        # once per medicine.
         shown = iter(
             present.listings(
                 tx,

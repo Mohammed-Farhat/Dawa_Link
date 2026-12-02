@@ -18,7 +18,7 @@ import { bodyOf, emptyDraft, problemsOf } from './draft'
 const s = strings.pharmacy.register
 const EMAIL_SHAPE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 /** The fields the form can show the API's refusal on; any other refusal (the pickup
- * days, which are chips; the terms) is said above the button, never lost (A#35). */
+ * days, which are chips; the terms) is said above the button, never lost. */
 const SHOWN_ON_A_FIELD = new Set(['email', ...Object.keys(problemsOf(emptyDraft()))])
 
 /**

@@ -1,6 +1,6 @@
-"""The agent's search tools, for the owner's findings of 2026-11-22: an area to look in
-is not where the client is, an empty answer says why, and an option says which box it is.
-What the model is given is names and reasons, never a point (INV-24)."""
+"""The agent's search tools: an area to look in is not where the client is, an empty answer
+says why, and an option says which box it is. What the model is given is names and
+reasons, never a point (INV-24)."""
 
 import uuid
 

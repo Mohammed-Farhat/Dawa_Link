@@ -1,4 +1,4 @@
-"""What a card shows on the screen, and what the model reads of it (B#5, B#31, A#37).
+"""What a card shows on the screen, and what the model reads of it.
 
 The model reads a card as the tool's answer: its title and its lines, written as the
 model has always been given them (`agent/display.py`). The screen gets more of the same
@@ -142,7 +142,7 @@ class TestWhatTheModelReads:
         assert read == PINNED_RAISE_BUDGET
 
 
-# Recorded from the code before the screen got its own facts (2026-11-19).
+# What the model reads of a start-sourcing card, character for character.
 PINNED_START_SOURCING = (
     '{"ok":true,"proposal_id":"<id>","preview":{"title":"Find these medicines for me",'
     '"lines":["AUGMENTIN 1G x 2: for 7 days","CONCOR 5MG x 1: for 1 day, up to 895,000 LBP '
@@ -188,7 +188,7 @@ PINNED_OTHER_BRAND = (
 
 
 class TestWhatTheScreenShows:
-    """B#5: a card shows what search shows of the same box, written by code (R-AG7)."""
+    """A card shows what search shows of the same box, written by code (R-AG7)."""
 
     def test_a_reserve_card_has_the_saving_the_fit_and_the_days_hours(self, scene: Scene) -> None:
         box = scene.stock(price_override_lbp=700_000)
@@ -245,7 +245,7 @@ class TestWhatTheScreenShows:
             "hours_on_pickup_day": "08:00-21:00",
             "travel": None,
         }
-        # B#31: the dollars as the website rounds them, one decimal.
+        # The dollars as the website rounds them, one decimal.
         assert card["screen_lines"] == [
             ["AUGMENTIN 1G x 2", "1,400,000 LBP (about $15.6)"],
             ["CONCOR 5MG x 1", "500,000 LBP (about $5.6)"],
@@ -291,7 +291,7 @@ class TestWhatTheScreenShows:
         ]
 
     def test_the_trip_is_stored_as_minutes_for_the_website_to_word(self, scene: Scene) -> None:
-        """A#37: the website writes "1 h 15 min by car" and leaves out a 6-hour walk."""
+        """The website writes "1 h 15 min by car" and leaves out a 6-hour walk."""
         scene.routing.minutes = 75
         box = scene.stock(price_override_lbp=700_000)
         scene.tool("find_options", product_ids=[scene.augmentin])
@@ -308,7 +308,8 @@ class TestWhatTheScreenShows:
     def test_a_start_sourcing_card_names_the_strength_and_rounds_the_dollars(
         self, scene: Scene
     ) -> None:
-        """B#31, and the strength the client asked for when the Ministry's name lacks it."""
+        """The dollars to one decimal, and the strength the client asked for when the
+        Ministry's name lacks it."""
         bare = scene.world.make.product(moph_name="CONCOR", search_name="concor", dosage_text="5mg")
 
         scene.tool(

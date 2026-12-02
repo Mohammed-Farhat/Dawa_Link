@@ -1,4 +1,4 @@
-"""Watches, matching and offers (docs/04 SM-7, R-PRI, R-W, O7, O9 to O11; ADR-003)."""
+"""Watches, matching and offers (docs/rules.md SM-7, R-PRI, R-W, O7, O9 to O11; ADR-003)."""
 
 import uuid
 from dataclasses import dataclass
@@ -286,7 +286,7 @@ class TestWhichBoxIsOffered:
         assert [o.inventory_item_id for o in market.offers(claim)] == [cheap]
 
     def test_another_brand_is_never_offered(self, market: Market) -> None:
-        """R-C10 (BLD-D17): nothing is held for a client that a pharmacist hasn't agreed to."""
+        """R-C10: nothing is held for a client that a pharmacist hasn't agreed to."""
         claim = market.watch()
         market.stock(1, product_id=market.other_brand)
 
@@ -525,7 +525,7 @@ class TestWhereOffersAreAnnounced:
 
 
 class TestTheSameNameInAnotherBoxSize:
-    """R-C10, the owner's rule: same name, same medicine. The Ministry lists a box of 30
+    """R-C10: same name, same medicine. The Ministry lists a box of 30
     and a box of 100 on two rows; a client waiting for one is offered the other."""
 
     @staticmethod

@@ -1,4 +1,4 @@
-"""A client's reservations: the list, the pickup ticket, cancelling (docs/06 §6.3)."""
+"""A client's reservations: the list, the pickup ticket, cancelling (docs/api.md §6.3)."""
 
 import uuid
 from typing import Annotated, Literal
@@ -55,7 +55,7 @@ def list_reservations(
 
 
 def _own(tx: Tx, client_id: uuid.UUID, reservation_id: uuid.UUID) -> Order:
-    """The client's own reservation. Someone else's doesn't exist for them (docs/06 §2.2)."""
+    """The client's own reservation. Someone else's doesn't exist for them (docs/api.md §2.2)."""
     order = tx.session.get(Order, reservation_id)
     if order is None or order.client_id != client_id or order.state not in _SHOWN:
         raise ServiceError(Code.NOT_FOUND, "Unknown reservation.")
@@ -102,7 +102,7 @@ def contest_no_show(reservation_id: uuid.UUID, caller: AsClient, work: DoWork) -
             summary=summary,
             conversation_id=orders.conversation_of(tx, order),
             actor=Actor.CLIENT,
-            # The case shows this reservation and its trip, and how they ended (B#61).
+            # The case shows this reservation and its trip, and how they ended.
             contested_order=order.id,
         )
         return present.reservations(tx, [order])[0]

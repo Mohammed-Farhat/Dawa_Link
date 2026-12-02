@@ -1,4 +1,4 @@
-"""Keeping a need in step with its orders (docs/04 SM-7, SM-8, R-RQ7, R-W3, R-W4).
+"""Keeping a need in step with its orders (docs/rules.md SM-7, SM-8, R-RQ7, R-W3, R-W4).
 
 A **need** is a claim (a watch, or a waiting request item) and, inside a request, the
 request item itself. Orders change; this module makes the need follow:
@@ -107,7 +107,7 @@ def _reopen_request(tx: Tx, order: Order, units: int, actor: Actor) -> SourcingR
     (R-RQ11), and never reopens the request.
 
     Returns the request if it opened again. The caller says so in its thread, once every
-    request row is locked: the conversation comes last in the lock order (docs/05 §6).
+    request row is locked: the conversation comes last in the lock order (docs/database.md §6).
     """
     if order.request_item_id is None:
         return None
@@ -177,9 +177,9 @@ def on_own_cards(
     """The units of a request item that sit on a card its client can still tap, box by
     box (R-PRI5).
 
-    Seen in the scenario evaluation (2026-11-24): a client wanted 3 boxes and a shelf had
-    2. The agent showed a card for the 2 and started waiting for the item; the claim
-    counted all 3 as missing, took the 2 as an offer, and the card's tap was refused.
+    The case it is for: a client wants 3 boxes and a shelf has 2. The agent shows a card
+    for the 2 and starts waiting for the item; counting all 3 as missing, the claim would
+    take the 2 as an offer, and the card's tap would be refused.
 
     Only a card made for this very item counts, never a watch's, and a line counts only
     as far as its box still has units: a card stays open after its box is gone, and the

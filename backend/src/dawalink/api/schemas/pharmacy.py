@@ -1,5 +1,5 @@
-"""What a pharmacy sees (docs/06 §6.9). **Never anything about a client**: an order
-number, a product, units, a price and times (INV-9, docs/03 §2.5)."""
+"""What a pharmacy sees (docs/api.md §6.9). **Never anything about a client**: an order
+number, a product, units, a price and times (INV-9, docs/user_flows.md §2.5)."""
 
 import uuid
 from datetime import date, datetime
@@ -73,7 +73,7 @@ class SettingsChange(In):
 
     pickup_days: int | None = Field(default=None, ge=1, le=3)
     # When its boxes are listed by themselves: at this many days left or fewer, one of
-    # `auto_list_choices`. 0: never by themselves (docs/04 N-54).
+    # `auto_list_choices`. 0: never by themselves (docs/rules.md N-54).
     auto_list_days: int | None = Field(default=None, ge=0, le=180)
     phone: str | None = Field(default=None, min_length=1, max_length=30)
     address: str | None = Field(default=None, min_length=1, max_length=300)

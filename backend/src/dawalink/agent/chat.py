@@ -1,15 +1,16 @@
-"""A message typed by a person, on its way into a conversation (docs/06 §6.6, docs/07 §7.1).
+"""A message typed by a person, on its way into a conversation (docs/api.md §6.6, docs/agent.md
+§7.1).
 
 The message is stored **after** its personal details are removed, and only then can a
 turn read it: nothing unredacted ever sits in the conversation or reaches the model
 (INV-10). In a chat the caller then runs the turn at once; in a request's thread the
 worker runs it.
 
-An admin's reply to an escalated client comes in through here too, with one difference
-decided by the owner (2026-11-16, Q46): **it is stored as typed**, because a person may
-need to give a phone number. So it is the one kind of message that is cleaned **when it
-is read for the model** instead (`agent/context.py`), and when a copy of it is kept with
-a reported answer (`services/answer_reports.py`). The model sees no personal detail
+An admin's reply to an escalated client comes in through here too, with one difference:
+**it is stored as typed**, because a person may need to give a phone number. So it is the
+one kind of message that is cleaned **when it is read for the model** instead
+(`agent/context.py`), and when a copy of it is kept with a reported answer
+(`services/answer_reports.py`). The model sees no personal detail
 from it, as from any message.
 """
 

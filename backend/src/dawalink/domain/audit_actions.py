@@ -1,4 +1,5 @@
-"""Every kind of event the audit log holds, by its stored code (docs/04 INV-13; docs/03 AS-11).
+"""Every kind of event the audit log holds, by its stored code (docs/rules.md INV-13;
+docs/user_flows.md AS-11).
 
 The code is what is stored (`audit_events.action`) and what other code reads back
 (`services/health.py`, `services/requests.py`, `services/pharmacy_profile.py`): it never

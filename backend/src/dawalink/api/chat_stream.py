@@ -1,11 +1,11 @@
-"""A chat message's answer, as a short stream of events (docs/06 §6.6.1).
+"""A chat message's answer, as a short stream of events (docs/api.md §6.6.1).
 
 The agent's turn runs **on its own thread, not inside the response**. If the client's
 connection drops, the turn carries on, its reply is saved, and the next poll returns it.
 The stream only reports what that thread does: progress lines, then the complete reply
 once it has passed every check. Nothing is sent word by word (API-D6).
 
-**An open stream holds no thread while it waits** (A#6). The stream is read on the event
+**An open stream holds no thread while it waits.** The stream is read on the event
 loop, and the turn's thread wakes it when it has something to say. A stream that held a
 thread would take one of the threads every other endpoint shares: about 40 chats at once
 would leave none for the load balancer's health check, and the API task would be replaced.
@@ -34,7 +34,7 @@ from dawalink.services.errors import Code
 
 log = structlog.get_logger(__name__)
 
-# What a turn that didn't answer becomes for the website (docs/06 §3.2).
+# What a turn that didn't answer becomes for the website (docs/api.md §3.2).
 REFUSALS: dict[Status, tuple[Code, str]] = {
     Status.BUSY: (Code.CONVERSATION_BUSY, "One moment…"),
     Status.UNAVAILABLE: (
@@ -54,7 +54,7 @@ class TurnPool:
 
     A turn never waits in a queue for a free thread: while its stream waited, the client
     would see nothing at all. When every thread is taken, a new message is refused as
-    busy before it is stored (A#6), and the page sends it again after `BUSY_RETRY_MS`.
+    busy before it is stored, and the page sends it again after `BUSY_RETRY_MS`.
     """
 
     def __init__(self, size: int) -> None:

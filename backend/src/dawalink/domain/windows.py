@@ -1,4 +1,4 @@
-"""Request hours, search windows and offer times (docs/04 R-T3, R-T6, R-T8)."""
+"""Request hours, search windows and offer times (docs/rules.md R-T3, R-T6, R-T8)."""
 
 from datetime import datetime, timedelta
 

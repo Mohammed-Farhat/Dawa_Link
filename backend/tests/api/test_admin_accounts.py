@@ -1,4 +1,4 @@
-"""The admin's console, second half (docs/03 AS-4, AS-5, AS-7, AS-9, AS-10; slice 7f):
+"""The admin's console (docs/user_flows.md AS-4, AS-5, AS-7, AS-9, AS-10):
 suspending a pharmacy or a client with everything that follows, a client's contact
 details, the no-show contest, abuse flags, the catalog and the health numbers.
 """
@@ -107,7 +107,7 @@ class TestAPharmacysActivity:
     def test_the_admin_sees_its_listings_its_last_stock_change_and_what_was_not_available(
         self, api: Api, shop: Shop, admin: dict[str, str]
     ) -> None:
-        """AS-4; docs/10 RR-2, RR-11: a pharmacy that lists boxes it doesn't have shows
+        """AS-4; docs/threat_model.md RR-2, RR-11: a pharmacy that lists boxes it doesn't have shows
         up as a high share of [Not available]."""
         http = api.http()
         counter = "/api/v1/pharmacy/reservations"
@@ -244,8 +244,8 @@ class TestClients:
     def test_a_clients_page_lists_what_they_reserved_and_how_each_ended(
         self, api: Api, shop: Shop, admin: dict[str, str]
     ) -> None:
-        """The owner, 2026-11-19: an admin sees what a client has. By an ID: the name
-        stays behind the audited view."""
+        """An admin sees what a client has. By an ID: the name stays behind the audited
+        view."""
         http = api.http()
         login = api.token(shop.client)
         counter = "/api/v1/pharmacy/reservations"
@@ -341,7 +341,7 @@ class TestClients:
         unknown = http.get(f"{ADMIN}/clients?having=everything", headers=admin)
 
         assert ids("reservation") == [str(shop.client)]
-        # "Who picked up the order" (the owner): the same client, by what they collected.
+        # "Who picked up the order": the same client, by what they collected.
         assert ids("picked_up") == [str(shop.client)]
         assert ids("request") == [str(asking)]
         assert ids("look") == [str(flagged)]
@@ -563,7 +563,7 @@ class TestContestingANoShow:
     def test_a_case_shows_its_own_missed_pickup_and_how_it_ended(
         self, api: Api, shop: Shop, admin: dict[str, str]
     ) -> None:
-        """B#61: the block follows the case, not the client. A case of another kind has
+        """The block follows the case, not the client. A case of another kind has
         none, and a closed contest says whether it was cleared."""
         http = api.http()
         login = api.token(shop.client)
@@ -772,7 +772,7 @@ class TestAbuseFlags:
     def test_suspending_from_the_clients_page_closes_their_flags(
         self, api: Api, shop: Shop, admin: dict[str, str]
     ) -> None:
-        """B#58: whichever button suspended them, a suspended client no longer needs a
+        """Whichever button suspended them, a suspended client no longer needs a
         look, and each flag says it was handled by the suspension."""
         http = api.http()
         shop.no_show()
@@ -880,7 +880,7 @@ class TestCatalogAndHealth:
     def test_an_admin_locked_out_or_over_the_contact_limit_is_an_alert_for_the_others(
         self, api: Api, shop: Shop, admin: dict[str, str]
     ) -> None:
-        """R-AL, R-AU6, docs/10 RR-5: both are about an admin's own login, so the other
+        """R-AL, R-AU6, docs/threat_model.md RR-5: both are about an admin's own login, so the other
         admins must see them without reading the audit log."""
         http = api.http()
         api.world.make.user("admin", email="other@example.com", totp_secret=b"not-a-real-secret")
@@ -924,7 +924,8 @@ class TestCatalogAndHealth:
     def test_what_the_daily_run_found_is_an_alert(
         self, api: Api, shop: Shop, admin: dict[str, str]
     ) -> None:
-        """docs/09 FO-3, FO-4: a count that is off, and a purge that failed two days running."""
+        """docs/failure_matrix.md FO-3, FO-4: a count that is off, and a purge that failed two days
+        running."""
         http = api.http()
         tasks = api.world.clock_tasks()
         tasks.run_daily_tasks()

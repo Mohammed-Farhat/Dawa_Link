@@ -1,4 +1,4 @@
-"""Per-minute limits, counted in memory (docs/06 §4, docs/10 RR-8).
+"""Per-minute limits, counted in memory (docs/api.md §4, docs/threat_model.md RR-8).
 
 One API process serves everyone, so a dictionary is enough. The counters start again when
 the process restarts: the limits that must survive that (failed logins, sign-ups, the

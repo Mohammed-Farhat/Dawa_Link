@@ -1,10 +1,7 @@
-"""Accounts and logins (docs/04 R-AU, SM-2; docs/06 §2.1, §6.1; docs/10).
+"""Accounts and logins (docs/rules.md R-AU, SM-2; docs/api.md §2.1, §6.1; docs/threat_model.md).
 
 **This is the one module that knows how a login works**: passwords, email confirmation,
 sessions and the admins' second factor. Nothing else hashes a password or reads a token.
-That keeps the later switch to Cognito small (docs/12 §10): Cognito will take over the
-passwords, the confirmation emails and the second factor, and our own session token
-stays.
 
 Every limit here is counted in **real time** (`tx.real_now`), never on the demo clock:
 moving the demo clock must not log anyone out or lift a lock.
@@ -102,9 +99,8 @@ class LoggedIn:
 # --- Passwords --------------------------------------------------------------------------
 
 
-# R-AU1 (the owner, 2026-11-18): what a password must hold, in the order the form lists
-# it. Letters and symbols are the plain ASCII ones, which is also what Cognito counts
-# (docs/12 §10), so the rule can move there unchanged.
+# R-AU1: what a password must hold, in the order the form lists it. Letters and symbols
+# are the plain ASCII ones.
 PASSWORD_PARTS: dict[str, Callable[[str], bool]] = {
     "length": lambda password: len(password) >= PASSWORD_MIN_CHARS,
     "capital": lambda password: any(c in string.ascii_uppercase for c in password),
@@ -142,7 +138,7 @@ def check_strength(password: str) -> None:
 
 class NoSlotFree(Exception):
     """No slot for a password's hash came free in time. Nothing was counted or changed:
-    the caller answers "try again shortly" (docs/09 FX-12's answer)."""
+    the caller answers "try again shortly" (docs/failure_matrix.md FX-12's answer)."""
 
 
 @contextmanager
@@ -191,7 +187,7 @@ def _digest(token: str) -> bytes:
 
 def address_hash(secret_key: str, address: str) -> bytes:
     """The network address of a sign-up, hashed with our secret: enough to count sign-ups
-    from one network, and not reversible (docs/05 `users.signup_ip_hash`)."""
+    from one network, and not reversible (docs/database.md `users.signup_ip_hash`)."""
     return hmac.new(secret_key.encode(), address.encode(), hashlib.sha256).digest()
 
 
@@ -366,7 +362,7 @@ def register_client(
 
 def _lock_account_of(tx: Tx, email: str) -> User | None:
     """The account of this email, locked in the global order: a client's profile first,
-    then the user's row (docs/05 §6), as a deletion and a confirmation link lock them.
+    then the user's row (docs/database.md §6), as a deletion and a confirmation link lock them.
     Locking the user's row first could deadlock with a deletion of an unconfirmed client.
 
     The id is read without a lock, then the rows are locked and the email read again: an
@@ -535,8 +531,8 @@ def new_verification_token(tx: Tx, user_id: uuid.UUID) -> str:
 
 
 def verify_email(tx: Tx, token: str) -> None:
-    """Following the link confirms the address, and **logs nobody in** (R-AU4; the owner,
-    2026-11-22). The person then logs in with their password.
+    """Following the link confirms the address, and **logs nobody in** (R-AU4). The
+    person then logs in with their password.
 
     Why no login: the password of an unconfirmed account may be someone else's. A
     stranger who signs up with the owner's address after the owner did replaces the
@@ -561,7 +557,7 @@ def verify_email(tx: Tx, token: str) -> None:
     owner = tx.session.execute(by_hash.with_only_columns(EmailVerificationToken.user_id)).scalar()
     if owner is None:
         raise ServiceError(Code.TOKEN_INVALID, "This link is no longer valid. Ask for a new one.")
-    # A client's profile is the first lock (docs/05 §6), as in a deletion, which locks it
+    # A client's profile is the first lock (docs/database.md §6), as in a deletion, which locks it
     # and then the user's row: the other order could deadlock with it.
     profile = tx.session.execute(
         select(ClientProfile)
@@ -668,7 +664,7 @@ class FailedLoginsOfNobody:
 
     Without it the lock itself says who has an account: after five wrong passwords a real
     email answers `ACCOUNT_LOCKED`, while an email nobody has would answer
-    `INVALID_CREDENTIALS` for ever (docs/10 TH-3, TM-D7).
+    `INVALID_CREDENTIALS` for ever (docs/threat_model.md TH-3, TM-D7).
 
     Kept in memory, under a hash of the email: there is no row to count on, and nothing
     here has to outlive a restart. The API keeps one for its whole life.
@@ -752,7 +748,7 @@ def login(
     step: int | None = None
     known = _password_matches(user.password_hash, password)
     if known and user.role == UserRole.ADMIN.value:
-        # A wrong or missing code looks exactly like a wrong password (docs/06 §2.1).
+        # A wrong or missing code looks exactly like a wrong password (docs/api.md §2.1).
         step = _totp_step(user, totp_code, secret_key, tx.real_now)
         known = step is not None
     if not known:
@@ -792,7 +788,7 @@ def logout(tx: Tx, session_id: uuid.UUID) -> None:
 def revoke_sessions(tx: Tx, user_id: uuid.UUID, *, keep: uuid.UUID | None = None) -> None:
     """Every login of this user ends now (a suspension, a new password, a sign-up that
     replaces an unconfirmed one, a confirmed address). Its links end too: a confirmation
-    link confirms the address of whoever set the password (docs/10 TH-2), and a reset
+    link confirms the address of whoever set the password (docs/threat_model.md TH-2), and a reset
     link is a new password in one form (R-AU9)."""
     statement = (
         update(Session)
@@ -884,8 +880,7 @@ def _actor_of(user: User) -> str:
 
 # --- A forgotten password (R-AU9) -------------------------------------------------------
 #
-# Kept to these functions and one pair of routes, so that it can be rebuilt on Cognito's
-# own "forgot password" flow (docs/12 §10).
+# Kept to these functions and one pair of routes.
 
 _LINK_GONE = "This link is no longer valid. Ask for a new one."
 

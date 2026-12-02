@@ -3,13 +3,13 @@ import { AlertIcon, CheckIcon, PrescriptionIcon } from '../../../components/icon
 import { aboutUsd, calendarDate, lbp, plainAmount } from '../../../format'
 import { strings } from '../../../strings/en'
 
-// The same facts, in the same order, wherever an offer is shown (docs/11 §4):
+// The same facts, in the same order, wherever an offer is shown (docs/ui_design.md §4):
 // how far, opening hours, whether the box lasts, the prescription, the price and what
 // is saved.
 
 type Listing = Schemas['Listing']
 
-/** The price, about how much in dollars, and the saving in yellow (docs/11 §4). */
+/** The price, about how much in dollars, and the saving in yellow (docs/ui_design.md §4). */
 export function PriceBlock({
   price,
   saving,
@@ -38,7 +38,7 @@ export function FitBadge({ listing, daysOfUse }: { listing: Listing; daysOfUse: 
 }
 
 /**
- * The same line for any box: a search's, an assistant's card's, an offer's (B#5).
+ * The same line for any box: a search's, an assistant's card's, an offer's.
  * `fits` null, or no days said: the expiry date, to check. False: it doesn't last.
  */
 export function Fit({

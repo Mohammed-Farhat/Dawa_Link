@@ -16,12 +16,12 @@ function refusalWords(failure: Failure, now: string): { tone: 'green' | 'red' | 
   // Already asked: that is what the client wanted.
   if (code === 'WATCH_EXISTS') return { tone: 'green', text: s.already }
   if (code === 'LIMIT_WATCHES') return { tone: 'amber', text: s.tooMany }
-  // Outside request hours, when they open again, by the server's clock (B#37).
+  // Outside request hours, when they open again, by the server's clock.
   return { tone: code === 'OUTSIDE_REQUEST_HOURS' ? 'amber' : 'red', text: failureMessage(failure, { now }) }
 }
 
 /**
- * [Notify me] on a search that found nothing (docs/03 CS-6): DawaLink watches for the
+ * [Notify me] on a search that found nothing (docs/user_flows.md CS-6): DawaLink watches for the
  * medicine for the next 6 hours and offers the first box that appears. A price limit
  * is optional. The place is the search's own, sent in the body and kept nowhere here.
  *
@@ -52,7 +52,7 @@ export function NotifyMe({ productId, now }: { productId: string; now: string })
         }),
       )
       // "until tomorrow 01:30" from the server's clock when it answered: never the
-      // device's, which the demo clock may be ahead of (B#39).
+      // device's, which the demo clock may be ahead of.
       setSaid({ tone: 'green', text: s.watching(dayClockInSentence(made.ends_at, made.server_now)) })
       setOpen(false)
       void queryClient.invalidateQueries({ queryKey: ['watches'] })

@@ -1,4 +1,5 @@
-"""The one error format and its stable codes (docs/06 §3). Codes are added with their features."""
+"""The one error format and its stable codes (docs/api.md §3). Codes are added with their
+features."""
 
 from collections.abc import Mapping
 from enum import StrEnum
@@ -50,7 +51,7 @@ HTTP_STATUS: Mapping[ErrorCode, int] = {
     ErrorCode.SERVICE_UNAVAILABLE: 503,
 }
 
-# The HTTP status of each refusal by a rule (docs/06 §3.2). Anything not listed is 409:
+# The HTTP status of each refusal by a rule (docs/api.md §3.2). Anything not listed is 409:
 # "not now, not like this", the most common kind. A test compares every status with the
 # catalog table of that document, in both directions.
 _SERVICE_STATUS: Mapping[Code, int] = {
@@ -85,7 +86,7 @@ def service_status(code: Code) -> int:
     return _SERVICE_STATUS.get(code, 409)
 
 
-# Plain English, safe to show. The website shows its own wording per code (docs/11 §7).
+# Plain English, safe to show. The website shows its own wording per code (docs/ui_design.md §7).
 DEFAULT_MESSAGE: Mapping[ErrorCode, str] = {
     ErrorCode.VALIDATION_ERROR: "Some fields are missing or invalid.",
     ErrorCode.UNAUTHENTICATED: "Please log in.",
@@ -121,7 +122,7 @@ class ApiError(Exception):
 def error_body(
     code: str, message: str, request_id: str, details: Mapping[str, Any] | None = None
 ) -> dict[str, Any]:
-    """The one error format (docs/06 §3.1), also sent inside the chat stream."""
+    """The one error format (docs/api.md §3.1), also sent inside the chat stream."""
     return {
         "error": {
             "code": code,
@@ -148,7 +149,7 @@ def error_response(
 
 
 def _retry_after(details: Mapping[str, Any]) -> dict[str, str]:
-    """`Retry-After` for the refusals that end by themselves (docs/06 §3.2)."""
+    """`Retry-After` for the refusals that end by themselves (docs/api.md §3.2)."""
     seconds = details.get("retry_after_s") or details.get("retry_after")
     return {"Retry-After": str(int(seconds))} if isinstance(seconds, int | float) else {}
 
@@ -206,7 +207,7 @@ async def _on_http_error(request: Request, error: Exception) -> JSONResponse:
     code = by_status.get(error.status_code)
     if error.status_code == 400:
         # The framework's own answer to a body it can't even read as text (bytes that are
-        # not UTF-8). It used to end as a server error; found by `tests/api/test_fuzz.py`.
+        # not UTF-8): a validation error, never a server error (`tests/api/test_fuzz.py`).
         return error_response(
             ErrorCode.VALIDATION_ERROR,
             request_id_of(request),

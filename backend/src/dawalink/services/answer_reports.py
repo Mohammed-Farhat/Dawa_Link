@@ -1,5 +1,5 @@
-"""A reply a client marked as wrong, and what an admin does with it (docs/04 SM-10;
-docs/03 CS-9, AS-8).
+"""A reply a client marked as wrong, and what an admin does with it (docs/rules.md SM-10;
+docs/user_flows.md CS-9, AS-8).
 
 The thumbs-down keeps **a copy** of the reply and of the few messages before it. The
 copy outlives the chat, which is deleted after 30 days (DB-D9), and it holds no personal
@@ -8,7 +8,7 @@ reply (stored as typed) is cleaned when it is copied, and the client's comment h
 removed by the caller before it comes here.
 
 A confirmed report can be added to the regression cases: the export is what the team
-turns into tests (docs/08 §5, A-D6).
+turns into tests (eval/history/README.md §5, A-D6).
 """
 
 import uuid
@@ -291,7 +291,8 @@ def confirm(
 
 def regression_cases(tx: Tx) -> list[dict[str, Any]]:
     """The confirmed reports that were added to the regression set, oldest first: what
-    the team copies into `tests/regression/` or the regression dataset (docs/08 §5)."""
+    the team copies into `tests/regression/` or the regression dataset (eval/history/README.md
+    §5)."""
     rows = tx.session.execute(
         select(AnswerReport)
         .where(

@@ -1,7 +1,7 @@
-"""Pickup days and deadlines (docs/04 R-T4, R-F3, R-F6, N-6, N-42, N-49).
+"""Pickup days and deadlines (docs/rules.md R-T4, R-F3, R-F6, N-6, N-42, N-49).
 
 There is one set of pickup days, and every part of the app uses it: the search page, the
-reserve screen and the agent's tools (decision log BLD-D1).
+reserve screen and the agent's tools.
 """
 
 from dataclasses import dataclass

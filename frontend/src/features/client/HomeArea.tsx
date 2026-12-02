@@ -28,8 +28,8 @@ function usePlaces(districtId: string) {
 
 /**
  * Where a client lives, as three lists that follow each other: the governorate, its
- * districts, and the towns of the district (decision log BLD-D40). A choice above empties
- * the ones under it: a town belongs to its district.
+ * districts, and the towns of the district. A choice above empties the ones under it: a
+ * town belongs to its district.
  */
 export function HomeArea({
   value,

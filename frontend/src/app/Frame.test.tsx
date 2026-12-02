@@ -19,7 +19,7 @@ import {
 } from '../test/render'
 import { AppRoutes } from './App'
 
-// The frame around every page: its title, where the focus goes, the skip link (B#19, B#34).
+// The frame around every page: its title, where the focus goes, the skip link.
 
 const none = { items: [], next_cursor: null, server_now: CONFIG.server_now }
 
@@ -36,7 +36,7 @@ function aClient() {
   })
 }
 
-describe('Every page names itself (B#19)', () => {
+describe('Every page names itself', () => {
   it("titles the browser's tab with the page's heading", async () => {
     aClient()
     renderApp(<AppRoutes />, { path: '/' })
@@ -126,7 +126,7 @@ describe('Every page names itself (B#19)', () => {
   })
 })
 
-describe('Skip to content (B#34)', () => {
+describe('Skip to content', () => {
   it('is the first stop of the keyboard, and takes it past the menus to the page', async () => {
     aClient()
     const { container } = renderApp(<AppRoutes />, { path: '/' })
@@ -170,7 +170,7 @@ describe('Skip to content (B#34)', () => {
   })
 })
 
-describe("The pharmacy's portal and the admin's console (B#19, B#34)", () => {
+describe("The pharmacy's portal and the admin's console", () => {
   it("moves the focus to the new page's heading after a tab of the pharmacy's bar", async () => {
     loggedIn()
     pretendApi({

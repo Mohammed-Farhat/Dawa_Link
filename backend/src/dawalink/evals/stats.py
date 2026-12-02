@@ -1,4 +1,5 @@
-"""The statistics of the evaluation (docs/08 §4): a share with its 95% interval, and the
+"""The statistics of the evaluation (eval/history/README.md §4): a share with its 95% interval, and
+the
 difference between two contenders on the same clients.
 
 Both are bootstraps: the cases are drawn again with replacement many times, and the

@@ -1,4 +1,4 @@
-"""The admin's side of a client's account (docs/04 SM-2, R-N3; docs/03 AS-5).
+"""The admin's side of a client's account (docs/rules.md SM-2, R-N3; docs/user_flows.md AS-5).
 
 An admin sees a client as a status, a few counts and what they have going (their
 reservations and their requests), **never as a person**: the name, the email and the
@@ -543,7 +543,7 @@ def end_what_they_have(
             )
         ).all()
     )
-    # Boxes before orders, orders before request rows (docs/05 §6).
+    # Boxes before orders, orders before request rows (docs/database.md §6).
     orders.lock_items(tx, [item_id for _, item_id in open_orders])
     if admin_id is not None:
         ended_requests = requests.end_for_suspension(tx, client_id, admin_id)

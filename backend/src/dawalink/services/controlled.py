@@ -1,4 +1,5 @@
-"""A medicine that became controlled after a catalog import (docs/04 R-C6; docs/09 FR-24).
+"""A medicine that became controlled after a catalog import (docs/rules.md R-C6;
+docs/failure_matrix.md FR-24).
 
 Listings are already hidden: visibility reads the product's flag. What is left is what
 was open for that medicine: orders are cancelled by the system, waiting claims end, and

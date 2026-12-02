@@ -1,7 +1,7 @@
 """The turns the worker runs, and what keeps the agent within bounds.
 
-Docs/04 SM-12, R-AG4, R-AS, N-38, N-46, R-RQ10; docs/07 §8, §9; docs/09 FA-17 to FA-20,
-FX-1, FX-4, FX-6.
+docs/rules.md SM-12, R-AG4, R-AS, N-38, N-46, R-RQ10; docs/agent.md §8, §9;
+docs/failure_matrix.md FA-17 to FA-20, FX-1, FX-4, FX-6.
 """
 
 import uuid
@@ -273,7 +273,8 @@ class TestBudgetsAndTheBreaker:
         assert after.status is Status.DONE
 
     def test_a_model_that_declines_again_and_again_does_not_open_it(self, scene: Scene) -> None:
-        """docs/10 TH-56: the breaker is for a provider that is down. A message the model
+        """docs/threat_model.md TH-56: the breaker is for a provider that is down. A message the
+        model
         won't answer is that message's business: someone who sends five of them must not
         switch the assistant off for everybody else."""
         for _ in range(5):
@@ -320,7 +321,7 @@ class RecordingTracer:
 
 class TestTracing:
     def test_a_turn_is_one_trace_with_a_span_per_step(self, scene: Scene) -> None:
-        """docs/07 §9.1, AG-D14."""
+        """docs/agent.md §9.1, AG-D14."""
         tracer = RecordingTracer()
 
         result = scene.turn(
@@ -384,7 +385,7 @@ class TestAClientsMessage:
         assert scene.messages()[-1].text_redacted == "ana [name], e7kine 3a [phone] aw [email]"
 
     def test_the_same_message_sent_twice_is_stored_once(self, scene: Scene) -> None:
-        """docs/06 §6.6."""
+        """docs/api.md §6.6."""
         sent = uuid.uuid4()
 
         first = self.post(scene, "hello", client_message_id=sent)

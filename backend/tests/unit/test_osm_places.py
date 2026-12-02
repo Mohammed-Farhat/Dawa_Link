@@ -1,4 +1,4 @@
-"""Joining OpenStreetMap's places with our hand-written areas (R-S2, BLD-D15).
+"""Joining OpenStreetMap's places with our hand-written areas (R-S2).
 
 Every place here is invented: the tests don't depend on what the map says today.
 """

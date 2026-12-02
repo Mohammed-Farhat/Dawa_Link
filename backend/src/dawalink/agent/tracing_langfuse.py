@@ -1,4 +1,4 @@
-"""Sending a turn's trace to Langfuse (docs/07 §9.1; docs/10 §4.3).
+"""Sending a turn's trace to Langfuse (docs/agent.md §9.1; docs/threat_model.md §4.3).
 
 The trace is sent once, when the turn is over: an `agent_turn` with one child per step
 (each model call, each tool call, the guards, the save). Langfuse's client batches and
@@ -12,10 +12,10 @@ when it is recorded, not when it happened. The latencies used for the metrics co
 removes email, phone and coordinate patterns once more before anything leaves (TM-D9).
 
 **Only our own steps are sent.** Langfuse's client listens to every library that reports
-through OpenTelemetry, and Anthropic's library does: seen on the first real run
-(2026-11-14), each model call also arrived as a separate `anthropic.messages.create`
-entry. It held token counts and no text, but it counted every call's cost twice and it
-was nothing we had chosen to send. `should_export_span` keeps to what `send` builds.
+through OpenTelemetry, and Anthropic's library does: each model call would also arrive
+as a separate `anthropic.messages.create` entry. It holds token counts and no text, but it
+counts every call's cost twice and it is nothing we chose to send. `should_export_span`
+keeps to what `send` builds.
 """
 
 from typing import Any

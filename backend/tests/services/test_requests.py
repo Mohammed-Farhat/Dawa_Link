@@ -1,4 +1,4 @@
-"""Sourcing requests: from [Start sourcing] to closing (docs/04 SM-8, R-RQ, ADR-002)."""
+"""Sourcing requests: from [Start sourcing] to closing (docs/rules.md SM-8, R-RQ, ADR-002)."""
 
 import json
 import re
@@ -409,7 +409,7 @@ class TestThePlanCard:
     def test_another_brand_serves_an_item_only_if_the_client_agreed_to_other_brands(
         self, case: Case, world: World
     ) -> None:
-        """G4. Since BLD-D17 the agent makes this card only when the client asks for the brand."""
+        """The agent makes this card only when the client asks for the brand."""
         key = "bisoprolol=5mg | tablet | C07AB07"
         brand = world.make.product(equivalence_key=key)
         generic = world.make.product(equivalence_key=key)
@@ -483,7 +483,7 @@ class TestWaitingForStock:
     def test_the_agent_can_start_waiting_after_20h_while_the_request_is_open(
         self, case: Case, world: World
     ) -> None:
-        """R-W1, BLD-D6: a request started at 19:00 searches until 01:00. At 21:00 the
+        """R-W1: a request started at 19:00 searches until 01:00. At 21:00 the
         agent may still start waiting for one of its medicines; a new watch may not start.
         """
         world.later(hours=9)
@@ -583,7 +583,7 @@ class TestWaitingForStock:
 
 
 class TestABoxLostAfterTheRequestClosed:
-    """R-RQ12 (the owner, 2026-11-15): a request closes as soon as everything is reserved.
+    """R-RQ12: a request closes as soon as everything is reserved.
     If a box is then lost at the pharmacy, the request opens again while its six hours run."""
 
     def closed(self, case: Case, units: int = 1) -> tuple[uuid.UUID, Any]:
@@ -930,7 +930,7 @@ class TestChangingConstraints:
     def test_agreeing_to_other_brands_never_makes_a_request_wait_for_one(
         self, case: Case, world: World
     ) -> None:
-        """R-C10 (BLD-D17): the request shows other brands; it holds only the medicine itself."""
+        """R-C10: the request shows other brands; it holds only the medicine itself."""
         key = "bisoprolol=5mg | tablet | C07AB07"
         with world.as_owner():
             world.connection.exec_driver_sql(
@@ -1008,7 +1008,7 @@ class TestTheSameNameInAnotherBoxSize:
     def test_the_other_box_size_serves_the_item_without_asking_about_other_brands(
         self, case: Case, world: World
     ) -> None:
-        """R-C10, the owner's Q38: the request names the box of 100, a pharmacy has the
+        """R-C10: the request names the box of 100, a pharmacy has the
         box of 30 of the same name. The tap on the plan's card reserves it."""
         key = "aspirin=100mg | tablet | B01AC06"
         same = {"equivalence_key": key, "moph_name": "ZASPICOT", "search_name": "zaspicot"}
@@ -1034,10 +1034,9 @@ class TestTheSameNameInAnotherBoxSize:
 
 
 class TestMoreBoxesThanOneShelfHas:
-    """R-PRI7, FR-35. Seen in the scenario evaluation (2026-11-24): a client wanted 3 boxes
-    and a shelf had 2. The agent showed a card for the 2 and started waiting for the item;
-    the claim counted all 3 as missing, took the 2 as an offer, and the card's tap was
-    refused."""
+    """R-PRI7, FR-35: a client wants 3 boxes and a shelf has 2. The agent shows a card for
+    the 2 and starts waiting for the item; a claim that counted all 3 as missing would take
+    the 2 as an offer, and the card's tap would be refused."""
 
     def watch(self, world: World, product: uuid.UUID, qty: int = 2) -> uuid.UUID:
         """Another client starts watching the medicine from the search page."""

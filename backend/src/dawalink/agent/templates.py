@@ -1,4 +1,4 @@
-"""Text written by us, never by the model (docs/07 §7.3).
+"""Text written by us, never by the model (docs/agent.md §7.3).
 
 These are sent when the model's own reply can't be used: it gave medical advice twice,
 it couldn't be reached, or the client's daily budget is used up. Each exists in English,

@@ -1,7 +1,7 @@
 """areas a client can name
 
 The `areas` table, the area a conversation's location comes from, and "area" as a third
-source of a location (decision log BLD-D14).
+source of a location.
 
 Revision ID: 7c41e9a2b6d0
 Revises: 3a8df65739a1

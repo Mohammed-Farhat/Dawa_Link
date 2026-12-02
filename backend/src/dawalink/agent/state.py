@@ -1,4 +1,4 @@
-"""The agent's working memory for one conversation: `case_state` (docs/07 §6.2).
+"""The agent's working memory for one conversation: `case_state` (docs/agent.md §6.2).
 
 A small JSON document on the conversation row. Code updates it from tool results; the
 model may change only the fields of `CaseNotes`, through its final `reply`. The client's
@@ -94,8 +94,9 @@ class CaseState(BaseModel):
     # (R-C6). Until the next search that answers something else, replies show no quick
     # replies: beside that answer they read as "take this instead" (FA-59).
     not_sold_here: bool = False
-    # Kept for conversations stored before 2026-11-23. Nothing reads it: where a client's
-    # ask for a person stands comes from the escalations table (`escalations.person_ask`).
+    # Kept so that conversations stored with it still load. Nothing reads it: where a
+    # client's ask for a person stands comes from the escalations table
+    # (`escalations.person_ask`).
     escalated: bool = False
     followups_used: int = 0
     # The newest message the last turn read. What came after it is what the next

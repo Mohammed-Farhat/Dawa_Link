@@ -99,7 +99,7 @@ describe('Who sees what', () => {
     expect(api.sent('GET', '/api/v1/conversations')).toEqual([])
   })
 
-  it("says the day's limit of emails as the day's, not as a minute (B#36)", async () => {
+  it("says the day's limit of emails as the day's, not as a minute", async () => {
     loggedIn()
     pretendApi({
       'GET /api/v1/auth/me': { ...CLIENT, email_verified: false },
@@ -185,7 +185,7 @@ describe('Signing up and logging in', () => {
     await user.type(screen.getByLabelText(s.password), 'A long enough passphrase, 1')
     // The map is the first way offered: no governorate, district or town to fill.
     expect(screen.queryByLabelText(s.governorate)).not.toBeInTheDocument()
-    // The map itself is not downloaded until the client asks for it (docs/10 §4.3).
+    // The map itself is not downloaded until the client asks for it (docs/threat_model.md §4.3).
     expect(screen.queryByRole('button', { name: 'put the pin' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: strings.where.openMap }))
     await user.click(await screen.findByRole('button', { name: 'put the pin' }))
@@ -270,7 +270,7 @@ describe('Signing up and logging in', () => {
     expect(api.sent('POST', '/api/v1/auth/verify-email')[0].body).toEqual({
       token: 'the-token-of-the-email',
     })
-    // The link logs nobody in (the owner, 2026-11-22).
+    // The link logs nobody in.
     expect(window.localStorage.getItem('dawalink.token')).toBeNull()
     expect(screen.getByRole('link', { name: strings.verify.logIn })).toHaveAttribute('href', '/login')
   })

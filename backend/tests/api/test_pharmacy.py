@@ -1,5 +1,6 @@
-"""The pharmacy's side over HTTP: the counter and early-release asks (docs/06 §6.9;
-docs/04 O2, O3, R-E6, INV-7, INV-9; docs/03 PS-3, PS-4, PS-9; docs/09 FS-4, FS-5)."""
+"""The pharmacy's side over HTTP: the counter and early-release asks (docs/api.md §6.9;
+docs/rules.md O2, O3, R-E6, INV-7, INV-9; docs/user_flows.md PS-3, PS-4, PS-9;
+docs/failure_matrix.md FS-4, FS-5)."""
 
 import uuid
 from dataclasses import dataclass
@@ -115,7 +116,8 @@ class TestTheCounter:
 
         assert (done.status_code, done.json()["state"]) == (200, "PICKED_UP")
         assert done.json()["status_text"] == "Picked up"
-        # Two tabs pressing the button: the second sees it was already done (docs/03 §2.6).
+        # Two tabs pressing the button: the second sees it was already done (docs/user_flows.md
+        # §2.6).
         assert (again.status_code, code_of(again)) == (409, "RESERVATION_NOT_ACTIVE")
         cards = counter.api.world.all(
             "SELECT cards->0->>'template' FROM chat_messages WHERE conversation_id = :id",
@@ -194,7 +196,7 @@ class TestTheCounter:
         assert numbers["new_reservations"] == 1
         assert numbers["due_today"] == 1
         assert numbers["units_reserved"] == 2
-        # Packs clients can see (B#53): 5 - 2 reserved, and 4 of another box.
+        # Packs clients can see: 5 - 2 reserved, and 4 of another box.
         assert numbers["live_listings"] == 7
         assert numbers["open_asks"] == 0
 

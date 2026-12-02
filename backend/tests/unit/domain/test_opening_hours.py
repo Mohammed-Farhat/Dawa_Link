@@ -1,4 +1,4 @@
-"""Opening hours (docs/04 R-T2)."""
+"""Opening hours (docs/rules.md R-T2)."""
 
 from datetime import date, timedelta
 

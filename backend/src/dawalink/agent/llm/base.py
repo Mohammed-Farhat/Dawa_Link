@@ -90,7 +90,7 @@ class LLMError(Exception):
 
 
 class LLMUnavailable(LLMError):
-    """A timeout, a connection error, a 429 or a 5xx (docs/09 FX-1 to FX-3)."""
+    """A timeout, a connection error, a 429 or a 5xx (docs/failure_matrix.md FX-1 to FX-3)."""
 
     retryable = True
 

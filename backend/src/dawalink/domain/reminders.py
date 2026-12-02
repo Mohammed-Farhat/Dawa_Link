@@ -1,8 +1,8 @@
-"""When a client is reminded of a reservation (docs/04 N-8, the owner, 2026-11-18).
+"""When a client is reminded of a reservation (docs/rules.md N-8).
 
 Every 12 hours while it is reserved, plus once 2 hours before the pickup deadline, and
-never in the first hour after reserving. Before, the one reminder came 4 hours before the
-deadline: a reservation made for the same evening got it a second after it was made.
+never in the first hour after reserving: a reservation made for the same evening is not
+reminded a second after it was made.
 
 Plain rules, no database. The clock check acts on the next moment stored on the order.
 """

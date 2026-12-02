@@ -8,10 +8,11 @@
     python -m dawalink.ops.chat --new --no-location "ana bel Hamra, baddi panadol"
                                                             ...in a chat with no location yet
 
-Run it from `backend/` with `uv run --env-file ../.env`. There is no website yet, so this
-is how a developer sees the agent work: every message, tap and turn goes through the
-same code the API and the worker will use, with the model named in the settings
-(`LLM_PROVIDER`, `LLM_MODEL`). It works on the development database, never in AWS.
+Run it from `backend/` with `uv run --env-file ../.env`. It shows a developer the agent at
+work without the website: every message, tap and turn goes through the same code the API
+and the worker use, with the model named in the settings (`LLM_PROVIDER`: `anthropic`,
+`openrouter` or `ollama`; `LLM_MODEL`). The demo clients are `client01` to `client40`
+(docs/demo_accounts.md). It works on the development database, never in AWS.
 """
 
 import argparse
@@ -209,7 +210,7 @@ def _tap(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("text", nargs="?", help="what the client writes")
-    parser.add_argument("--client", type=int, default=1, help="which demo client (1 to 6)")
+    parser.add_argument("--client", type=int, default=1, help="which demo client (1 to 40)")
     parser.add_argument("--new", action="store_true", help="start a new chat first")
     parser.add_argument("--request", action="store_true", help="write in the newest request")
     parser.add_argument("--tap", type=int, metavar="N", help="tap the Nth card shown")

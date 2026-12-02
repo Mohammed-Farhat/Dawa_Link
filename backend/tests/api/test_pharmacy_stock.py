@@ -1,5 +1,6 @@
-"""The pharmacy's stock over HTTP: its boxes, its prices, its stock files (docs/06 §6.9;
-docs/04 SM-3, SM-4, R-U1 to R-U5, R-PR1, INV-16; docs/03 PS-6, PS-7; docs/10 TH-34)."""
+"""The pharmacy's stock over HTTP: its boxes, its prices, its stock files (docs/api.md §6.9;
+docs/rules.md SM-3, SM-4, R-U1 to R-U5, R-PR1, INV-16; docs/user_flows.md PS-6, PS-7;
+docs/threat_model.md TH-34)."""
 
 import uuid
 from collections.abc import Iterator
@@ -128,7 +129,7 @@ class TestTheStockList:
         assert ([box["batch"] for box in rest["items"]], rest["next_cursor"]) == (["B2"], None)
 
     def test_another_pharmacys_stock_does_not_exist(self, shop: Shop) -> None:
-        """A pharmacy's full inventory is private (docs/03 §2.1)."""
+        """A pharmacy's full inventory is private (docs/user_flows.md §2.1)."""
         theirs = shop.api.world.make.item(product_id=shop.panadol)
 
         answer = shop.patch(f"/inventory/items/{theirs}", {"qty_on_hand": 0})
@@ -230,8 +231,8 @@ class TestEditingABox:
         assert shop.api.world.one(listed, today=TODAY, id=box)[0] == 1
 
     def test_the_pharmacy_decides_when_its_boxes_are_listed(self, shop: Shop) -> None:
-        """The owner, 2026-11-19 (BLD-D44). It starts as before: everything with 180 days
-        left or fewer. With "at 30 days", a box with 90 days left is held back."""
+        """It starts at the default: everything with 180 days left or fewer. With "at 30
+        days", a box with 90 days left is held back."""
         near, far = shop.box(days_left=20), shop.box(shop.concor, days_left=90)
 
         def state() -> dict[str, tuple[bool, bool]]:
@@ -401,8 +402,8 @@ class TestStockFiles:
     def test_a_barcode_in_the_quantity_column_is_a_row_error_never_a_crash(
         self, shop: Shop
     ) -> None:
-        """A#9: the number used to reach the database and fail the whole file with a
-        500. A row's problem never blocks the others (R-U5)."""
+        """The number never reaches the database to fail the whole file with a 500. A
+        row's problem never blocks the others (R-U5)."""
         answer = shop.upload(
             HEADER + "Panadol,,A1,2027-03,6281086011234\nPanadol,,A2,2027-03,500000\n"
             "Panadol,,A3,2027-03,4\n"
@@ -417,7 +418,7 @@ class TestStockFiles:
 
 
 class TestTheSizeOfWhatIsSent:
-    """docs/10 TH-34: a file is refused by its announced size before a byte of it is
+    """docs/threat_model.md TH-34: a file is refused by its announced size before a byte of it is
     read, and nothing is read whose size wasn't announced."""
 
     def test_a_file_over_five_megabytes_is_refused(self, shop: Shop) -> None:

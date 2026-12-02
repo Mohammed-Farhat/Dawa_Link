@@ -1,4 +1,4 @@
-"""The schema as a whole: tables, value lists, time, and the migration itself (docs/05)."""
+"""The schema as a whole: tables, value lists, time, and the migration itself (docs/database.md)."""
 
 import re
 from enum import StrEnum
@@ -132,7 +132,7 @@ def test_every_checked_value_list_is_covered_by_the_test_above(db: Connection) -
 
 
 def test_every_constraint_has_a_test_that_tries_to_break_it(db: Connection) -> None:
-    """docs/05 §10. A new constraint without a test in this folder fails here.
+    """docs/database.md §10. A new constraint without a test in this folder fails here.
 
     Value lists are left out: the test above compares each of them with the rules' list.
     """

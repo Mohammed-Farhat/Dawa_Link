@@ -1,4 +1,4 @@
-"""The worker's turns run a few at a time (A#30; docs/07 §8, R-AG2).
+"""The worker's turns run a few at a time (docs/agent.md §8, R-AG2).
 
 The turns themselves are stubbed: what is checked here is how they are handed out.
 """
@@ -109,7 +109,7 @@ def test_by_default_turns_run_one_after_another_on_the_callers_thread(
 def test_once_told_to_stop_no_further_turn_is_handed_out(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """A#21: the turns already running finish; the others keep their mark."""
+    """The turns already running finish; the others keep their mark."""
     stop = threading.Event()
 
     class Stopping(Turns):

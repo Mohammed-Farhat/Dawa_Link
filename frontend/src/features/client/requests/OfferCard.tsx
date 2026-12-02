@@ -12,7 +12,7 @@ import { useTapKey } from '../search/tapKey'
 const o = strings.offers
 
 /**
- * An offer: stock held for this client for two hours (docs/11 §4, the amber card).
+ * An offer: stock held for this client for two hours (docs/ui_design.md §4, the amber card).
  * [Accept and reserve] makes it a reservation; [No thanks] gives the box to the next
  * client who waits. Like every button here, it only asks: the server decides.
  */
@@ -22,14 +22,14 @@ export function OfferCard({ offer, now }: { offer: Schemas['Offer']; now: string
   const days = offer.pickup_days_allowed
   const [picked, setPicked] = useState<string | null>(null)
   // The days allowed are read again every few seconds, and one drops out at closing time
-  // (today, after 20:00): the day sent is always one still allowed (A#32). None: no tap.
+  // (today, after 20:00): the day sent is always one still allowed. None: no tap.
   const day: string | undefined = picked !== null && days.includes(picked) ? picked : days[0]
-  // The pharmacy's hours on the day chosen, as search shows them (B#5).
+  // The pharmacy's hours on the day chosen, as search shows them.
   const hours = offer.pickup_day_hours?.find((open) => open.day === day)?.hours
   const daysSaid = offer.days_of_use > 1 ? offer.days_of_use : null
   const [sending, setSending] = useState(false)
   const [failed, setFailed] = useState<string | null>(null)
-  // The same key until an answer proves nothing was reserved (A#28).
+  // The same key until an answer proves nothing was reserved.
   const key = useTapKey()
 
   async function answer(accept: boolean) {
@@ -76,14 +76,14 @@ export function OfferCard({ offer, now }: { offer: Schemas['Offer']; now: string
         {offer.kind === 'early_release' ? o.released : o.matched} · {offer.pharmacy.name},{' '}
         {offer.pharmacy.district}
       </span>
-      {/* The price with its saving, as search shows a box (B#5). */}
+      {/* The price with its saving, as search shows a box. */}
       <div className="row-card__top">
         <span className="soft">{strings.reserve.total}</span>
         <PriceBlock price={offer.total} saving={offer.saving} />
       </div>
       {offer.saving.lbp === 0 && (
-        // A pharmacy names the price of a box it releases, up to the public price
-        // (BLD-D44): an offer with nothing off says so before the client accepts.
+        // A pharmacy names the price of a box it releases, up to the public price: an
+        // offer with nothing off says so before the client accepts.
         <span className="hint">{o.noSaving}</span>
       )}
       <dl className="card__lines">

@@ -621,7 +621,7 @@ def build(
                     for name, run in spent.items()
                 ],
             ),
-            f"In all: ${ledger['spent_usd']:.2f} of the ${ledger['budget_usd']:.0f} the owner set.",
+            f"In all: ${ledger['spent_usd']:.2f} of the ${ledger['budget_usd']:.0f} budget.",
             "",
         ]
     return "\n".join(out), results

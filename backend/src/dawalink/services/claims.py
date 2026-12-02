@@ -1,4 +1,4 @@
-"""Watches: "tell me when this medicine appears" (docs/04 SM-7, R-W).
+"""Watches: "tell me when this medicine appears" (docs/rules.md SM-7, R-W).
 
 A watch is a claim: one need for one medicine, waiting for stock for the search window.
 `created_at` is the claim's place in the queue, written from the app clock when the watch
@@ -98,7 +98,7 @@ def create_watch(
         Claim.state.in_(LIVE),
     )
     existing = tx.session.execute(
-        # A watch on another box size of the same name is a watch on this medicine (Q38).
+        # A watch on another box size of the same name is a watch on this medicine.
         select(Claim.id)
         .where(*live, Claim.product_id.in_(catalog.same_brand(tx, product.id)))
         .order_by(Claim.created_at, Claim.id)
@@ -153,7 +153,7 @@ def cancel_watch(tx: Tx, client_id: uuid.UUID, claim_id: uuid.UUID) -> Claim:
     seen = tx.session.get(Claim, claim_id)
     if seen is None or seen.client_id != client_id or seen.kind != ClaimKind.WATCH.value:
         raise ServiceError(Code.NOT_FOUND, "Unknown watch.")
-    # Items before orders, orders before the claim (docs/05 §6).
+    # Items before orders, orders before the claim (docs/database.md §6).
     orders.lock_items(tx, [o.inventory_item_id for o in orders.open_offers(tx, [claim_id])])
     claim = needs.lock_claim(tx, claim_id)
     if ClaimState(claim.state) not in LIVE_STATES:

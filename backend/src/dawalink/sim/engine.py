@@ -1,4 +1,4 @@
-"""Playing a simulated day (docs/08 §2.4, E2).
+"""Playing a simulated day (eval/history/README.md §2.4, E2).
 
 The engine holds a simulated clock and a queue of things that happen at given times: a
 client's need arrives, a new box reaches a shelf, the worker's clock check runs. Each is
@@ -240,7 +240,7 @@ def _judge(sim: Sim, tx: Tx, order: Order, need: Need) -> Decision:
         ),
         None,
     )
-    # The medicine itself is every catalog row of its name, as the services have it (Q38).
+    # The medicine itself is every catalog row of its name, as the services have it.
     own = catalog.same_brand(tx, asked.product_id) if asked is not None else {order.product_id}
     brands = sorted(own | {order.product_id}, key=str)
     found = search.search_listings(

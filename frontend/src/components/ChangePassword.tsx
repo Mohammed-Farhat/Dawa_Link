@@ -41,7 +41,7 @@ export function ChangePassword() {
 
   async function submit(event: FormEvent) {
     event.preventDefault()
-    // Each field says what is wrong with itself (B#2).
+    // Each field says what is wrong with itself.
     if (!current) return refuse({ code: 'NO_CURRENT' })
     if (passwordGaps(next).length > 0) return refuse({ code: 'WEAK_PASSWORD' })
     setState('sending')
@@ -57,7 +57,7 @@ export function ChangePassword() {
       setState('done')
     } catch (error) {
       // A wrong current password is said on its field, and the person stays logged in:
-      // only the API's own "session ended" logs out (A#11). A locked account (after five
+      // only the API's own "session ended" logs out. A locked account (after five
       // wrong ones) says how long to wait; a busy server keeps what was typed.
       refuse(
         error instanceof ApiFailure

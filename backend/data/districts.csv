@@ -1,6 +1,6 @@
 # Lebanon's 26 districts (qada) in its 9 governorates (mohafaza), with a reference point each.
 # The reference point is used when a client picks a district instead of sharing a location
-# (docs/04 R-S2). It is the centre of the district's main town, taken from the map on
+# (docs/rules.md R-S2). It is the centre of the district's main town, taken from the map on
 # 2026-11-14 (© OpenStreetMap contributors, Open Database License:
 # https://www.openstreetmap.org/copyright). Two are written by hand: Beirut (the city
 # centre, on purpose) and Bint Jbeil (the map has no point of that name).

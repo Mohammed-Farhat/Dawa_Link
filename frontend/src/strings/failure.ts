@@ -1,9 +1,9 @@
 import { clock, dayWord } from '../format'
 import { errorMessage, strings } from './en'
 
-// A refusal worded from what the API said about it, not from its code alone (A#34, B#36,
-// B#37): "Please wait a minute" for a limit that lasts until tomorrow, or "come back
-// tomorrow" at 06:00, sent people away for the wrong time.
+// A refusal worded from what the API said about it, not from its code alone: "Please wait
+// a minute" for a limit that lasts until tomorrow, or "come back tomorrow" at 06:00,
+// would send people away for the wrong time.
 
 const l = strings.limits
 

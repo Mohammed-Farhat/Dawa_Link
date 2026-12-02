@@ -1,4 +1,4 @@
-# Local development: `docker compose up --build` starts everything (docs/12 §2).
+# Local development: `docker compose up --build` starts everything (docs/configuration.md §2).
 # Ports are bound to this machine only (127.0.0.1).
 name: dawalink
 
@@ -8,7 +8,7 @@ x-backend: &backend
     args:
       APP_VERSION: ${APP_VERSION:-dev}
   # The API lets open answers and running chat turns finish when it is stopped, and the
-  # worker waits for its work in progress: 120 s, as ECS gives them in AWS (docs/12 §6).
+  # worker waits for its work in progress: 120 s, as ECS gives them in AWS (docs/configuration.md §6).
   # Docker's default of 10 s would cut a turn in the middle.
   stop_grace_period: 120s
   environment: &backend-env
@@ -20,11 +20,11 @@ x-backend: &backend
     WEBSITE_URL: ${WEBSITE_URL:-http://localhost:5173}
     # The app's own secret (two-factor secrets, sign-up counting). Each person makes their
     # own in .env (the command is in .env.example); AWS gets one from Secrets Manager
-    # (docs/12 section 8). No value is written here: this file is public.
+    # (docs/configuration.md section 8). No value is written here: this file is public.
     APP_SECRET_KEY: ${APP_SECRET_KEY:?APP_SECRET_KEY is empty. Make one as .env.example says and put it in .env}
     # The one password of the demo accounts. Empty: they can't log in.
     DEMO_ACCOUNTS_PASSWORD: ${DEMO_ACCOUNTS_PASSWORD:-}
-    # The app's own login: the only one the API has (docs/05 §7, docs/12 §8).
+    # The app's own login: the only one the API has (docs/database.md §7, docs/configuration.md §8).
     DATABASE_URL: postgresql+psycopg://dawalink_app:${APP_DB_PASSWORD:-app-local-only}@postgres:5432/${POSTGRES_DB}
     # The assistant. With LLM_PROVIDER unset it is off, and nothing can be spent.
     LLM_PROVIDER: ${LLM_PROVIDER:-none}
@@ -74,7 +74,7 @@ services:
       timeout: 3s
       retries: 30
 
-  # Runs once before the services start, exactly like the one-off task in AWS (docs/12 §7).
+  # Runs once before the services start, exactly like the one-off task in AWS (docs/configuration.md §7).
   prepare-db:
     <<: *backend
     environment: *prepare-env

@@ -1,5 +1,5 @@
-"""When a reservation's client is reminded (docs/04 N-8; the owner, 2026-11-18): every
-12 hours, once 2 hours before the deadline, and never in the first hour."""
+"""When a reservation's client is reminded (docs/rules.md N-8): every 12 hours, once 2 hours
+before the deadline, and never in the first hour."""
 
 from datetime import UTC, datetime, timedelta
 
@@ -18,8 +18,8 @@ def after(times: list[datetime]) -> list[float]:
 
 
 def test_a_reservation_for_the_same_evening_gets_one_reminder_two_hours_before() -> None:
-    """Reserved at 18:00 for a deadline at 22:00, Beirut time: one reminder at 20:00. It
-    used to come a second after reserving, because the deadline was under 4 hours away."""
+    """Reserved at 18:00 for a deadline at 22:00, Beirut time: one reminder at 20:00, not a
+    second after reserving."""
     assert after(reminder_times(RESERVED, RESERVED + hours(4))) == [2]
 
 

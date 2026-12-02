@@ -1,4 +1,5 @@
-"""Travel times from a client's location to pharmacies (docs/04 R-RT, docs/06 §8 "Routing").
+"""Travel times from a client's location to pharmacies (docs/rules.md R-RT, docs/api.md §8
+"Routing").
 
 Two halves, kept apart on purpose:
 - `travel_to` and `legs` run inside a transaction and never touch the network. They read
@@ -216,7 +217,7 @@ def missing(
 
 
 class _Pauses:
-    """When each routing service may be asked again, after it failed (A#25).
+    """When each routing service may be asked again, after it failed.
 
     A service that is down or slow costs every caller its whole timeout: without a pause,
     an agent turn would wait for it on each tool call and run out of time. So after one

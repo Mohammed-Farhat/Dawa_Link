@@ -3,12 +3,12 @@ import createClient, { type Middleware } from 'openapi-fetch'
 import { API_URL } from './address'
 import type { components, paths } from './schema'
 
-// The API has its own address, separate from the website's (docs/06 §1).
+// The API has its own address, separate from the website's (docs/api.md §1).
 // The types in ./schema are generated from docs/openapi.json: run `npm run gen:api`.
 
 export type Schemas = components['schemas']
 
-// --- The login token (docs/06 §2.1) ---------------------------------------------------
+// --- The login token (docs/api.md §2.1) ---------------------------------------------------
 // The server gives it at login; the website keeps it and sends it in a header on every
 // call. It is a random string: it says nothing about the user.
 
@@ -27,7 +27,7 @@ export function clearToken(): void {
   window.localStorage.removeItem(TOKEN_KEY)
 }
 
-/** The code the API answers when the session itself ended (docs/06 §3). */
+/** The code the API answers when the session itself ended (docs/api.md §3). */
 export const UNAUTHENTICATED = 'UNAUTHENTICATED'
 
 const withLogin: Middleware = {
@@ -38,7 +38,7 @@ const withLogin: Middleware = {
   },
   async onResponse({ request, response }) {
     // Only the API's own "your session ended" logs the person out. Another 401, such as a
-    // wrong current password on Change password, is an answer for the form (A#11).
+    // wrong current password on Change password, is an answer for the form.
     if (response.status !== 401) return response
     const body: unknown = await response
       .clone()
@@ -74,9 +74,9 @@ export const api = createClient<paths>({
 })
 api.use(withLogin)
 
-// --- Errors (docs/06 §3) --------------------------------------------------------------
+// --- Errors (docs/api.md §3) --------------------------------------------------------------
 // The API always answers a failure with a stable `code`. The website decides what to
-// say from the code, never from the server's sentence (docs/11 §7).
+// say from the code, never from the server's sentence (docs/ui_design.md §7).
 
 export class ApiFailure extends Error {
   readonly code: string
@@ -101,8 +101,7 @@ export function failureFrom(body: unknown, status: number): ApiFailure {
 
 // A body the request schema refuses lists its fields as `details.fields` with a path
 // ("pharmacy.location.lat"); a rule's refusal names one `details.field` ("phone"). The
-// forms read `details.field`, so the first listed field is also given there, as the form
-// names it (A#35).
+// forms read `details.field`, so the first listed field is also given there, as the form names it.
 function withField(details: Record<string, unknown>): Record<string, unknown> {
   if (typeof details.field === 'string' || !Array.isArray(details.fields)) return details
   const first: unknown = details.fields[0]
@@ -143,7 +142,7 @@ export async function unwrap<T>(
   return result.data as T
 }
 
-/** A new key for one tap: a double tap or a retry never creates two things (docs/06 §1). */
+/** A new key for one tap: a double tap or a retry never creates two things (docs/api.md §1). */
 export function newKey(): string {
   return crypto.randomUUID()
 }

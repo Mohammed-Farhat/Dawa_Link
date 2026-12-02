@@ -1,4 +1,4 @@
-"""Every endpoint asks who is calling (docs/06 §2.2; Definition of Done #2; docs/09 FS-5).
+"""Every endpoint asks who is calling (docs/api.md §2.2; docs/failure_matrix.md FS-5).
 
 The tests walk the application's own routes, so an endpoint added later is checked
 without anyone remembering to write its test: it must either be on the short public
@@ -30,7 +30,7 @@ ANY_ROLE = {
     ("GET", "/api/v1/auth/me"),
     ("POST", "/api/v1/auth/verify-email/resend"),
     ("POST", "/api/v1/auth/password"),
-    # The catalog is for everyone who is logged in (docs/06 §6.2): a client searches it,
+    # The catalog is for everyone who is logged in (docs/api.md §6.2): a client searches it,
     # a pharmacy picks its products from it. It never holds stock or a controlled medicine.
     ("GET", "/api/v1/catalog/products"),
     ("GET", "/api/v1/catalog/products/{id}"),

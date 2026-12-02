@@ -6,11 +6,11 @@ the input, let the model call tools in a loop, check the reply, save. The model 
 to ask, what to search and which pharmacy to recommend. It cannot reserve, cancel, or
 change a price, stock or anyone's place in the queue: no tool does that.
 
-The full specification is [`docs/07_agent.md`](../../../../docs/07_agent.md). Why it is
-built this way: [ADR-001](../../../../docs/adr/ADR-001-conversation-state-and-agent-turns.md)
-(turns and state), [ADR-002](../../../../docs/adr/ADR-002-agent-role-assistant-and-sourcing.md)
-(the two modes), [ADR-003](../../../../docs/adr/ADR-003-priority-is-a-rule-not-the-llm.md)
-(priority is code), [ADR-004](../../../../docs/adr/ADR-004-agent-decides-the-pharmacy.md)
+The full specification is [`docs/agent.md`](../../../../docs/agent.md). Why it is
+built this way: [ADR-001](../../../../docs/design_decisions.md)
+(turns and state), [ADR-002](../../../../docs/design_decisions.md)
+(the two modes), [ADR-003](../../../../docs/design_decisions.md)
+(priority is code), [ADR-004](../../../../docs/design_decisions.md)
 (the agent decides the pharmacy).
 
 ## One turn

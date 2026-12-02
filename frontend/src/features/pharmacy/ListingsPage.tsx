@@ -24,7 +24,7 @@ type Item = Schemas['StockItem']
 /**
  * PS-7: the boxes clients can find, and the ones that could be. A listing isn't a
  * separate thing: it is a box of the stock within six months of its expiry, that the
- * pharmacy's own rule lists, or that the pharmacy listed by hand (BLD-D44). Here the
+ * pharmacy's own rule lists, or that the pharmacy listed by hand. Here the
  * pharmacy sets its own price for one, pauses it, or lists one its rule still holds back.
  */
 export function ListingsPage() {

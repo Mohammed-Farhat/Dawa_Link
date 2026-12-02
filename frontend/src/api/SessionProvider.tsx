@@ -34,7 +34,7 @@ async function whoIsLoggedIn(): Promise<Me | null> {
     me = await unwrap(api.GET('/api/v1/auth/me'))
   } catch (error) {
     // Only the API saying so means there is no session any more. The API out of
-    // reach, or failing, is not a log out: the person is asked about again (A#8).
+    // reach, or failing, is not a log out: the person is asked about again.
     if (!(error instanceof ApiFailure && error.code === UNAUTHENTICATED)) throw error
     me = null
   }
@@ -63,12 +63,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   /**
    * Whoever is logged in changes: a log out, a session that ended, a new login. **Nothing
-   * of the person before is shown to the next one** (docs/09 FS-34): the lists the pages
+   * of the person before is shown to the next one** (docs/failure_matrix.md FS-34): the lists the pages
    * keep in memory (reservations, offers, the chat) carry no name of their own, so they
    * are all dropped.
    *
-   * The screen is told first who is there now. Emptying the whole memory first left the
-   * page holding on to the person who had just logged out (found 2026-11-18).
+   * The screen is told first who is there now. Emptying the whole memory first would leave
+   * the page holding on to the person who had just logged out.
    *
    * `undefined`: someone is logged in, but who is not known yet (another tab logged in):
    * the screen waits while the API is asked.
@@ -85,7 +85,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [queryClient],
   )
 
-  // The API said the session ended (docs/11 §7, "Session expired").
+  // The API said the session ended (docs/ui_design.md §7, "Session expired").
   useEffect(() => {
     const forget = () => becomes(null)
     window.addEventListener(LOGGED_OUT_EVENT, forget)
@@ -93,7 +93,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [becomes])
 
   // Another tab of this browser logged out, or logged in as someone else: this tab
-  // follows, so it never shows one person's pages under another's session (A#33).
+  // follows, so it never shows one person's pages under another's session.
   // `key === null` is the whole storage cleared.
   useEffect(() => {
     const follow = (event: StorageEvent) => {

@@ -1,4 +1,4 @@
-"""A plan card missed whole is one missed pickup, through the API (R-N1, R-N3; A#10).
+"""A plan card missed whole is one missed pickup, through the API (R-N1, R-N3).
 
 The boxes one tap reserved together are one trip: one [I picked it up] covers every box
 of it, the case says which order numbers it covers, and [Clear] on any of them clears
@@ -86,7 +86,7 @@ def test_one_contest_covers_the_trip_and_one_clear_lifts_the_pause(api: Api) -> 
         )
     }
     assert (counted[first.ref], counted[second.ref]) == (False, False)
-    # The case shows the whole trip, and after [Clear] that it no longer counts (B#61).
+    # The case shows the whole trip, and after [Clear] that it no longer counts.
     trip = {(first.ref, True), (second.ref, True)}
     assert {(row["ref"], row["counts_as_no_show"]) for row in waiting} == trip
     after = http.get(case, headers=admin).json()["contested"]

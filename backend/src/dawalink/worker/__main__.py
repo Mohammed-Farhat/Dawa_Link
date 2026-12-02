@@ -29,7 +29,7 @@ log = structlog.get_logger(__name__)
 def clock_tasks(
     settings: Settings, sessions: sessionmaker[Session], clock: Clock
 ) -> tuple[ClockTask, ...]:
-    """Everything the worker does each pass, in order (docs/04 R-T10)."""
+    """Everything the worker does each pass, in order (docs/rules.md R-T10)."""
     retention = None
     if settings.database_retention_url:
         retention = sessionmaker(
@@ -45,7 +45,7 @@ def clock_tasks(
 
 
 def mailer(settings: Settings) -> EmailSender:
-    """The worker's way of sending email, from the settings (docs/12 §9).
+    """The worker's way of sending email, from the settings (docs/configuration.md §9).
 
     In AWS a missing or half-set mail server is refused at start: an email only written
     to the log would be recorded as sent, and a client would never get their link.
@@ -118,9 +118,9 @@ def main() -> None:
     loops = {"clock-check": ClockCheck(tasks, settings.worker_heartbeat_file)}
     if agent is not None:
         # The agent's turns run in their own loop: a model that takes a minute to
-        # answer must never delay an offer's expiry or a no-show (docs/04 SM-12). Several
+        # answer must never delay an offer's expiry or a no-show (docs/rules.md SM-12). Several
         # at a time, each on another conversation, so that one slow turn doesn't keep the
-        # other clients waiting (A#30). Each ends within its time limit (N-37), inside
+        # other clients waiting. Each ends within its time limit (N-37), inside
         # the wait for a clean stop.
         pending = PendingTurns(agent, at_once=AGENT_TURNS_AT_ONCE)
 
@@ -147,7 +147,7 @@ def run_until_stopped(
     look_every_s: float = 1.0,
 ) -> bool:
     """Runs each loop on its own thread until `stop` is set, then waits up to `wait_s` for
-    the work in progress (A#21). Returns whether it all ended cleanly: no loop died, and
+    the work in progress. Returns whether it all ended cleanly: no loop died, and
     nothing was still running when the wait was over.
 
     The loops run on daemon threads so that one still busy when the wait is over (a turn

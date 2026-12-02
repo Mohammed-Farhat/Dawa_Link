@@ -100,7 +100,7 @@ describe('The assistant', () => {
   })
 
   it('shows as plain text whatever a client, the team or a card holds (FS-8)', async () => {
-    // The login token is kept where a script could read it (docs/10 RR-13), so nothing
+    // The login token is kept where a script could read it (docs/threat_model.md RR-13), so nothing
     // anyone typed may ever become part of the page.
     const evil = '<script>alert(1)</script><img src=x onerror="alert(2)"><a href="javascript:alert(3)">x</a>'
     const card = {
@@ -285,14 +285,14 @@ describe('The assistant', () => {
     expect(await screen.findByText(strings.banner.degraded)).toBeInTheDocument()
     expect(screen.getByLabelText(s.messageLabel)).toHaveValue('I need Augmentin')
 
-    // Sent again unchanged, it is the same message: the API keeps it once (A#12).
+    // Sent again unchanged, it is the same message: the API keeps it once.
     await user.click(screen.getByRole('button', { name: s.send }))
     await waitFor(() => expect(api.sent('POST', MESSAGES)).toHaveLength(2))
     const [first, second] = api.sent('POST', MESSAGES).map((call) => call.body as { client_message_id: string })
     expect(second.client_message_id).toBe(first.client_message_id)
   })
 
-  it('keeps a message the API stored out of the box when the assistant fails after it (A#12)', async () => {
+  it('keeps a message the API stored out of the box when the assistant fails after it', async () => {
     const messages = { now: [] as ReturnType<typeof message>[] }
     chatApi(messages, {
       [`POST ${MESSAGES}`]: () => {
@@ -316,7 +316,7 @@ describe('The assistant', () => {
     expect(screen.getAllByText('I need Augmentin')).toHaveLength(1)
   })
 
-  it('says the reply will come when the stream drops after the message was kept (A#12)', async () => {
+  it('says the reply will come when the stream drops after the message was kept', async () => {
     const messages = { now: [] as ReturnType<typeof message>[] }
     chatApi(messages, {
       'GET /api/v1/config/public': { ...CONFIG, poll_every_s: 1 },
@@ -343,7 +343,7 @@ describe('The assistant', () => {
     await waitFor(() => expect(screen.queryByText(s.replyComing)).not.toBeInTheDocument())
   })
 
-  it("says the day's limit of messages, not \"wait a minute\" (A#34, B#36)", async () => {
+  it("says the day's limit of messages, not \"wait a minute\"", async () => {
     chatApi({ now: [] }, { [`POST ${MESSAGES}`]: refusal(429, 'RATE_LIMITED', { retry_after_s: 3600 }) })
     renderApp(<AppRoutes />, { path: '/assistant' })
     const user = userEvent.setup()
@@ -355,7 +355,7 @@ describe('The assistant', () => {
     expect(screen.getByLabelText(s.messageLabel)).toHaveValue('I need Augmentin')
   })
 
-  it('keeps a red notice until it is closed, with a way to close it (B#35)', async () => {
+  it('keeps a red notice until it is closed, with a way to close it', async () => {
     chatApi(
       { now: [QUESTION, REPLY] },
       { [`POST /api/v1/proposals/${CARD_ID}/execute`]: refusal(409, 'PRICE_CHANGED') },
@@ -371,7 +371,7 @@ describe('The assistant', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('says when requests open again, by the server clock, for [Start sourcing] at night (B#37)', async () => {
+  it('says when requests open again, by the server clock, for [Start sourcing] at night', async () => {
     chatApi(
       // 06:00 in Beirut: requests open the same morning, not "tomorrow".
       { now: [QUESTION, REPLY] },
@@ -391,7 +391,7 @@ describe('The assistant', () => {
     )
   })
 
-  it('says who speaks in each bubble, and reads Arabic with an Arabic voice (B#9, B#10)', async () => {
+  it('says who speaks in each bubble, and reads Arabic with an Arabic voice', async () => {
     chatApi({
       now: [
         message(1, 'client', 'بدّي أوغمنتين'),
@@ -415,7 +415,7 @@ describe('The assistant', () => {
     expect(await accessibilityProblems(container)).toEqual([])
   })
 
-  it('reads out only the list of messages, and the history is in it from the start (B#11)', async () => {
+  it('reads out only the list of messages, and the history is in it from the start', async () => {
     chatApi({ now: [QUESTION, REPLY] })
     renderApp(<AppRoutes />, { path: '/assistant' })
 
@@ -428,7 +428,7 @@ describe('The assistant', () => {
     expect(screen.getByRole('main').querySelector('[aria-live="polite"].chat__messages')).toBeNull()
   })
 
-  it("keeps the client's message out of the list while it is sent, so it is announced once (B#11)", async () => {
+  it("keeps the client's message out of the list while it is sent, so it is announced once", async () => {
     chatApi({ now: [QUESTION, REPLY] }, { [`POST ${MESSAGES}`]: () => new Promise(() => {}) })
     renderApp(<AppRoutes />, { path: '/assistant' })
     const user = userEvent.setup()
@@ -441,7 +441,7 @@ describe('The assistant', () => {
     expect(sending.closest('p')).toHaveTextContent(`${s.speaker.client} And Panadol`)
   })
 
-  it('stops offering the counter when a card says the reservation ended (A#36)', async () => {
+  it('stops offering the counter when a card says the reservation ended', async () => {
     const reserved = {
       ...RESERVE_CARD,
       card_id: '3:0',
@@ -474,7 +474,7 @@ describe('The assistant', () => {
     expect(screen.queryByRole('link', { name: strings.home.showAtCounter })).not.toBeInTheDocument()
   })
 
-  it('marks the quick replies as words to send, apart from the cards (B#8)', async () => {
+  it('marks the quick replies as words to send, apart from the cards', async () => {
     chatApi({ now: [QUESTION, REPLY] })
     renderApp(<AppRoutes />, { path: '/assistant' })
 
@@ -485,7 +485,7 @@ describe('The assistant', () => {
     expect(screen.getByText(s.quickRepliesIntro)).toBeVisible()
   })
 
-  it('links a reservation that is no longer waiting in plain words (A#36)', async () => {
+  it('links a reservation that is no longer waiting in plain words', async () => {
     const reserved = {
       ...RESERVE_CARD,
       card_id: '3:0',
@@ -509,7 +509,7 @@ describe('The assistant', () => {
     expect(screen.queryByRole('link', { name: strings.home.showAtCounter })).not.toBeInTheDocument()
   })
 
-  it('leads a box held for the client to its offer while it waits (B#15)', async () => {
+  it('leads a box held for the client to its offer while it waits', async () => {
     const held = {
       ...RESERVE_CARD,
       card_id: '3:0',
@@ -649,7 +649,7 @@ describe('The assistant', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(strings.limits.tryInMinutes(60))
   })
 
-  it('says only that an option expired in an earlier chat, where nothing can be asked (B#32)', async () => {
+  it('says only that an option expired in an earlier chat, where nothing can be asked', async () => {
     const OLD_CHAT = 'cccccccc-1111-4111-8111-cccccccccccc'
     chatApi(
       { now: [QUESTION, REPLY] },

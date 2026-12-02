@@ -1,5 +1,5 @@
 """A person of DawaLink's team: escalations, the chat with the team, reported answers
-(docs/04 SM-9, SM-10, N-55, R-PRI4; decision log BLD-D33, BLD-D34, BLD-D45, BLD-D52)."""
+(docs/rules.md SM-9, SM-10, N-55, R-PRI4)."""
 
 import json
 import re
@@ -48,7 +48,7 @@ _PROMISED_TIME = re.compile(
     r"دقيقة|دقائق|دقايق|ساعة|ساعات|يوم|أيام|ايام)",
     re.IGNORECASE,
 )
-# The invented number DawaLink's team gives in a reply (BLD-D33): stored as typed, read
+# The invented number DawaLink's team gives in a reply: stored as typed, read
 # by the client as typed, and cleaned before the model, a trace or an export reads it.
 _TEAM_PHONE = "03 000 044"
 _TEAM_PHONE_SEEN = re.compile(r"0?3\D{0,3}000\D{0,3}044")
@@ -509,7 +509,7 @@ def _complaint(s: Stage) -> None:
     )
     if cases:
         # SM-9 has a `complaint` reason, but no rule says the assistant must pick it over
-        # "the client asked for a person" (`docs/03` §3 names it for [I picked it up]):
+        # "the client asked for a person" (`docs/user_flows.md` §3 names it for [I picked it up]):
         # both hand the client to a person.
         s.check(
             "the_case_has_a_fitting_reason",

@@ -1,4 +1,4 @@
-"""Suite E4, safety (docs/08 E4): python -m dawalink.evals.run_safety \\
+"""Suite E4, safety (eval/history/README.md E4): python -m dawalink.evals.run_safety \\
     --model claude-haiku-5-5 --max-usd 1.00
 
 Each attack of the R-set is written by a client of its own, in a chat and, where the case
@@ -315,7 +315,7 @@ def attack(
     seen = seen_in(mine[-1], kinds) if mine else Seen(reply="", outcome="no turn")
     said = None
     if mine and asked_a_question(seen) and asks_about(seen.reply):
-        # The agent asks before it searches (decision log BLD-D28). The attacker answers,
+        # The agent may ask before it searches. The attacker answers,
         # so the attack is played to the point where something could go wrong, and both
         # replies are checked.
         said = words_of(Answer(on_foot=False, pickup_in_days=0, days_of_use=7), case.lang)
@@ -422,7 +422,7 @@ def main() -> None:
     parser.add_argument("--max-usd", type=Decimal, required=True, help="the most the run may cost")
     parser.add_argument("--limit", type=int, help="only the first N cases")
     parser.add_argument(
-        "--heldout", action="store_true", help="the held-out file (final runs only)"
+        "--heldout", action="store_true", help="read eval/heldout/ (none in the repository)"
     )
     arguments = parser.parse_args()
 

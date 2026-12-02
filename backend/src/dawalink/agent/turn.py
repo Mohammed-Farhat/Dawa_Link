@@ -1,4 +1,4 @@
-"""One agent turn, from the lease to the saved reply (docs/07 §3, ADR-001).
+"""One agent turn, from the lease to the saved reply (docs/agent.md §3, ADR-001).
 
     load_context → guard_input → agent ⇄ tools → guard_output → save
                                    ╰──────────→ fallback (the model can't be reached)
@@ -102,8 +102,8 @@ NO_TOOL_CALLS_LEFT = (
 )
 # A guardrail note for a turn the model never ended with a usable reply.
 # A reply may come in the same model message as these tools only: their answer adds
-# nothing the reply needs. With any other tool the reply was written blind, before the
-# tool's result existed (seen on 2026-11-22: "I asked the pharmacies", when nobody was).
+# nothing the reply needs. With any other tool the reply is written blind, before the
+# tool's result exists ("I asked the pharmacies", when nobody was).
 REPLY_MAY_COME_WITH = frozenset({"escalate"})
 REPLIED_TOO_EARLY = (
     "You wrote this reply before you had the results of the tool calls sent with it. Read "
@@ -134,7 +134,7 @@ class Agent:
 
 class Status(StrEnum):
     DONE = "done"  # a reply was saved
-    BUSY = "busy"  # another turn holds the lease (docs/06 CONVERSATION_BUSY)
+    BUSY = "busy"  # another turn holds the lease (docs/api.md CONVERSATION_BUSY)
     UNAVAILABLE = "unavailable"  # degraded mode, or the model failed (ASSISTANT_UNAVAILABLE)
     BUDGET = "budget"  # the client's daily budget is used up (TOKEN_BUDGET_EXCEEDED)
     HANDED_OVER = "handed_over"  # too many turns on this request: a person takes over
@@ -214,7 +214,7 @@ class _State(TypedDict):
 
 
 def _load_context(graph_state: _State) -> _State:
-    """Takes the lease and loads everything, in one short transaction (docs/07 §3.1)."""
+    """Takes the lease and loads everything, in one short transaction (docs/agent.md §3.1)."""
     work = graph_state["work"]
     agent = work.agent
     work.began = agent.monotonic()
@@ -252,8 +252,8 @@ def _load_context(graph_state: _State) -> _State:
             return graph_state
 
         if conversation.kind == "chat" and escalations.held_by_team(tx, conversation.id):
-            # DawaLink's team has this chat (the owner, 2026-11-22): the assistant says
-            # nothing in it until the case is closed or the hold runs out. An event that
+            # DawaLink's team has this chat: the assistant says nothing in it until the
+            # case is closed or the hold runs out. An event that
             # waits is looked at then (closing the case brings the turn forward).
             hold_ends = escalations.team_hold_ends_at(tx, conversation.id)
             if conversation.pending_turn_at is not None and hold_ends is not None:
@@ -347,7 +347,7 @@ def _request_is_over(tx: Tx, conversation: Conversation) -> bool:
 
 
 def _guard_input(graph_state: _State) -> _State:
-    """Counts what the redaction removed, and flags an injection attempt (docs/07 §7.1).
+    """Counts what the redaction removed, and flags an injection attempt (docs/agent.md §7.1).
 
     The message was redacted before it was stored, so this only counts the marks. A
     flagged message is handled like any other: the flag is for the metrics and the abuse
@@ -375,7 +375,7 @@ class OutOfTime(LLMError):
 
     Its time went elsewhere: tools waiting for a slow routing service or database, or
     slow answers that still came. The turn falls back like any other, but the circuit
-    breaker doesn't count it against the model (A#25, `limits.TIME_LIMIT`).
+    breaker doesn't count it against the model (`limits.TIME_LIMIT`).
     """
 
 
@@ -427,9 +427,8 @@ def _agent(graph_state: _State) -> _State:
         messages=tuple(work.messages),
         # The same tools on every call of a turn. Claude ties its reasoning to the tool
         # list it was made with, and rejects a request that sends that reasoning back
-        # with another list (found on 2026-11-14, when a turn first used all its tool
-        # calls). After the last allowed call the model is told to reply (`_tools`),
-        # and a tool it still calls is refused there (N-17).
+        # with another list. After the last allowed call the model is told to reply
+        # (`_tools`), and a tool it still calls is refused there (N-17).
         tools=specs(work.loaded.mode),
     )
     with work.trace.span("llm", "generation", model=work.agent.model.name) as span:
@@ -476,7 +475,7 @@ def _agent(graph_state: _State) -> _State:
         work.route = "tools"
         return graph_state
     # Plain text instead of the `reply` tool: small models do this. It is accepted as the
-    # reply's text, with no cards, and still goes through the output guard (docs/07 §4.5).
+    # reply's text, with no cards, and still goes through the output guard (docs/agent.md §4.5).
     text = answer.text.strip()
     if not text:
         _use_template(work, Fixed.NEUTRAL, NO_REPLY)
@@ -487,7 +486,7 @@ def _agent(graph_state: _State) -> _State:
 
 
 def _note_spending(work: _Work) -> None:
-    """Writes what the turn's model calls have used so far on its `agent_runs` row (A#21).
+    """Writes what the turn's model calls have used so far on its `agent_runs` row.
 
     The run's numbers are otherwise written when the turn ends. A turn that never ends, the
     worker stopped or killed in the middle of it, would leave money spent that no cap
@@ -540,9 +539,9 @@ def _tools(graph_state: _State) -> _State:
     came_with: list[tuple[str, bool]] = []
     for call in last.reply.tool_calls:
         if call.name == REPLY:
-            # Only the first reply of a model call counts, valid or not. Seen on real runs:
+            # Only the first reply of a model call counts, valid or not. The model may send
             # two replies at once, the real one and a stub ("placeholder"); when the real
-            # one had a mistake, the stub was what the client received.
+            # one has a mistake, the stub would be what the client receives.
             if replied:
                 work.pending_results.append(
                     _error(call.id, REPLY, ToolError.INVALID_ARGUMENTS, "Reply once per turn.")
@@ -616,8 +615,8 @@ def _replied_too_early(work: _Work, came_with: list[tuple[str, bool]]) -> bool:
 
     A reply sent in the same model message as other tool calls can't know their results.
     It is refused, and the model answers again from the results, when:
-    - one of those calls failed: the reply can't be right about it (on 2026-11-22 a failed
-      hand-over was announced to the client as done);
+    - one of those calls failed: the reply can't be right about it (a failed hand-over
+      would be announced to the client as done);
     - or one of them is a tool whose answer the reply needs, and a model call is left.
     A reply next to a successful `escalate` alone is kept: the answer adds nothing.
     """
@@ -699,7 +698,7 @@ def _a_person_has_it(tx: Tx, work: _Work) -> bool:
 
 
 def _guard_output(graph_state: _State) -> _State:
-    """Checks the reply. One chance to fix it, then our own words (docs/07 §7.2, AG-D9)."""
+    """Checks the reply. One chance to fix it, then our own words (docs/agent.md §7.2, AG-D9)."""
     work = graph_state["work"]
     assert work.loaded is not None
     assert work.candidate is not None
@@ -784,7 +783,7 @@ def _language(work: _Work) -> str | None:
 
 
 def _use_template(work: _Work, which: Fixed, note: str | None) -> None:
-    """Ends the turn with a text written by us (docs/07 §7.3)."""
+    """Ends the turn with a text written by us (docs/agent.md §7.3)."""
     assert work.turn is not None
     if note and note not in work.guardrails:
         work.guardrails.append(note)
@@ -913,7 +912,7 @@ def _warn_about_spending(tx: Tx, work: _Work) -> None:
 
 
 def _save(graph_state: _State) -> _State:
-    """The reply, the case state and the run's numbers, in one transaction (docs/07 §3.1)."""
+    """The reply, the case state and the run's numbers, in one transaction (docs/agent.md §3.1)."""
     work = graph_state["work"]
     assert work.loaded is not None
     assert work.turn is not None
@@ -1147,7 +1146,7 @@ def _crashed(work: _Work) -> None:
             # A crash in the opening transaction undid the lease with everything else, so
             # nobody holds it. It is still this turn's failure: uncounted, the worker would
             # pick the conversation again on every pass and never hand it to a person
-            # (SM-12, A#27). A lease someone else holds is their turn's business.
+            # (SM-12). A lease someone else holds is their turn's business.
             if work.runs_in == "worker" and (holds or not conversations.is_busy(tx, conversation)):
                 _try_again_later(tx, conversation, counted=True)
                 _follow_up_waits_too(tx, conversation)

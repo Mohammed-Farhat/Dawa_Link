@@ -1,4 +1,4 @@
-"""The agent: one graph, two modes (docs/07, ADR-001, ADR-002).
+"""The agent: one graph, two modes (docs/agent.md, ADR-001, ADR-002).
 
 - `turn.py` runs one turn: lease, load, think and call tools, check, save.
 - `tools/` is everything the model can do. No tool reserves, accepts, cancels, or changes

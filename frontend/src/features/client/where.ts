@@ -5,7 +5,7 @@ import type { HomeAreaValue } from './HomeArea'
 export type Pin = { lat: number; lon: number }
 
 export type WhereValue = {
-  /** One way or the other (the owner, 2026-11-18): a place on a map, or an area. */
+  /** One way or the other: a place on a map, or an area. */
   mode: 'map' | 'area'
   pin: Pin | null
   area: HomeAreaValue

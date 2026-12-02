@@ -1,5 +1,5 @@
 // The API's address as the website is built with it (VITE_API_URL). Plain functions with
-// no browser in them: `vite.config.ts` checks a build with the same rule (A#17).
+// no browser in them: `vite.config.ts` checks a build with the same rule.
 
 /** The address with no slash at its end: every call adds "/api/v1/…" itself. */
 export function tidyAddress(value: string | undefined): string {

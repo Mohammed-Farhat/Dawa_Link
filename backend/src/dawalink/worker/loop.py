@@ -1,4 +1,4 @@
-"""The clock check: run every task, record a heartbeat, wait, repeat (docs/04 R-T10, N-26)."""
+"""The clock check: run every task, record a heartbeat, wait, repeat (docs/rules.md R-T10, N-26)."""
 
 import threading
 from collections.abc import Callable, Sequence
@@ -32,7 +32,7 @@ class ClockCheck:
         If the database can't be reached, the rest of the pass is skipped: the next pass
         tries again, and nothing is lost because the deadlines live on the rows (FX-10).
         A statement that timed out, or a deadlock, is one task's failure, not that.
-        When `stop` is set, no further task starts: the worker is being stopped (A#21).
+        When `stop` is set, no further task starts: the worker is being stopped.
         The heartbeat is still written: the worker itself is alive.
         """
         for task in self._tasks:

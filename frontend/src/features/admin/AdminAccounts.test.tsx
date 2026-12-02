@@ -100,7 +100,7 @@ describe('Clients (AS-5)', () => {
     const user = userEvent.setup()
 
     const tabs = await screen.findByRole('navigation', { name: s.nav })
-    // One contested missed pickup and one flag wait: there is no tab of flags any more.
+    // One contested missed pickup and one flag wait: there is no tab of flags.
     expect(await within(tabs).findByRole('link', { name: 'Clients (2)' })).toBeInTheDocument()
     expect(within(tabs).queryByRole('link', { name: /Flags/ })).not.toBeInTheDocument()
     expect(await screen.findByText(c.contestWaiting)).toBeInTheDocument()
@@ -144,8 +144,8 @@ describe('Clients (AS-5)', () => {
     expect(within(reservations).getByText(c.orderStates.RESERVED)).toBeInTheDocument()
     expect(within(reservations).getByText(/pick up by Mon 16 Nov 20:00/)).toBeInTheDocument()
     expect(within(reservations).getByText(c.orderStates.EXPIRED_NO_SHOW)).toBeInTheDocument()
-    // The same colours as the client's and the pharmacy's (B#21): live and picked up are
-    // green, a missed pickup is red.
+    // The same colours as the client's and the pharmacy's: live and picked up are green, a
+    // missed pickup is red.
     expect(within(reservations).getByText(c.orderStates.RESERVED)).toHaveClass('status-pill--green')
     expect(within(reservations).getByText(c.orderStates.PICKED_UP)).toHaveClass('status-pill--green')
     expect(within(reservations).getByText(c.orderStates.EXPIRED_NO_SHOW)).toHaveClass('status-pill--red')
@@ -335,8 +335,7 @@ describe('Clients (AS-5)', () => {
 })
 
 describe('Flags, the catalog and health (AS-7, AS-9, AS-10)', () => {
-  // A flag is on the page of the client it is about: the owner pressed "Open the
-  // client's page" on a flag and found nothing about it there (2026-11-19).
+  // A flag is on the page of the client it is about, and is handled there.
   const FLAGGED = { ...CLIENT_DETAIL, client: { ...CLIENT_ROW, flags_open: 1 }, contested: [], flags: [FLAG] }
 
   it("handles a flag on the client's own page, with a reason", async () => {
@@ -361,7 +360,7 @@ describe('Flags, the catalog and health (AS-7, AS-9, AS-10)', () => {
     })
   })
 
-  it('has one Suspend button on a flagged client\'s page, under Actions (B#58)', async () => {
+  it('has one Suspend button on a flagged client\'s page, under Actions', async () => {
     adminApi({ [`GET ${A_CLIENT}`]: FLAGGED })
     renderApp(<AppRoutes />, { path: `/admin/clients/${CLIENT.id}` })
 
@@ -376,7 +375,7 @@ describe('Flags, the catalog and health (AS-7, AS-9, AS-10)', () => {
     expect(screen.getAllByRole('button', { name: /suspend/i })).toHaveLength(1)
   })
 
-  it('notes a warning on a flag, and says that nothing is sent (Q52)', async () => {
+  it('notes a warning on a flag, and says that nothing is sent', async () => {
     const api = adminApi({
       [`GET ${A_CLIENT}`]: FLAGGED,
       [`POST /api/v1/admin/abuse-flags/${FLAG.id}/act`]: { ...FLAG, state: 'ACTIONED', action: 'warn' },

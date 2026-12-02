@@ -1,5 +1,4 @@
-"""Where the client is, and where they want to look (docs/04 R-S2, R-RT1, R-AG9; BLD-D14,
-BLD-D15, BLD-D54)."""
+"""Where the client is, and where they want to look (docs/rules.md R-S2, R-RT1, R-AG9)."""
 
 from collections.abc import Sequence
 

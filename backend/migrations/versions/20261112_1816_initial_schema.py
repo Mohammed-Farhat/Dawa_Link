@@ -1,6 +1,6 @@
 """The first schema: 34 tables, their constraints and indexes, 5 functions and 3 triggers.
 
-Built from docs/05_database.md. The table definitions were generated from the models in
+Built from docs/database.md. The table definitions were generated from the models in
 dawalink/db/models; the extensions, functions and triggers below them are written by hand.
 
 A migration is a frozen record: it imports nothing from the app, so later changes to the
@@ -24,11 +24,11 @@ branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
 
-# The only two extensions: case-insensitive emails and fuzzy search (docs/05 §1).
+# The only two extensions: case-insensitive emails and fuzzy search (docs/database.md §1).
 EXTENSIONS = ("citext", "pg_trgm")
 
 FUNCTIONS = (
-    # The expiry zone for a number of days left (docs/04 SM-3, N-1, N-3). Never stored.
+    # The expiry zone for a number of days left (docs/rules.md SM-3, N-1, N-3). Never stored.
     """
     CREATE FUNCTION expiry_zone(days_left int, eligible boolean DEFAULT true)
     RETURNS text LANGUAGE sql IMMUTABLE AS $$
@@ -41,7 +41,7 @@ FUNCTIONS = (
       END
     $$
     """,
-    # What the client pays (docs/04 SM-3, R-PR, INV-5): the pharmacy's own price if it set
+    # What the client pays (docs/rules.md SM-3, R-PR, INV-5): the pharmacy's own price if it set
     # one, never above the public price; otherwise the system discount for the days left,
     # rounded down to 1,000 LBP. Whole-number maths only, exactly like domain/pricing.py.
     # NULL when no discount tier covers the days left (the box isn't in the published window).
@@ -56,15 +56,15 @@ FUNCTIONS = (
       END
     $$
     """,
-    # The expiry fit (docs/04 R-F1): the box is still valid on the last day of use.
+    # The expiry fit (docs/rules.md R-F1): the box is still valid on the last day of use.
     """
     CREATE FUNCTION fits(expiry date, pickup_day date, days_of_use int)
     RETURNS boolean LANGUAGE sql IMMUTABLE AS $$
       SELECT expiry >= pickup_day + (days_of_use - 1)
     $$
     """,
-    # The only definition of "visible to clients" (docs/04 INV-16). `p_today` always comes
-    # from the app clock, never from the database's own date (docs/05 DB-D6).
+    # The only definition of "visible to clients" (docs/rules.md INV-16). `p_today` always comes
+    # from the app clock, never from the database's own date (docs/database.md DB-D6).
     """
     CREATE FUNCTION visible_listings(p_today date)
     RETURNS TABLE (
@@ -92,7 +92,7 @@ FUNCTIONS = (
     $$
     """,
     # A label for display only: 0 same district, 1 same governorate, 2 elsewhere.
-    # Ranking uses travel time, computed in Python (docs/04 R-S3).
+    # Ranking uses travel time, computed in Python (docs/rules.md R-S3).
     """
     CREATE FUNCTION area_rank(client_district smallint, pharmacy_district smallint)
     RETURNS smallint LANGUAGE sql STABLE AS $$
@@ -108,7 +108,7 @@ FUNCTIONS = (
 TRIGGERS = (
     # INV-4, INV-5, INV-15: a finished order never changes, and neither do an order's price
     # snapshot or a deadline that is already set. The one exception is a contested no-show
-    # (docs/04 R-N3): `contested_at` may be set once and `counts_as_no_show` may be cleared.
+    # (docs/rules.md R-N3): `contested_at` may be set once and `counts_as_no_show` may be cleared.
     """
     CREATE FUNCTION orders_guard() RETURNS trigger LANGUAGE plpgsql AS $$
     BEGIN
@@ -164,9 +164,9 @@ TRIGGERS = (
     BEFORE INSERT OR UPDATE OF price_override_lbp, product_id ON inventory_items
     FOR EACH ROW EXECUTE FUNCTION inventory_items_price_guard()
     """,
-    # The audit log is append-only (docs/05 §3.8). Nobody updates a row. Only the retention
+    # The audit log is append-only (docs/database.md §3.8). Nobody updates a row. Only the retention
     # login deletes, and its task decides which rows are old enough from the app clock:
-    # the database's own time is never used for a rule (docs/05 DB-D6).
+    # the database's own time is never used for a rule (docs/database.md DB-D6).
     """
     CREATE FUNCTION audit_events_append_only() RETURNS trigger LANGUAGE plpgsql AS $$
     BEGIN

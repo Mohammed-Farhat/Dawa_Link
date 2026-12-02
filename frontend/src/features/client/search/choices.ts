@@ -4,7 +4,7 @@ import type { Schemas } from '../../../api/client'
 
 // What the client chose for this search: where they are, for how long they need the
 // medicine, when they'll come. It lives in memory only: **the location is never put in
-// an address, in the browser's history or in its storage** (docs/11 §11).
+// an address, in the browser's history or in its storage** (docs/ui_design.md §11).
 
 export type Place =
   | { kind: 'profile' }
@@ -37,8 +37,8 @@ export const MAX_PRICE_LBP = 99_999_999_999
 /**
  * What the client chose, made safe to send. These choices go with **every** search and
  * every offer the client opens, so one number the API refuses (999 days of use) would
- * make each of them fail until the page is loaded again: the owner found exactly that on
- * 2026-11-18. Whatever a form hands over, the store keeps only what can be sent.
+ * make each of them fail until the page is loaded again. Whatever a form hands over, the
+ * store keeps only what can be sent.
  */
 export function tidy(change: Partial<SearchChoices>): Partial<SearchChoices> {
   const safe = { ...change }

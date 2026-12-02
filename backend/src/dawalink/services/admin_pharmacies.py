@@ -1,4 +1,4 @@
-"""The admin's side of a pharmacy's account (docs/04 SM-1; docs/03 AS-3, AS-4).
+"""The admin's side of a pharmacy's account (docs/rules.md SM-1; docs/user_flows.md AS-3, AS-4).
 
 An admin approves, rejects or asks for more information, and corrects a pharmacy's
 details. Three things hold everywhere here:
@@ -66,15 +66,16 @@ class Detail:
     # Other pharmacies registered at the same address (SM-1's duplicate check). A licence,
     # a phone and an email can't be shared at all: the database refuses a second one.
     same_address: list[Pharmacy]
-    # When the pharmacy last changed its own phone number, if it ever did (the owner, Q42).
+    # When the pharmacy last changed its own phone number, if it ever did.
     phone_changed_at: datetime | None
-    # When it last changed its own address or pin (the owner, Q45), and whether an admin
+    # When it last changed its own address or pin, and whether an admin
     # has looked at the pin since.
     moved_at: datetime | None
     pin_to_check: bool
     # AS-4: how the pharmacy is doing. Boxes clients can see now; when it last touched its
     # stock; and of its reservations of the last 30 days that ended at the counter, how
-    # many were handed over and how many were marked [Not available] (docs/10 RR-2, RR-11:
+    # many were handed over and how many were marked [Not available] (docs/threat_model.md RR-2,
+    # RR-11:
     # a pharmacy that lists boxes it doesn't have shows up here).
     live_listings: int
     last_inventory_update: datetime | None
@@ -313,7 +314,7 @@ def approve(tx: Tx, admin_id: uuid.UUID, pharmacy_id: uuid.UUID, *, seen: str) -
 
 def check_pin(tx: Tx, admin_id: uuid.UUID, pharmacy_id: uuid.UUID) -> Pharmacy:
     """An admin looked at the pin on the map and it is on the address: after a pharmacy
-    moved by itself (the owner, Q45). Saying it twice changes nothing."""
+    moved by itself. Saying it twice changes nothing."""
     pharmacy = _known(tx, pharmacy_id, lock=True)
     if pharmacy.location_checked_at is None:
         pharmacy.location_checked_at, pharmacy.location_checked_by = tx.now, admin_id

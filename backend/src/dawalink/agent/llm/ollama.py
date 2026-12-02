@@ -1,8 +1,8 @@
-"""The local model, through Ollama: for development only (docs/07 §10, decision log T13).
+"""The local model, through Ollama: for development only (docs/agent.md §10).
 
 It costs nothing and needs no network, so it is what a developer chats with while
 building. It is a small model: it proves the plumbing, not the agent's quality, which is
-measured on Claude models (docs/08).
+measured on Claude models (eval/history/README.md).
 
 Two things matter for a small local model:
 - the **context length is set explicitly**. Ollama's default is small, and a prompt that

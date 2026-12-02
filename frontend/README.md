@@ -5,8 +5,8 @@ TypeScript with Mantine. It holds no rule of its own: every price, limit, fit an
 comes from the API, and a tap sends an ID that the API checks again. In Docker it is built
 once and served by nginx at http://localhost:5173.
 
-How it looks and behaves is in [`docs/11_ui_design.md`](../docs/11_ui_design.md); what each
-screen does, screen by screen, is in [`docs/03_user_flows.md`](../docs/03_user_flows.md).
+How it looks and behaves is in [`docs/ui_design.md`](../docs/ui_design.md); what each
+screen does, screen by screen, is in [`docs/user_flows.md`](../docs/user_flows.md).
 
 ## What a user sees
 

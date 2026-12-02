@@ -51,7 +51,7 @@ from dawalink.services.clock import AppClock
 from dawalink.services.inventory import MAX_FILE_BYTES
 
 API_PREFIX = "/api/v1"
-CORS_PREFLIGHT_MAX_AGE_S = 2 * 60 * 60  # docs/06 §2.1
+CORS_PREFLIGHT_MAX_AGE_S = 2 * 60 * 60  # docs/api.md §2.1
 
 
 def _operation_id(route: APIRoute) -> str:
@@ -61,7 +61,7 @@ def _operation_id(route: APIRoute) -> str:
 
 # How many chat turns may run at once. A turn mostly waits for the model, and each
 # conversation runs one at a time, so this is "clients waiting for an answer right now".
-# One more is refused as busy, and the page sends it again (A#6, `chat_stream.TurnPool`).
+# One more is refused as busy, and the page sends it again (`chat_stream.TurnPool`).
 CHAT_TURNS_AT_ONCE = 8
 
 
@@ -100,7 +100,7 @@ def create_app(
         lifespan=lifespan,
         generate_unique_id_function=_operation_id,
         openapi_url=f"{API_PREFIX}/openapi.json",
-        # Interactive docs exist only in development (docs/06 API-D13).
+        # Interactive docs exist only in development (docs/api.md API-D13).
         docs_url=f"{API_PREFIX}/docs" if settings.app_env == "local" else None,
         redoc_url=None,
     )
@@ -113,7 +113,7 @@ def create_app(
     # With no model configured the assistant is off, and everything else works (C15).
     app.state.agent = agent or build_agent(settings, sessions, clock)
     # Road times for the search page: the agent's own routing service when there is an
-    # agent, so that one failure pauses it for both (`travel.fetch`, A#25).
+    # agent, so that one failure pauses it for both (`travel.fetch`).
     app.state.routing = app.state.agent.routing if app.state.agent else build_routing(settings)
     app.state.last_point_of_client = {}
     app.state.calls_per_session = Limiter(API_CALLS_PER_MINUTE, 60)

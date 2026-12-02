@@ -11,7 +11,7 @@ export type Session = {
   me: Me | null | undefined
   /**
    * While `me` is still `undefined`: the API couldn't be reached (or failed) and is asked
-   * again after a pause. Not a log out: the screen says so and waits (docs/11 §7).
+   * again after a pause. Not a log out: the screen says so and waits (docs/ui_design.md §7).
    */
   unreachable: boolean
   /** Keeps the token a login gave, and who it belongs to. */

@@ -1,4 +1,5 @@
-"""The Ministry's no-prescription list (docs/04 R-C7). Every product and row here is invented."""
+"""The Ministry's no-prescription list (docs/rules.md R-C7). Every product and row here is
+invented."""
 
 import subprocess
 import sys

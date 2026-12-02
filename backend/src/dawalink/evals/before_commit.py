@@ -1,4 +1,4 @@
-"""The free checks to run before committing a change (docs/08 §7):
+"""The free checks to run before committing a change (eval/history/README.md §7):
 python -m dawalink.evals.before_commit
 
 No paid model is called. Four things, each of which stops a kind of mistake the tests
@@ -13,7 +13,7 @@ alone don't:
    change breaks matching, early release, the expiry fit or the planner.
 
 When a change is meant to move that number (a rule changed, the simulation was corrected),
-run it with `--accept` and say why in the build plan.
+run it with `--accept`.
 """
 
 import argparse

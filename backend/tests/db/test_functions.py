@@ -1,4 +1,4 @@
-"""The SQL functions give exactly what the Python rules give (docs/05 §5).
+"""The SQL functions give exactly what the Python rules give (docs/database.md §5).
 
 The migration holds frozen copies of a few numbers and formulas. These tests compare them
 with dawalink/domain over every boundary, so the two can never drift apart unnoticed.
@@ -158,7 +158,7 @@ class TestVisibleListings:
     def test_the_pharmacys_own_rule_is_the_same_in_sql_and_in_python(
         self, db: Connection, rule: int
     ) -> None:
-        """BLD-D44: on every edge. The day a box reaches the pharmacy's number, the day
+        """On every edge. The day a box reaches the pharmacy's number, the day
         before, 180 and 181 days, and "never by themselves" with a box that expires today."""
         pharmacy = make.pharmacy(db, auto_list_days=rule)
         for control in ListingControl:

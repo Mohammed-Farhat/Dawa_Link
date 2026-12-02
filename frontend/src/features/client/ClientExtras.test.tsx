@@ -104,7 +104,7 @@ describe('[Notify me] on a search that found nothing (CS-6)', () => {
     await user.click(screen.getByRole('button', { name: s.notify.start }))
 
     // The watch ends at 16:00 today by the server's clock, and says so: its six hours
-    // often cross midnight, so the day is always named (B#39).
+    // often cross midnight, so the day is always named.
     expect(await screen.findByText(s.notify.watching('today 16:00'))).toBeInTheDocument()
     expect(api.sent('POST', '/api/v1/watches')[0].body).toEqual({
       product_id: PRODUCT.id,
@@ -132,7 +132,7 @@ describe('[Notify me] on a search that found nothing (CS-6)', () => {
     expect(await screen.findByText(s.notify.already)).toBeInTheDocument()
   })
 
-  it("says when requests open again, by the server's clock (B#37)", async () => {
+  it("says when requests open again, by the server's clock", async () => {
     // 10:00 in Beirut is past the morning's opening: the next one is tomorrow's.
     clientApi({
       'POST /api/v1/watches': refusal(409, 'OUTSIDE_REQUEST_HOURS', { opens_at: '2026-11-17T06:00:00Z' }),
@@ -477,7 +477,7 @@ describe('Home is what needs the client now (CS-5)', () => {
   })
 })
 
-describe('"Pick on the map" (BLD-D16)', () => {
+describe('"Pick on the map"', () => {
   it('sends the pin like a shared location, in a body and nowhere else', async () => {
     const api = clientApi({
       'GET /api/v1/conversations/active-chat': { conversation_id: CHAT_ID, kind: 'chat' },
@@ -537,7 +537,7 @@ describe("The chat's banners", () => {
   })
 })
 
-describe('On a wide screen (docs/11 §3.1)', () => {
+describe('On a wide screen (docs/ui_design.md §3.1)', () => {
   function wideScreen() {
     vi.spyOn(window, 'matchMedia').mockImplementation(
       (query: string) =>
@@ -589,7 +589,7 @@ describe('On a wide screen (docs/11 §3.1)', () => {
     const user = userEvent.setup()
 
     await screen.findByRole('heading', { name: strings.medicines.title })
-    // No panel (the owner, 2026-11-18): the page has the whole window.
+    // No panel: the page has the whole window.
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
     // A bar at the top, and no floating menu made for a thumb.
     expect(container.querySelector('.topbar')).not.toBeNull()
@@ -619,7 +619,7 @@ describe('On a wide screen (docs/11 §3.1)', () => {
 
     await waitFor(() => expect(api.sent('POST', '/api/v1/auth/logout')).toHaveLength(1))
     // Nothing of the person who logged out stays on the screen: the login page is shown,
-    // and their pages are gone (found by the break test of 2026-11-18).
+    // and their pages are gone.
     expect(await screen.findByRole('heading', { name: strings.login.title })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: strings.medicines.title })).not.toBeInTheDocument()
     expect(screen.queryByText(new RegExp(CLIENT.client.first_name))).not.toBeInTheDocument()
@@ -678,7 +678,7 @@ describe('On a wide screen (docs/11 §3.1)', () => {
   })
 })
 
-describe('One computer, two people (docs/09 FS-34)', () => {
+describe('One computer, two people (docs/failure_matrix.md FS-34)', () => {
   it("shows nothing of the first client when their session ended and another one logs in", async () => {
     const OTHER = { ...CLIENT, id: '99999999-9999-4999-8999-999999999999', email: 'other@example.com', full_name: 'Other Person' }
     let now: 'first' | 'ended' | 'other' = 'first'

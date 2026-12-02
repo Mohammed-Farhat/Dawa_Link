@@ -1,13 +1,13 @@
 import { useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
-// Numbered pages for a long list (the owner, 2026-11-23: "Show more keeps scrolling
-// down"). The page lives in the address as `?page=2`, next to the list's own choices,
-// so that a reload, a shared address and "Back to the list" all find the same page.
+// Numbered pages for a long list, never one that keeps growing as it scrolls. The page
+// lives in the address as `?page=2`, next to the list's own choices, so that a reload, a
+// shared address and "Back to the list" all find the same page.
 // Page 1 is the address without `page`: no list ever writes `?page=1`.
 
 /** How many rows a page shows, on every list of the website. The API gives 50 at most
- * (docs/04 N-31). */
+ * (docs/rules.md N-31). */
 export const PAGE_ROWS = 25
 
 /** The most rows a list may skip (`MAX_SKIP` in backend/src/dawalink/api/schemas/common.py):
@@ -129,8 +129,8 @@ export function usePage(): Paging {
 
   const choose = useCallback(
     (key: string, value: string | null) =>
-      // Typing replaces the address instead of adding to the history, as the admin's
-      // lists always did: Back still leaves the list in one press.
+      // Typing replaces the address instead of adding to the history: Back still leaves
+      // the list in one press.
       setParams(
         (before) => {
           const next = new URLSearchParams(before)

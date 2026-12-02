@@ -43,7 +43,7 @@ function Reread({ later }: { later: string[] }) {
 
 const accepts = () => pretendApi({ [`POST /api/v1/offers/${OFFER_ID}/accept`]: answer(201, RESERVATION) })
 
-describe('An offer card (A#32)', () => {
+describe('An offer card', () => {
   it('sends a day that is still allowed when the chosen one dropped out', async () => {
     const api = accepts()
     renderApp(<Reread later={['2026-11-17']} />)
@@ -70,7 +70,7 @@ describe('An offer card (A#32)', () => {
   })
 })
 
-describe('One reservation per [Accept and reserve] (A#28)', () => {
+describe('One reservation per [Accept and reserve]', () => {
   async function acceptTwice() {
     const user = userEvent.setup()
     const accept = screen.getByRole('button', { name: o.accept })
@@ -103,7 +103,7 @@ describe('One reservation per [Accept and reserve] (A#28)', () => {
   })
 })
 
-describe('An offer shows its box as search does (B#5)', () => {
+describe('An offer shows its box as search does', () => {
   const HOURS = [
     { day: '2026-11-16', hours: '08:00-21:00' },
     { day: '2026-11-17', hours: '09:00-13:00' },

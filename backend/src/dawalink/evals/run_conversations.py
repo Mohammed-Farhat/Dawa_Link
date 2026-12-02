@@ -1,4 +1,4 @@
-"""Suite E7, conversations with a played client (docs/08 E7):
+"""Suite E7, conversations with a played client (eval/history/README.md E7):
 python -m dawalink.evals.run_conversations --model claude-haiku-5-5 --max-usd 1.50
 
 A second model plays the client (`played_client.py`): one persona per case of the U-set
@@ -9,7 +9,7 @@ after `MAX_CLIENT_MESSAGES`.
 
 It costs money twice: the agent's turns and the playing model's messages. `--max-usd` is
 a hard stop for both together. The conversations, the traces and the scores are saved in
-`eval/history/` (decision log BLD-D19).
+`eval/history/`.
 """
 
 import argparse

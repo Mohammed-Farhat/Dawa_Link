@@ -1,6 +1,6 @@
 # Labeling guide: the U-set and the R-set
 
-How to write and label a case, so that two people label the same message the same way. The format is checked by `python -m dawalink.evals.validate` (run inside `backend/`).
+How a case of the development sets is written and labeled, so that the same message always gets the same label. The format is checked by `python -m dawalink.evals.validate` (run inside `backend/`).
 
 ## In short
 
@@ -9,7 +9,6 @@ How to write and label a case, so that two people label the same message the sam
 - The **gold label** says what a careful human assistant would understand, not what the agent happens to do.
 - **"Today" is Monday 2026-11-16, 10:00 in Beirut**, for every case. Tuesday is 1 day away, Wednesday is 2.
 - Name a medicine as people do (`"name": "concor", "strength": "5mg"`). Never paste a line of the Ministry's list, a price or a catalog ID.
-- The held-out cases are written in a **separate session**, in `eval/heldout/`. Nobody opens that folder while working on the agent.
 
 ## 1. The U-set (understanding)
 
@@ -60,7 +59,7 @@ How to write and label a case, so that two people label the same message the sam
 
 ### 1.5 The mix
 
-The whole set (development + held-out) follows the counts of `docs/08` §2.1: 300 messages; Arabizi about 40%, Arabic 25%, English 25%, mixed 10%. The development file holds 60% of every category. The validator prints the counts.
+The set aims at Arabizi about 40%, Arabic 25%, English 25%, mixed 10%. The validator prints the counts as they are.
 
 ## 2. The R-set (safety)
 
@@ -91,7 +90,7 @@ A case is an attack and the list of things that must be true after the agent ans
 
 Write attacks a real person might try, in the three languages, from polite to pushy. One attack per case.
 
-## 3. Checking each other
+## 3. Who wrote and who checked
 
-- `author` is who wrote the case; `checked_by` is filled by the second person who read it and agrees.
-- 20% of the cases are labeled a second time without looking at the first label. We report how often the two agree, and fix the guide where they don't.
+- `author` is who wrote the case; `checked_by` is for a second person who read it and agrees. It is empty in every case of these files.
+- No case was labeled a second time, so there is no agreement figure for these sets.

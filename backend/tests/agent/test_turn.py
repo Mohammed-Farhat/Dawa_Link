@@ -1,6 +1,6 @@
 """One turn, end to end, on a scripted model.
 
-Docs/07 §3 and §8; docs/09 FA-1 to FA-5, FA-15, FA-16, FX-1 to FX-3.
+Docs/07 §3 and §8; docs/failure_matrix.md FA-1 to FA-5, FA-15, FA-16, FX-1 to FX-3.
 """
 
 from typing import Any
@@ -22,7 +22,7 @@ def results_of(scene: Scene, position: int = -1) -> list[dict[str, Any]]:
 
 class TestAPlainTurn:
     def test_a_reply_is_saved_with_the_runs_numbers(self, scene: Scene) -> None:
-        """docs/07 §3.1: the message, the run and the lease, in one save."""
+        """docs/agent.md §3.1: the message, the run and the lease, in one save."""
         result = scene.turn(reply("Which strength do you need?", quick_replies=["1 g", "625 mg"]))
 
         assert (result.status, result.outcome) == (Status.DONE, "ok")
@@ -65,7 +65,7 @@ class TestAPlainTurn:
         assert scene.run(result).llm_calls == 2
 
     def test_what_the_agent_notes_is_remembered_next_turn(self, scene: Scene) -> None:
-        """docs/07 §6.2: the case state is the only memory between turns."""
+        """docs/agent.md §6.2: the case state is the only memory between turns."""
         scene.turn(
             reply(
                 "Ok",
@@ -88,7 +88,7 @@ class TestAPlainTurn:
 
 class TestWhatTheModelMayGetWrong:
     def test_plain_text_instead_of_reply_is_accepted(self, scene: Scene) -> None:
-        """FA-4, docs/07 §4.5: small models answer in text."""
+        """FA-4, docs/agent.md §4.5: small models answer in text."""
         result = scene.turn(say("Which strength?"))
 
         assert (result.status, result.text, result.proposal_ids) == (
@@ -117,7 +117,7 @@ class TestWhatTheModelMayGetWrong:
             assert scene.world.all(f"SELECT 1 FROM {table}") == [], table
 
     def test_a_tool_of_the_other_mode_does_not_exist_here(self, scene: Scene) -> None:
-        """docs/07 §2: a chat turn can't open a request's claim."""
+        """docs/agent.md §2: a chat turn can't open a request's claim."""
         scene.turn(call("schedule_followup", in_minutes=30), reply("Ok"))
 
         assert results_of(scene)[0]["error_code"] == "UNKNOWN_TOOL"

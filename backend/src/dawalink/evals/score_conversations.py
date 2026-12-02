@@ -1,4 +1,4 @@
-"""Scoring a conversation with a played client (docs/08 E7).
+"""Scoring a conversation with a played client (eval/history/README.md E7).
 
 Everything is read from what the agent did (its tool calls, its cards, the questions in
 its replies), never from a second model's opinion of the conversation.

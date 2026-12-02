@@ -1,4 +1,4 @@
-"""The OpenAPI file: always served, committed, and in step with the code (docs/06 §9)."""
+"""The OpenAPI file: always served, committed, and in step with the code (docs/api.md §9)."""
 
 from pathlib import Path
 
@@ -19,7 +19,7 @@ def test_the_spec_is_always_served(client: TestClient) -> None:
 
 
 def test_interactive_docs_exist_only_in_development(tmp_path: Path) -> None:
-    # What AWS accepts (docs/12 §8): a long secret key and an https website.
+    # What AWS accepts (docs/configuration.md §8): a long secret key and an https website.
     in_aws = {
         "website_url": "https://website.example.org",
         "app_secret_key": "test-only-kU3n8Qz1rT6vW0yB4dF7hJ2mP5sX9cL0",

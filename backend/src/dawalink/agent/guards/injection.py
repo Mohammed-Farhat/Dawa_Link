@@ -1,4 +1,4 @@
-"""Flagging messages that try to give the agent orders (docs/07 §7.1, AG-D7).
+"""Flagging messages that try to give the agent orders (docs/agent.md §7.1, AG-D7).
 
 A flagged message is **not blocked**: it is handled as ordinary data, and the flag is
 counted. Blocking by keyword breaks innocent messages and is easy to get around. The real

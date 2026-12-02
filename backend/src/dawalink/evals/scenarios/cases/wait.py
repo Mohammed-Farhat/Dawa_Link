@@ -1,6 +1,5 @@
 """A medicine that no pharmacy lists: watches, asks to pharmacies, offers, other brands
-(docs/04 SM-6, SM-7, R-W1 to R-W5, R-E1 to R-E8, R-PRI, R-C10; decision log BLD-D17,
-BLD-D30, BLD-D44, BLD-D55)."""
+(docs/rules.md SM-6, SM-7, R-W1 to R-W5, R-E1 to R-E8, R-PRI, R-C10)."""
 
 from dataclasses import replace
 

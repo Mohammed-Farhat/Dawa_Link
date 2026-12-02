@@ -1,4 +1,4 @@
-"""Loads the joined catalog into the database (docs/04 R-C1 to R-C8, docs/05 §9).
+"""Loads the joined catalog into the database (docs/rules.md R-C1 to R-C8, docs/database.md §9).
 
 Running it again with a newer list updates the same products (matched on the Ministry's
 code), so their IDs, and everything that points at them, stay valid.

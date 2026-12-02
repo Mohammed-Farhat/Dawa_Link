@@ -1,4 +1,4 @@
-"""What appears in a conversation without the client typing (docs/04 R-AG3 to R-AG5, ADR-001).
+"""What appears in a conversation without the client typing (docs/rules.md R-AG3 to R-AG5, ADR-001).
 
 - An **informational event** posts a template card: no LLM call.
 - A **decision event** writes a system message and asks for an agent turn. The clock
@@ -22,7 +22,7 @@ from dawalink.services.context import Tx
 
 
 class Decision(StrEnum):
-    """The decision events of docs/06 §8."""
+    """The decision events of docs/api.md §8."""
 
     REQUEST_SUBMITTED = "request_submitted"
     NOT_AVAILABLE = "not_available"
@@ -69,7 +69,7 @@ def conversation_for(
 def _append(
     tx: Tx, conversation_id: uuid.UUID, *, kind: str, text: str | None, cards: list[Any] | None
 ) -> Conversation:
-    # The conversation row is locked last in the global lock order (docs/05 §6), and its
+    # The conversation row is locked last in the global lock order (docs/database.md §6), and its
     # lock is what makes the next message number safe.
     conversation = conversations.locked(tx, conversation_id)
     conversations.append(tx, conversation, author="system", kind=kind, text=text, cards=cards)

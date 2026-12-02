@@ -1,9 +1,10 @@
 """Every link in the guides leads somewhere a clone has.
 
-The READMEs and the report send a reader to files by link. A link to a file that exists on
-the author's machine and not in the repository (an ignored folder, a file never added) is
-the easiest promise to break, so each link is checked against what git tracks or would
-add, never against the disk alone. A link with an anchor must find its heading.
+The READMEs, the documents and the report send a reader to files by link. A link to a file
+that exists on the author's machine and not in the repository (an ignored folder, a file
+never added) is the easiest promise to break, so each link is checked against what git
+tracks or would add, never against the disk alone. A link with an anchor must find its
+heading.
 """
 
 import re
@@ -33,15 +34,12 @@ def _in_a_clone() -> set[str]:
 
 
 def _guides(files: set[str]) -> list[str]:
-    """The pages written to guide a reader: every README, the report, the evaluation's pages."""
+    """The pages written to guide a reader: every README, the documents, the evaluation's pages."""
     return sorted(
         name
         for name in files
         if name.endswith(".md")
-        and (
-            name.rsplit("/", 1)[-1] == "README.md"
-            or name.startswith(("docs/report/", "eval/final/"))
-        )
+        and (name.rsplit("/", 1)[-1] == "README.md" or name.startswith(("docs/", "eval/final/")))
         and "/runs/" not in name
         and "/rating/" not in name
     )

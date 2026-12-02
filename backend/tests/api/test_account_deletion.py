@@ -1,4 +1,4 @@
-"""A client deletes their own account (docs/04 R-AU10; the owner, 2026-11-20).
+"""A client deletes their own account (docs/rules.md R-AU10).
 
 What ends and in which order (as a suspension, but by the client's own hand), what is
 erased at once, what the clean-up erases a moment later, what is kept, and that nothing

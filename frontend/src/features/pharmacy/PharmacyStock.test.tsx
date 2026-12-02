@@ -81,7 +81,7 @@ describe("The pharmacy's inventory (PS-6)", () => {
     const user = userEvent.setup()
 
     const quantity = await screen.findByLabelText(stock.quantityOf(BOX.product.name, 'A123'))
-    // Five digits at most: never above what the API takes (100,000; A#35).
+    // Five digits at most: never above what the API takes (100,000).
     expect(quantity).toHaveAttribute('maxlength', '5')
     expect(screen.queryByRole('button', { name: stock.saveQuantity })).not.toBeInTheDocument()
     await user.clear(quantity)
@@ -310,7 +310,7 @@ describe('The files a pharmacy downloads', () => {
 })
 
 describe('A stock file (SM-4)', () => {
-  it('says which boxes a file left as they are, and how to empty one (Q44)', async () => {
+  it('says which boxes a file left as they are, and how to empty one', async () => {
     stockApi({
       'GET /api/v1/pharmacy/inventory/uploads/waiting': {
         upload: { ...UPLOAD, summary: { ...UPLOAD.summary, left_alone: 2 } },
@@ -436,7 +436,7 @@ describe("The pharmacy's listings (PS-7)", () => {
     expect(await accessibilityProblems(container)).toEqual([])
   })
 
-  it('shows the shapes of its cards while they load, and the words once there are none (B#43)', async () => {
+  it('shows the shapes of its cards while they load, and the words once there are none', async () => {
     let arrive: (body: unknown) => void = () => {}
     listedApi({ 'GET /api/v1/pharmacy/inventory': () => new Promise((done) => (arrive = done)) })
     renderApp(<AppRoutes />, { path: '/pharmacy/listings' })
@@ -569,7 +569,7 @@ describe("The pharmacy's listings (PS-7)", () => {
     expect(screen.getByRole('link', { name: l.changeRule })).toHaveAttribute('href', '/pharmacy/settings')
   })
 
-  it('lists now a box the rule still holds back (BLD-D44)', async () => {
+  it('lists now a box the rule still holds back', async () => {
     const waiting = { ...BOX, days_left: 90, visible: false, held_back: true }
     const api = listedApi({
       'GET /api/v1/pharmacy/me': { ...PROFILE, auto_list_days: 30 },

@@ -1,5 +1,5 @@
-"""The error catalog of docs/06 §3.2 and the code agree on every HTTP status, and a few
-things the answers are written with (docs/06 §1, docs/11 §8)."""
+"""The error catalog of docs/api.md §3.2 and the code agree on every HTTP status, and a few
+things the answers are written with (docs/api.md §1, docs/ui_design.md §8)."""
 
 import re
 from datetime import UTC, datetime
@@ -12,7 +12,7 @@ from dawalink.services import auth
 from dawalink.services.errors import Code
 from tests.api.conftest import Api
 
-API_DOC = Path(__file__).parents[3] / "docs" / "06_api.md"
+API_DOC = Path(__file__).parents[3] / "docs" / "api.md"
 ROW = re.compile(r"^\| (`[A-Z_]+`(?: / `[A-Z_]+`)*) \| (\d{3}) \|", re.MULTILINE)
 
 

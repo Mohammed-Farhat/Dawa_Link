@@ -1,4 +1,4 @@
-"""A client's last searches (docs/03 CS-6; the owner, 2026-11-18, decision log BLD-D42).
+"""A client's last searches (docs/user_flows.md CS-6).
 
 What a person searched says something about their health. So: only the client reads
 their own list, nothing here is ever sent to the LLM, a pharmacy or an admin, and the

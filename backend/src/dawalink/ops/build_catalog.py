@@ -1,9 +1,9 @@
 """Joins the Ministry's downloads into one catalog file: python -m dawalink.ops.build_catalog
 
 Run after `fetch_moph` (and `fetch_otc_list`, for the no-prescription list). It writes
-`catalog.csv` and `catalog.json` next to the downloads, in backend/data/moph/, which is never
-committed (decision log O5). `import_catalog` reads them, and they are small enough to ship
-inside the backend image.
+`catalog.csv` and `catalog.json` next to the downloads, in backend/data/moph/. The Ministry's
+own files stay outside git; these two built files are in the repository. `import_catalog`
+reads them, and they are small enough to ship inside the backend image.
 """
 
 import argparse

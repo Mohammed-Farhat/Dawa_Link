@@ -84,7 +84,7 @@ export function RequestPage() {
   }
   const request = found.data
   if (!request.conversation_id) {
-    // A request with no thread: the tracker alone, in a page of its own (B#34).
+    // A request with no thread: the tracker alone, in a page of its own.
     return (
       <Screen plain narrow>
         <h1 className="page-title">{r.title(request.ref)}</h1>
@@ -163,7 +163,7 @@ function Tracker({ request }: { request: Request }) {
                   {item.product.name} × {item.qty}
                 </span>
                 {offerWaits(item) ? (
-                  // Amber: the client's tap is needed (docs/11 §2.1, B#17).
+                  // Amber: the client's tap is needed (docs/ui_design.md §2.1).
                   <span className="status-pill status-pill--amber">{r.offerWaiting}</span>
                 ) : (
                   <span className={`status-pill status-pill--${TONE[item.state]}`}>

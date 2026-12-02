@@ -31,7 +31,7 @@ const e = s.escalations
 type Row = Schemas['EscalationRow']
 type Detail = Schemas['EscalationDetail']
 
-const MAX_REPLY = 500 // docs/04 SM-9
+const MAX_REPLY = 500 // docs/rules.md SM-9
 const LIST = '/admin/escalations'
 
 /** The panels of an escalation's page whose buttons can be refused. */
@@ -124,8 +124,8 @@ export function EscalationsPage() {
 }
 
 /**
- * One escalation, as the owner chose it (2026-11-19): what the client needs, the chat
- * if there is one, one box to write to the client, and one button to close the case.
+ * One escalation: what the client needs, the chat if there is one, one box to write to
+ * the client, and one button to close the case.
  * A first reply says by itself that someone is on it. Nothing here changes an order;
  * a missed pickup the client contests can be cleared, which only stops it counting.
  */
@@ -143,7 +143,7 @@ export function EscalationPage() {
     return (
       <main className="portal__main">
         {/* The section's name as the page's heading: the focus and the tab's title find it
-            when the page could not be read (B#19, B#34). */}
+            when the page could not be read. */}
         <h1 className="page-title">{e.title}</h1>
         <Banner tone="red" alert>
           {loadProblem(found.error)}
@@ -254,7 +254,7 @@ export function EscalationPage() {
             <h1 id="summary" className="panel__title">
               {e.summary}
             </h1>
-            {/* The assistant's words, in the client's language: read in it (B#10). */}
+            {/* The assistant's words, in the client's language: read in it. */}
             <p style={{ margin: '6px 0 0' }} dir="auto" lang={langOf(escalation.summary)}>
               {escalation.summary}
             </p>
@@ -290,7 +290,7 @@ export function EscalationPage() {
               <div key={order.id} className="row-card" style={{ background: 'var(--page)' }}>
                 <div className="row-card__top">
                   <span className="order-ref">{order.ref}</span>
-                  {/* How it ended, in the words of the client's page (B#61). */}
+                  {/* How it ended, in the words of the client's page. */}
                   <span
                     className={`status-pill status-pill--${
                       order.counts_as_no_show ? reservationTone('EXPIRED_NO_SHOW') : 'grey'

@@ -1,4 +1,5 @@
-"""Watches ([Notify me]) and the in-app notifications (docs/06 §6.4, §6.8; docs/03 CS-11,
+"""Watches ([Notify me]) and the in-app notifications (docs/api.md §6.4, §6.8; docs/user_flows.md
+CS-11,
 CS-12, PS-11).
 
 A watch is a client's wait for one medicine, for the 6 hours of a search window. When a
@@ -80,7 +81,7 @@ class Watches(Out):
 
 class WatchStarted(Watch):
     # The server's clock when it answered, to say "until tomorrow 01:30" from: the demo
-    # clock may be ahead of the device's (B#39).
+    # clock may be ahead of the device's.
     server_now: datetime
 
 
@@ -198,7 +199,7 @@ def _link(row: Notification, role: UserRole) -> str | None:
     if role is UserRole.PHARMACIST:
         if row.type == "PN-8":
             # A cancelled reservation is no longer "to hand over": it is in the history,
-            # where the box to put back is named (B#52).
+            # where the box to put back is named.
             return "/pharmacy/reservations?view=history"
         if kind == "order":
             return "/pharmacy/reservations"

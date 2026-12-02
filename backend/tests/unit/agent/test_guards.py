@@ -1,4 +1,5 @@
-"""The guards, table by table (docs/07 §7, §11; INV-10, INV-24; docs/09 FA-6, FA-7, FA-11)."""
+"""The guards, table by table (docs/agent.md §7, §11; INV-10, INV-24; docs/failure_matrix.md FA-6,
+FA-7, FA-11)."""
 
 from datetime import date
 
@@ -139,7 +140,7 @@ class TestClinicalCheck:
             "mni7 lal waja3",
             "خذ حبتين باليوم",
             "حبة كل 8 ساعات",
-            # Saying another brand can replace the client's medicine (R-C10, BLD-D17).
+            # Saying another brand can replace the client's medicine (R-C10).
             "This brand is just as good, you can take it instead.",
             "Clavox works the same as Augmentin.",
             "Yes, this brand suits you.",
@@ -167,7 +168,7 @@ class TestClinicalCheck:
             "You can take the first option or the second.",
             "Pharmacy B is good for you if you finish work at 6.",
             "Glucophage 850mg isn't listed: I'm watching for new stock.",
-            # Another brand, said the way we want it said (R-C10, BLD-D17).
+            # Another brand, said the way we want it said (R-C10).
             "Pharmacy C has another brand with the same ingredient, strength and form. "
             "Call the pharmacy and ask the pharmacist if it suits you.",
             "Ask the pharmacist whether this brand suits you before you go.",
@@ -216,7 +217,7 @@ class TestPlainText:
 
 
 class TestTheClientsOwnDateOfBirth:
-    """INV-10, decision log BLD-D40: the date of birth in the profile never reaches the
+    """INV-10: the date of birth in the profile never reaches the
     model, however the client writes it. Any other date is left alone."""
 
     BORN = Identity(

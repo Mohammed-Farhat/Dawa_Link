@@ -6,11 +6,11 @@ import { ApiFailure, newKey } from '../../../api/client'
  * Whether a failed tap surely made nothing, so that the next tap may be a new one.
  *
  * Only a refusal of the API (a 4xx) says so. The connection lost, or a 5xx, leaves the
- * outcome unknown: a gateway's 504 can come after a slow reserve that did commit (A#28).
+ * outcome unknown: a gateway's 504 can come after a slow reserve that did commit.
  * A 5xx the API wrote itself did roll back, but it reads like a gateway's to the page,
  * and keeping the key then costs nothing: `POST /reservations` keeps a key only with a
  * reservation it made, so a retry either finds that reservation or makes the first one.
- * (Accepting an offer ignores the key on the server today: a second accept after one that
+ * (Accepting an offer ignores the key on the server: a second accept after one that
  * committed is refused as OFFER_NOT_OPEN, and nothing is reserved twice.)
  */
 export function madeNothing(error: unknown): boolean {
@@ -18,7 +18,7 @@ export function madeNothing(error: unknown): boolean {
 }
 
 /**
- * The `Idempotency-Key` of a creating tap (docs/06 §1): the same key until an answer
+ * The `Idempotency-Key` of a creating tap (docs/api.md §1): the same key until an answer
  * proves that nothing was made, so a retry after a lost answer never reserves twice.
  */
 export function useTapKey() {

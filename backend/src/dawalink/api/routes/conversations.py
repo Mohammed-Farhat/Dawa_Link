@@ -1,4 +1,5 @@
-"""The chat and a request's thread: reading, writing, and tapping a card (docs/06 §6.6, §6.7)."""
+"""The chat and a request's thread: reading, writing, and tapping a card (docs/api.md §6.6,
+§6.7)."""
 
 import uuid
 from datetime import datetime, time
@@ -331,7 +332,7 @@ def send_message(
             )
         if in_chat and not slot.take():
             # Every turn thread is busy: the turn would wait in a queue, its stream
-            # showing nothing. Refused before the message is stored (A#6).
+            # showing nothing. Refused before the message is stored.
             raise ServiceError(
                 Code.CONVERSATION_BUSY,
                 "One moment…",

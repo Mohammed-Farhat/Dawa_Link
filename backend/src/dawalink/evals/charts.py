@@ -1,4 +1,4 @@
-"""The report's chart: one bar per contender, with its 95% interval (docs/08 §5).
+"""The report's chart: one bar per contender, with its 95% interval (eval/history/README.md §4).
 
 Written as plain SVG, so the report needs no plotting library and the file reads the same
 on every machine. One color per contender, the same everywhere; the interval is a black

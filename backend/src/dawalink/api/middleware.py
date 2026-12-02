@@ -1,4 +1,4 @@
-"""Request ID, standard headers and the last-resort 500 (docs/06 §1, §3.1)."""
+"""Request ID, standard headers and the last-resort 500 (docs/api.md §1, §3.1)."""
 
 import time
 from uuid import uuid4
@@ -93,9 +93,9 @@ class UnhandledErrorMiddleware:
 class ZeroByteMiddleware:
     """Refuses an address that holds a zero byte (`%00`).
 
-    PostgreSQL can't store one in a text, so a search for such a text used to come back as
-    a server error (found by the random requests of `tests/api/test_fuzz.py`). No browser
-    sends one. The same is refused inside a body by the `In` schemas.
+    PostgreSQL can't store one in a text, so a search for such a text would come back as a
+    server error (`tests/api/test_fuzz.py` sends them). No browser sends one. The same is
+    refused inside a body by the `In` schemas.
     """
 
     def __init__(self, app: ASGIApp) -> None:
@@ -120,7 +120,7 @@ UNSAFE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 
 
 class OriginCheckMiddleware:
-    """A request that changes something must come from our own website (docs/06 §2.1).
+    """A request that changes something must come from our own website (docs/api.md §2.1).
 
     The login travels in a header the page adds itself, so another site can't use it; this
     check is a second lock on the same door.
@@ -160,7 +160,7 @@ class OriginCheckMiddleware:
             refused = ErrorCode.ORIGIN_REJECTED
         elif b"transfer-encoding" in headers or not length.isdigit() or int(length) > limit:
             if is_upload:
-                # The catalog's own code for a file (docs/06 §3.2).
+                # The catalog's own code for a file (docs/api.md §3.2).
                 response = JSONResponse(
                     status_code=413,
                     content=error_body(

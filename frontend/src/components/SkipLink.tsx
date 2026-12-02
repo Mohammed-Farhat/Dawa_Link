@@ -5,7 +5,7 @@ import { mainArea } from './arrival'
 
 /**
  * "Skip to content": the first thing the keyboard reaches on every page, hidden until it
- * has the focus. It moves the focus past the menus to the page's main area (B#34), which
+ * has the focus. It moves the focus past the menus to the page's main area, which
  * `useNamedPage` gives the id "main". The address bar keeps its address.
  */
 export function SkipLink() {

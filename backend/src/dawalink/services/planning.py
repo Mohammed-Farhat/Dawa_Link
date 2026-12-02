@@ -1,4 +1,4 @@
-"""Plans for several medicines at once (docs/04 R-RQ5, R-RT2; the tool `plan_basket`).
+"""Plans for several medicines at once (docs/rules.md R-RQ5, R-RT2; the tool `plan_basket`).
 
 This is the database side of the planner: it finds the boxes that can serve each medicine
 on the chosen pickup day, reads the travel legs, and hands both to the deterministic
@@ -107,12 +107,12 @@ def _boxes_by_line(
     pharmacies outside `districts` have.
 
     The medicine itself is every catalog row that carries its name: the Ministry lists a
-    box of 30 and a box of 100 apart, and both are what the client asked for (Q38). Never
+    box of 30 and a box of 100 apart, and both are what the client asked for. Never
     another brand: a plan's card reserves everything with one tap, and only a pharmacist
     can say another brand suits the client (R-C10).
 
     `districts`: only the pharmacies of the areas the client asked to look in, by district
-    name (the owner, 2026-11-23). A medicine with boxes elsewhere and none there is
+    name. A medicine with boxes elsewhere and none there is
     reported apart, so the client is told "not in these areas", not "not listed".
     """
     rows = {line.product_id: catalog.same_brand(tx, line.product_id) for line in lines}

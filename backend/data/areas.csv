@@ -1,6 +1,6 @@
 # Places a client can name in chat instead of sharing a location ("I'm in Hamra"):
 # the 26 districts as a whole, then the well-known neighbourhoods and towns, with the
-# ways people spell them (docs/04 R-S2, decision log BLD-D14, BLD-D15). WRITTEN BY HAND.
+# ways people spell them (docs/rules.md R-S2). WRITTEN BY HAND.
 # Every other town and village is in areas_osm.csv, generated from OpenStreetMap; a row
 # here wins over the map's row for the same place.
 # The agent's set_area tool looks a name up in both files; the area's centre is then used

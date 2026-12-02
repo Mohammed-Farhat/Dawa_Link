@@ -1,4 +1,4 @@
-"""A pharmacy's weekly opening hours (docs/04 R-T2).
+"""A pharmacy's weekly opening hours (docs/rules.md R-T2).
 
 Up to two ranges per day, each `[opens, closes)` in minutes after midnight, Beirut time.
 `closes` may be 24:00. A pharmacy open past midnight enters the rest on the next day.

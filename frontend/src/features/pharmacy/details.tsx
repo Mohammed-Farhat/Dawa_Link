@@ -15,7 +15,7 @@ import {
 } from './draft'
 
 // The map is the heaviest thing on the website, and only a pharmacy putting its pin
-// needs it: it is downloaded when this form opens, never before (docs/11 §10).
+// needs it: it is downloaded when this form opens, never before (docs/ui_design.md §10).
 const PinMap = lazy(() => import('./PinMap'))
 
 const d = strings.pharmacy.details

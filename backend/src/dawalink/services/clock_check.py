@@ -1,4 +1,4 @@
-"""The clock check's tasks: what happens because time passed (docs/04 R-T10, SM-12).
+"""The clock check's tasks: what happens because time passed (docs/rules.md R-T10, SM-12).
 
 There is no jobs table. Each task asks the database for rows whose deadline has passed,
 then handles each row **in its own transaction**, re-checking it under its locks. So a
@@ -94,7 +94,7 @@ class ClockTasks:
         self._batch = batch
         # Per task, the rows that failed in its last run. They are tried again every pass,
         # but after the others: a batch that starts with rows that always fail would
-        # otherwise hold back every row behind them (A#26).
+        # otherwise hold back every row behind them.
         self._failing: dict[str, list[Any]] = {}
 
     def _due(self, task: str, statement: Select[Any]) -> list[Any]:
@@ -397,7 +397,7 @@ class ClockTasks:
             )
 
     def tasks(self) -> tuple[Callable[[], None], ...]:
-        """The tasks in the order the worker runs them each pass (docs/05 §6)."""
+        """The tasks in the order the worker runs them each pass (docs/database.md §6)."""
         steps: tuple[Callable[[], int], ...] = (
             self.expire_offers,
             self.expire_reservations,

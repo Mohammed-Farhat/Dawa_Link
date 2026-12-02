@@ -1,4 +1,4 @@
-"""Suite E8, scenarios (docs/08): python -m dawalink.evals.scenarios.run \\
+"""Suite E8, scenarios (eval/history/README.md): python -m dawalink.evals.scenarios.run \\
     --lang all --model claude-haiku-5-5 --judge-model claude-sonnet-5-5 --max-usd 5
 
 Every scenario of `cases/` is played once per language (English, Arabizi, Arabic), each
@@ -83,8 +83,8 @@ class Models:
 def door(settings: Settings) -> tuple[str, str | None]:
     """The key a paid run reaches its models with, and the address when it is not
     Anthropic's own. With `LLM_PROVIDER=openrouter` an OpenRouter key reaches the same
-    Claude models through the same client (decision log BLD-D60). Every saved result
-    was measured on Anthropic's API directly."""
+    Claude models through the same client. Every saved result was measured on Anthropic's
+    API directly."""
     if settings.llm_provider == "openrouter":
         if settings.openrouter_api_key is None:
             raise ConfigError("This run needs OPENROUTER_API_KEY (LLM_PROVIDER is openrouter).")

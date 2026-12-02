@@ -1,12 +1,11 @@
 """each pharmacy decides what it lists
 
-The owner, 2026-11-19 (decision log BLD-D44): a pharmacy no longer has every box with
-180 days left or fewer listed for it. It chooses when its boxes are listed by themselves
-(`pharmacies.auto_list_days`: 30, 60, 90 or 180 days left, or 0 for never), and may list
-one box by hand (`listing_control = 'LISTED'`).
+A pharmacy chooses when its boxes are listed by themselves (`pharmacies.auto_list_days`:
+30, 60, 90 or 180 days left, or 0 for never), and may list one box by hand
+(`listing_control = 'LISTED'`).
 
-Every pharmacy starts at 180, which is what happened until now: nothing changes for a
-pharmacy that changes nothing. A box is still never listed with more than 180 days left.
+Every pharmacy starts at 180: nothing changes for a pharmacy that changes nothing. A box is
+still never listed with more than 180 days left.
 
 Going back turns the boxes listed by hand into ordinary ones and drops the column.
 
@@ -25,7 +24,7 @@ down_revision: str | None = "c7a2f90b3e11"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
-# The only definition of "visible to clients" (docs/04 INV-16). The columns it returns
+# The only definition of "visible to clients" (docs/rules.md INV-16). The columns it returns
 # are unchanged, so everything that reads it reads it as before.
 VISIBLE = """
     CREATE OR REPLACE FUNCTION visible_listings(p_today date)

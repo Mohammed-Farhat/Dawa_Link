@@ -1,4 +1,4 @@
-"""Reserving, cancelling and the pharmacy's counter (docs/04 SM-5 O1 to O6, R-L, R-F)."""
+"""Reserving, cancelling and the pharmacy's counter (docs/rules.md SM-5 O1 to O6, R-L, R-F)."""
 
 import re
 import uuid
@@ -174,7 +174,7 @@ class TestReserve:
             "last_day_of_use": TODAY + 11 * DAY,
         }
 
-    def test_the_owners_example_at_the_tap(self, world: World, shop: Shop) -> None:
+    def test_a_later_pickup_day_can_be_too_late_at_the_tap(self, world: World, shop: Shop) -> None:
         """R-F6: 7 days left, 7 days of use: fine tomorrow, too late on the third day."""
         three_days = world.make.pharmacy(pickup_days=3)
         box = world.make.item(pharmacy_id=three_days, product_id=shop.product, days_left=7)
@@ -353,7 +353,7 @@ class TestGroupReserve:
 
 
 class TestAMissedTripIsOneMissedPickup:
-    """R-N1, A#10: the boxes one tap reserved together (a plan card) and not collected
+    """R-N1: the boxes one tap reserved together (a plan card) and not collected
     are one missed pickup, not one per medicine. Each box still expires on its own and
     still tells the client; reservations made separately still count separately."""
 

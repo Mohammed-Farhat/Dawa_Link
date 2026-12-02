@@ -1,6 +1,6 @@
 """What endpoints can ask for: the settings, a transaction, and **who is calling**.
 
-The three checks of docs/06 §2.2 start here: `signed_in` finds the caller from the login
+The three checks of docs/api.md §2.2 start here: `signed_in` finds the caller from the login
 token, `as_client` / `as_pharmacist` / `as_admin` check the role. The status gates
 (verified, paused, approved) and ownership are checked by the services, where the rules
 are.
@@ -126,7 +126,7 @@ TheSettings = Annotated[Settings, Depends(get_settings)]
 def idempotency_key(
     key: Annotated[str | None, Header(alias="Idempotency-Key", max_length=100)] = None,
 ) -> str:
-    """Every creating tap carries a key, so a double tap creates one thing (docs/06 §1)."""
+    """Every creating tap carries a key, so a double tap creates one thing (docs/api.md §1)."""
     if not key or not key.strip():
         raise ApiError(ErrorCode.IDEMPOTENCY_KEY_REQUIRED)
     return key.strip()
@@ -150,7 +150,7 @@ def stated_address(request: Request, settings: Settings) -> str | None:
     """The visitor's address when it is known to be the visitor's own, or None.
 
     Locally it is the peer's. In AWS it is the one CloudFront states; if that header is
-    missing (the distribution's origin request policy was changed, docs/12 §4), every
+    missing (the distribution's origin request policy was changed, docs/configuration.md §4), every
     request would seem to come from the load balancer, and a limit counted per address
     would count everybody together. So there it is None, and said loudly in the log.
     """
@@ -172,9 +172,9 @@ _APP_ENV_MISSING_SAID = threading.Event()
 def _say_app_env_is_missing_once() -> None:
     """CloudFront's header arrived, so this API runs behind CloudFront, yet APP_ENV is not
     "aws": every request then seems to come from the load balancer, and the limits per
-    address (sign-ups, failed logins) count every visitor together (docs/12 §11). The
-    header is still not believed: outside AWS anyone could send it. Said once per process,
-    not on every request."""
+    address (sign-ups, failed logins) count every visitor together (docs/configuration.md
+    §4.2). The header is still not believed: outside AWS anyone could send it. Said once per
+    process, not on every request."""
     if not _APP_ENV_MISSING_SAID.is_set():
         _APP_ENV_MISSING_SAID.set()
         log.error("cloudfront_in_front_but_app_env_is_not_aws", missing_setting="APP_ENV=aws")

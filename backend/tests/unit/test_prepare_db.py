@@ -1,4 +1,4 @@
-"""The database step that runs before the services start (docs/12 §7; FO-1)."""
+"""The database step that runs before the services start (docs/configuration.md §7; FO-1)."""
 
 from pathlib import Path
 
@@ -32,7 +32,7 @@ def test_waiting_gives_up_after_the_timeout() -> None:
 
 
 def test_a_wrong_password_is_said_at_once_with_the_setting_to_fix(test_database_url: str) -> None:
-    """A#5: it used to wait the whole minute, then blame the database for not answering."""
+    """Not a whole minute's wait, then blame on the database for not answering."""
     wrong = (
         make_url(test_database_url)
         .set(password="not-the-password-7Qz")

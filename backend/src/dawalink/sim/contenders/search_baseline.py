@@ -1,4 +1,5 @@
-"""B0, the search baseline: a careful person using the search page alone (docs/08 E2).
+"""B0, the search baseline: a careful person using the search page alone (eval/history/README.md
+E2).
 
 For each medicine they search, look at the options, and reserve the one that suits them
 best. They know their own situation, so they only reserve where they can really go: the
@@ -133,7 +134,7 @@ class SearchBaseline:
         if sim.now > sim.window_ends(need):
             return
         with sim.tx() as tx:
-            # A watch is offered any catalog row of the medicine's name (Q38).
+            # A watch is offered any catalog row of the medicine's name.
             line = next(
                 (
                     line

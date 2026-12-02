@@ -2,7 +2,7 @@
 
 Tests use their own `<name>_test` database next to the development one. It is prepared once
 per run exactly like a real one: the three logins, the migrations, the grants and the
-reference data (docs/12 §7).
+reference data (docs/configuration.md §7).
 """
 
 import os
@@ -26,7 +26,7 @@ from dawalink.ops.prepare_db import run_migrations
 
 # The developer's `.env` holds real keys for paid services. No test may ever use them:
 # they are removed before anything reads the settings, and the factories refuse every
-# provider but the fakes when `app_env` is "test" (docs/07 §11).
+# provider but the fakes when `app_env` is "test" (docs/agent.md §11).
 for _paid in (
     "ANTHROPIC_API_KEY",
     "OPENROUTER_API_KEY",
@@ -51,7 +51,7 @@ URL_SETTINGS = {
 
 @dataclass(frozen=True)
 class DatabaseUrls:
-    """The four logins' addresses for one database (docs/05 §7)."""
+    """The four logins' addresses for one database (docs/database.md §7)."""
 
     admin: str
     migrator: str
@@ -204,7 +204,7 @@ def app(settings: Settings) -> FastAPI:
 
 @pytest.fixture
 def client(app: FastAPI) -> Iterator[TestClient]:
-    # Every call says it comes from our website, as a browser on it would (docs/06 §2.1).
+    # Every call says it comes from our website, as a browser on it would (docs/api.md §2.1).
     with TestClient(app, headers={"Origin": WEBSITE}) as test_client:
         yield test_client
 

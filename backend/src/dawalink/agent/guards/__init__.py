@@ -1,4 +1,4 @@
-"""The guards around the model (docs/07 §7).
+"""The guards around the model (docs/agent.md §7).
 
 - `redact`: personal details are removed before a message is stored or sent to the model.
 - `injection`: suspicious messages are flagged, never blocked.

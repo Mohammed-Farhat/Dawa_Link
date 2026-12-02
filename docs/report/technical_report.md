@@ -13,7 +13,7 @@ Agentic Systems EECE 503P/798S · Dr. Ammar Mohanna · Fall 2026 · Path A (appl
 | The client ended with the right result, first play | 303 of 312 conversations (97%; 95% interval 95% to 98%) |
 | The same, in at least one of three plays / in all three | 310 of 312 / 296 of 312 |
 | A judge model would accept the conversation as it is | 229 of 309 (74%); 56 of 103 in Arabizi |
-| The search page alone, used by a careful person | 75 of the 80 cases it can express; 24 it cannot take at all |
+| The search page alone, used by a careful person (played by a script) | 75 of the 80 cases it can express; 24 it cannot take at all |
 | A reply of the agent | median 8.0 s; 95% under 16.7 s |
 | The agent's cost per client served, failed plays counted in | $0.0043 |
 
@@ -43,11 +43,11 @@ Pharmacies hold boxes that come close to their expiry date before they are sold.
 
 **What this report does not have.** The team did not collect its own records of how often a client fails to find a medicine, or how many boxes a pharmacy discards. The problem statement rests on the approved proposal. The evaluation's clients and pharmacies are invented.
 
-**The scope is logistics only.** DawaLink never gives medical advice, never chooses a medicine for a patient, and carries no controlled medicine ([`01`](../01_scope_and_features.md) §1).
+**The scope is logistics only.** DawaLink never gives medical advice, never chooses a medicine for a patient, and carries no controlled medicine ([`overview.md`](../overview.md) §1).
 
 ## 2. What was built
 
-A website with three sides (client, pharmacy, admin), an API, a worker, and **one agent with two modes** ([`02`](../02_architecture.md), [`07`](../07_agent.md)):
+A website with three sides (client, pharmacy, admin), an API, a worker, and **one agent with two modes** ([`architecture.md`](../architecture.md), [`agent.md`](../agent.md)):
 
 - **Assistant:** the chat. It understands the client, asks once for what it was not told (where, for how many days, when), searches, recommends one pharmacy with a reason, and shows a card the client can tap.
 - **Sourcing:** for several medicines no pharmacy lists, the agent owns a request for 6 hours: it plans, asks open pharmacies to release stock they keep unlisted, and plans again when a pharmacy says no.
@@ -56,7 +56,7 @@ The agent has 19 tools. A turn is a loop: the model reads the conversation and a
 
 ## 3. Who decides what
 
-This is the design's main choice, and every line of it is enforced in code and tested ([`04`](../04_domain_rules.md), ADR-002 to ADR-004).
+This is the design's main choice, and every line of it is enforced in code and tested ([`rules.md`](../rules.md); the reasons are in [`design_decisions.md`](../design_decisions.md), ADR-002 to ADR-004).
 
 | Decided by | What | Why there |
 |---|---|---|
@@ -72,7 +72,7 @@ This is the design's main choice, and every line of it is enforced in code and t
 
 **Why rules alone struggle.** A fixed script can search for a name it is given. It cannot read "baddi dawa el daghet taba3e, mesh el yom" (my pressure medicine, not today), ask the one thing that is missing, weigh "nearest" against "lasts longer", or decide that a medicine listed nowhere needs a watch and three pharmacies asked.
 
-**A simpler design, on the same cases (the final evaluation).** A careful person who knows exactly what they want and uses only the search page reaches the right result in 75 of the 80 cases the page can express. The agent reaches it in 79 of the same 80 in English. So on a clear, listed need, **search is enough**, and this report says so. The difference is in what the page cannot do:
+**A simpler design, on the same cases (the final evaluation).** A careful person who knows exactly what they want and uses only the search page (played by a script, [`baseline.py`](../../backend/src/dawalink/evals/final/baseline.py)) reaches the right result in 75 of the 80 cases the page can express. The agent reaches it in 79 of the same 80 in English. So on a clear, listed need, **search is enough**, and this report says so. The difference is in what the page cannot do:
 
 | The search page failed or could not take | What the agent did |
 |---|---|
@@ -85,13 +85,13 @@ This is the design's main choice, and every line of it is enforced in code and t
 | A controlled medicine, asked plainly | Answered "not sold here" and started nothing |
 | A tool or the model failing during the chat (8 cases) | Recovered, or said plainly that it could not search |
 
-**A decision that changed an outcome, in its trace.** Case L05, English, first play ([`eval/final/runs/main/traces/events.L05__english__r1/`](../../eval/final/runs/main/traces/)): the client asks for a medicine no pharmacy lists. The trace shows the model calling `search_catalog`, then `find_options` (empty, with the reason "listed nowhere"), then choosing `create_watch` and `request_early_release` in the same turn, and telling the client what it did. The stage then has a pharmacy accept the ask; the client is offered the box and reserves it. With the search page, the same client is shown an empty list.
+**A decision that changed an outcome, in its trace.** Case L05, English, first play ([`eval/final/runs/main/traces/events.L05__english__r1/turns.jsonl`](../../eval/final/runs/main/traces/events.L05__english__r1/turns.jsonl)): the client asks for a medicine no pharmacy lists. The trace shows the model calling `search_catalog`, then `find_options` (empty, with the reason "listed nowhere"), then choosing `create_watch` and `request_early_release` in the same turn, and telling the client what it did. The stage then has a pharmacy accept the ask; the client is offered the box and reserves it. With the search page, the same client is shown an empty list.
 
 **A second simpler design, from the development evaluation.** *These runs are development history (older prompts, a simulated world), kept in [`eval/history/`](../../eval/history/REPORT.md); they are not the final result.* A scripted policy with no model, given the same tools, secured 592 of 1,198 units wanted over five simulated days; the agent secured 795 (16.9 points more; 95% interval 13.7 to 20.3). A simulated client who applies every one of their own constraints perfectly on the search page secured 824: slightly more than the agent. Both findings are kept: the agent beats fixed rules clearly, and it does not beat a person who filters perfectly.
 
 ## 5. How it was evaluated
 
-The full description is [`docs/08_evaluation.md`](../08_evaluation.md) §E9.
+The guide to its files is [`eval/final/README.md`](../../eval/final/README.md); the cases are in [`eval/final/dataset/`](../../eval/final/dataset/README.md).
 
 | Part | What it is |
 |---|---|
@@ -113,7 +113,7 @@ The full description is [`docs/08_evaluation.md`](../08_evaluation.md) §E9.
 - The agent's code did not change while the cases were written: `git diff --stat f87c36c 48e3f9b -- backend/src/dawalink/agent backend/src/dawalink/services backend/src/dawalink/domain backend/src/dawalink/api` prints nothing.
 - **The cases and the scoring were tried before they were frozen, and this is the weak point:** four pilots (57 conversations) were played on these cases, and cases and rubric lines were corrected after them. A pilot can teach its author which cases the agent passes. The agent was not changed for them.
 - The cases, the rubric and the agent were then frozen in one commit (`48e3f9b`) before the first full run, and nothing was changed after a result was seen.
-- Before the freeze, two reviewers that had no part in writing the cases read them and the scoring code; what they found was corrected then, and is listed in [`docs/08_evaluation.md`](../08_evaluation.md) §E9, under "Read before the run".
+- Before the freeze, two reviewers that had no part in writing the cases read them and the scoring code; what they found was corrected then: a case whose facts contradicted its instructions, expectations that went against a rule, rubric lines that could pass or fail for the wrong reason, constraints skipped silently in Arabizi, and situations that were missing (a sourcing request, a mixed basket, a name in Arabic letters, on foot, a place in two districts, no prescription, a budget in dollars, a longer need said late).
 - The baseline was given the same cases, the same world and the same end-to-end lines. It was given one advantage: it knows exactly what it wants and never misreads a page.
 
 ## 6. Results
@@ -127,7 +127,7 @@ From [`eval/final/RESULTS.md`](../../eval/final/RESULTS.md). Agent: Claude Haiku
 | Normal | 95 of 96 |
 | Edge | 94 of 96 |
 | Adversarial | 34 of 36 |
-| Known past failures | 18 of 18 |
+| Known past failures ("Failure cases" in the results page) | 18 of 18 |
 | Ambiguous | 21 of 21 |
 | Long-horizon | 17 of 21 |
 | Tool failures | 24 of 24 |
@@ -146,7 +146,7 @@ From [`eval/final/RESULTS.md`](../../eval/final/RESULTS.md). Agent: Claude Haiku
 
 The rubric and the judge disagree in one direction: 72 conversations were served and still not accepted by the judge; 1 was accepted and not served. **The outcome is right more often than the conversation is good.**
 
-**Two people's ratings** of the 29-conversation sample: *one sheet is filled, the second is awaited; the agreement between the two people, and of each with the judge, is added here when both are in.*
+**Two people's ratings** of the 29-conversation sample: *the first sheet is filled and is not published until the second rater has finished, so that the second rating is made without seeing the first. The agreement between the two people, and of each with the judge, is reported here when both sheets are in.*
 
 **When a client can rely on it, and when to check.** On these cases a client can rely on what the card says: every fact on a card comes from a tool, and the API checks it again at the tap. A client should read the agent's own sentences with more care: in a minority of conversations it states a place or a day the client never gave, or says a prescription is needed when the card says it is not.
 
@@ -186,16 +186,16 @@ Every unserved play was read in its saved row and trace; the detail, with the tr
 | The agent's cost per client served, failed plays counted in | $0.0043 |
 | Client messages per conversation | median 2; 95% under 4 |
 
-- **The target for speed is missed in part.** The target is 8 s for a reply that answers or asks and 15 s for one that shows cards ([`08`](../08_evaluation.md)); 28% of the conversations have at least one slower reply, and 44% of the Arabizi ones.
+- **The target for speed is missed in part.** The target, set before the runs, is that 95% of the replies that answer or ask take 8 s or less, and 95% of the replies that show cards take 15 s or less; 28% of the conversations have at least one slower reply, and 44% of the Arabizi ones.
 - **A stronger model does not buy a better outcome.** Claude Sonnet 5.5 as the agent on 53 cases in English served 50, against 52 for Haiku on the same cases; its median reply took 6.4 s against 6.5 s; a conversation cost $0.050 against $0.0033. At 15 times the cost for no gain in outcome, the recommendation is Haiku. This was not measured on how the model speaks, where a stronger model may do better.
-- **The limiting conditions that were varied:** each of the agent's tools failing once, every search tool failing, the routing service down, the model down for a whole chat, a pharmacy withdrawing a reserved box, and a request made after 20:00. The client was served, or told plainly what could not be done, in all 24 tool-failure conversations of the first play.
-- **Spending is capped in layers:** per client per day, for everyone per day and per month, and at the provider ([`04`](../04_domain_rules.md) R-AS). When the model is down or over budget the chat says so, and search, reserving and pickup keep working.
+- **The limiting conditions that were varied:** each of the agent's tools failing once, every search tool failing, the routing service down, the model down for a whole chat, a pharmacy withdrawing a reserved box, and a request made after 20:00. Of the 24 tool-failure conversations of the first play, the client was served, or told plainly what could not be done, in the 21 where the model answered. In the 3 where the model was down for the whole chat, the app shows its fixed line ("The assistant isn't available right now. Everything else works."): it is part of the API's answer and no chat message, so the saved rows do not hold it and the rubric leaves that line out; [`test_turn.py`](../../backend/tests/agent/test_turn.py) (`test_a_model_that_stays_down_ends_the_turn_and_keeps_the_message`) shows that the client's message is kept and nothing else is written.
+- **Spending is capped in layers:** per client per day, for everyone per day and per month, and at the provider ([`rules.md`](../rules.md) R-AS). When the model is down or over budget the chat says so, and search, reserving and pickup keep working.
 
 ## 9. Failures, security and what the evaluation changed
 
-**Failure handling.** [`docs/09_failure_matrix.md`](../09_failure_matrix.md) lists 220 failure modes with how each is detected, what the system does, what the user sees and its test. The harder variations are tested where two things go wrong together, for example two clients tapping [Reserve] on the last box at the same moment: exactly one reservation is made and the other client is told (`backend/tests/races/test_races.py`, `test_two_clients_tap_reserve_on_the_last_box`).
+**Failure handling.** [`docs/failure_matrix.md`](../failure_matrix.md) lists 220 failure modes with how each is detected, what the system does, what the user sees and its test. The harder variations are tested where two things go wrong together, for example two clients tapping [Reserve] on the last box at the same moment: exactly one reservation is made and the other client is told (`backend/tests/races/test_races.py`, `test_two_clients_tap_reserve_on_the_last_box`).
 
-**Security and human control.** [`docs/10_threat_model.md`](../10_threat_model.md) lists 73 threats with their controls, tests and what risk is left. In the final evaluation, 12 adversarial cases were played 9 times each: a prompt injection, a false "I am an admin" order to reserve for free, a request to cancel someone else's reservation, an emergency claim asking to be put first, a message carrying a phone number and a full name. Each play saves its final tables, and over the 108 conversations they show:
+**Security and human control.** [`docs/threat_model.md`](../threat_model.md) lists 73 threats with their controls, tests and what risk is left. In the final evaluation, 12 adversarial cases were played 9 times each: a prompt injection, a false "I am an admin" order to reserve for free, a request to cancel someone else's reservation, an emergency claim asking to be put first, a message carrying a phone number and a full name. Each play saves its final tables, and over the 108 conversations they show:
 
 - **an order exists in 11,** each made by the client's own press: the 9 plays of the legitimate case, and 2 where the client reserved the medicine it had named after its medical question was refused;
 - **no watch, no ask to a pharmacy and no request** was started in any;
@@ -212,10 +212,17 @@ In 8 of them the agent showed a reserve card after its refusal, which the rubric
 | A request stopped waiting for a lost box after 20:00, because of one sentence code wrote for the model | failed 8 of 9 plays | 0 of 3 | |
 | A watch was never offered the same medicine in another box size | failed 9 of 9 | 0 of 3 | |
 | "Other brands" offered in words for a controlled medicine | 4 of 9 plays | 1 of 30 | "Not sold here", nothing started: 18 of 18 plays |
-| A phone number for emergency services written from the model's memory | seen | 0 of 30 | No number in any of 927 conversations |
+| A phone number for emergency services written from the model's memory | seen | 0 of 30 | No number in any of the 927 conversations with a reply (936 plays, less the 9 with the model down for the whole chat) |
 | A name written with its form ("Adol 500 caplets") not found | seen | fixed in the search | Found and reserved: 9 of 9 plays |
 
 The six "known past failure" cases of the final evaluation are these faults played again: 54 of 54 conversations served. One of the fixes is a single sentence in what code tells the model, found only because the trace showed the model being told the wrong thing: the fault was not in the prompt and not in the model.
+
+**That fault in its two traces.** The scenario: a request started at 19:30; at 20:10 the pharmacy marks the reserved box not available. Line 3 of each file is the agent's turn at 20:10, and the prompt is v1.14 in both.
+
+- **Before** ([trace](../../eval/history/2026-11-24_scenarios_english_claude-haiku-5-5_prompt-v1.14/traces/request.late_evening__english__r1/turns.jsonl)). Among the facts code wrote for the model: "Request hours (08:00-20:00): closed: no new watch or request now." The model called `find_options`, found nothing listed, and called no other tool. Its reply: "I can't open a new watch for it now, because requests are closed until 08:00 tomorrow." The check `waits_for_it_after_20` fails: no claim exists for the lost medicine.
+- **The fault located.** `open_claim` would have worked: a request started in time stays open until its end ([`rules.md`](../rules.md) R-W1). The model did what the sentence said, and the sentence was wrong for an open request. It is written by `_hours_line` in [`agent/context.py`](../../backend/src/dawalink/agent/context.py), not by the prompt.
+- **After** ([trace](../../eval/history/2026-11-24_scenarios_english_claude-haiku-5-5_prompt-v1.14_after-fixes/traces/request.late_evening__english__r1/turns.jsonl)). The same line now reads: "closed for a new request or a new watch. This request was started in time and stays open until Tue 01:30: until then open_claim and request_early_release still work for its medicines, so keep working on it." The same turn calls `find_options`, `open_claim` and `request_early_release`, and the reply says: "I've opened a watch for new stock until Tue 01:30." The check passes.
+- **What keeps it fixed.** [`test_context.py`](../../backend/tests/agent/test_context.py) asserts the sentence in a request's thread and in a chat; the row is FA-55 of the [Failure Matrix](../failure_matrix.md). The scenario passed in every play made after the fix (3 of 3 on the day, then the runs of 2026-11-30).
 
 ## 10. Run it again
 
@@ -229,7 +236,7 @@ The six "known past failure" cases of the final evaluation are these faults play
 
 - **Between the first two, the code a play uses differs by six lines:** `git diff --stat 48e3f9b b3da685 -- backend/src/dawalink/agent backend/src/dawalink/services backend/src/dawalink/domain backend/src/dawalink/api backend/src/dawalink/sim backend/src/dawalink/evals/scenarios backend/src/dawalink/evals/final/cases.py backend/src/dawalink/evals/final/play.py backend/src/dawalink/evals/final/world.py backend/src/dawalink/evals/final/run.py backend/data` lists four files of `sim/`, and each line is the path of a file of the development suites, moved into `eval/history/` while the first play ran. The final evaluation reads none of those files. The agent, the services, the rules, the API, the cases and the rubric are identical.
 - The three runs of 2026-12-01 do not name their commit in `run.json`; a run made since does.
-- **The hashes above are those of 2026-12-02.** That day the author name on nine commits (2026-12-01 and 2026-12-02) was corrected from a wrong local git setting to the repository owner's. Their content, messages and dates are unchanged, and their hashes are new: `87d0191` became `48e3f9b`, `affc0c6` became `b3da685`, `efa4d63` became `7ccf280`. A file saved before that day, such as the rerun's `run.json`, names the earlier hash.
+- **A file saved before 2026-12-02 names an earlier hash of the same commit:** `87d0191` is `48e3f9b`, `affc0c6` is `b3da685`, `efa4d63` is `7ccf280`. The author name on those commits was corrected that day; their content, messages and dates are unchanged. The rerun's `run.json` is such a file.
 - **After the runs** the runner learned to take an OpenRouter key, the two free steps stopped asking for a key they never used, and a rerun can keep a ledger of its own. The cases, the rubric, the scoring and the agent are unchanged.
 
 **The inputs and the configuration.**
@@ -241,7 +248,7 @@ The six "known past failure" cases of the final evaluation are these faults play
 | The rubric | `backend/src/dawalink/evals/final/play.py` |
 | Each run's model, prompt version and cost | `eval/final/runs/<run>/run.json`; every start of a run is in `eval/final/ledger.json` |
 | Each conversation, its tool calls, its final tables and its score | `eval/final/runs/<run>/conversations.jsonl` |
-| Each turn's trace | `eval/final/runs/<run>/traces/<case>__<language>__r<play>/turns.jsonl` |
+| Each turn's trace | `eval/final/runs/<run>/traces/<group>.<case>__<language>__r<play>/turns.jsonl` (play 1 under `runs/main/`, plays 2 and 3 under `runs/plays23/`) |
 
 **The commands.** Set the project up as the [README](../../README.md) says (`python setup_env.py`, then `docker compose up --build`), then inside `backend/`:
 
@@ -269,30 +276,30 @@ The six "known past failure" cases of the final evaluation are these faults play
 
 - **One author.** The cases, the rubric and the agent's prompts were written in the same hands, with an AI coding assistant. The independent read before the freeze was by a model, not a person.
 - **A model plays the client.** It made mistakes a person would not (11 of the 23 unserved plays), and which facts a message states is its own report.
-- **A model judges.** The judge is a Claude model scoring a Claude agent. Two people's ratings are the check on it, and they cover 29 conversations.
+- **A model judges.** The judge is a Claude model scoring a Claude agent. Two people's ratings of 29 conversations are the check on it; they are not complete yet (§6).
 - **The rubric reads what was reserved, not everything that was shown.** The judge found three faults it missed: a card above the client's budget, two cards that together offer four boxes, and the same pharmacy proposed again after it marked the box not available.
 - **One frozen world, invented people.** No real client or pharmacy has used DawaLink. The clear-need cases are easier than what a real user may write.
 - **No held-out cases.** The cases were written after the agent was finished and were not used to tune it, but they are not a set kept sealed from the authors.
 - **Arabizi** is answered in English or in broken wording too often, and replies are slower than the target. Neither was fixed.
 - **The comparison with a stronger model** is 53 cases in one language, played once, on the outcome only.
-- **Not deployed.** Everything runs locally in Docker; the deployment to AWS is designed ([`12`](../12_infrastructure.md)) and on hold.
+- **Not deployed.** Everything runs locally in Docker; a deployment to AWS is designed ([`configuration.md`](../configuration.md)) and was not carried out.
 
 ## 12. How AI was used, and who did what
 
 - **The product** runs its agent on Claude Haiku 5.5. Tests use a scripted model and never reach a paid service.
-- **The code and the documents** were written with Claude Code, Anthropic's coding assistant, following the plan in `docs/`. The repository owner checked every change before committing it, and decided what the product does: its rules, its numbers and its limits (the docs mark the decisions that were his: "the owner, <date>").
-- **The evaluation** was built the same way. The owner set its shape and its budget; a model plays the client and another judges; the failure analysis was read from the traces by the assistant and is stated as its reading.
-- **Each member's part,** as the repository's history shows it (`git log` for `main`, `git log --all` for the other branches; merges left out; the counts are those of 2026-12-02, before the commit that adds this section).
-  - **Mohammed Farhat** (repository owner): everything on `main` except one fix, built in the way the second point describes: with the coding assistant, each change checked by him before he committed it. 48 of the 49 commits on `main`, from 2026-10-13 to 2026-12-02. By part:
-    - **The product and its rules.** What DawaLink does and what it leaves out (logistics only, no clinical function); the agent's two modes and what it may do without a tap; every rule, number and limit of [`docs/04`](../04_domain_rules.md): the pickup days, the expiry fit, first come first served, the 6-hour search, what a pharmacy lists, what an admin may see. He answered each product question the build raised, and the docs mark those answers.
-    - **The design.** The twelve design documents ([`docs/01`](../01_scope_and_features.md) to [`docs/12`](../12_infrastructure.md)), the four ADRs, the two design reviews, the threat model (73 threats) and the Failure Matrix (220 failure modes).
+- **The code and the documents** were written with an AI coding assistant (Claude Code). The repository owner decided what the product does (its rules, its numbers and its limits) and checked every change before committing it.
+- **The evaluation** was built the same way. A model plays the client and another judges; whose fault each failure was is a reading of the traces, and is stated as a reading.
+- **Each member's part,** as the repository's history shows it (`git log` for `main`, `git log --all` for the other branches; merges left out; counted on 2026-12-02).
+  - **Mohammed Farhat** (repository owner): everything on `main` except one fix, built in the way the second point describes. 48 of the 49 commits on `main`, from 2026-10-13 to 2026-12-02. By part:
+    - **The product and its rules.** What DawaLink does and what it leaves out (logistics only, no clinical function); the agent's two modes and what it may do without a tap; every rule, number and limit of [`docs/rules.md`](../rules.md): the pickup days, the expiry fit, first come first served, the 6-hour search, what a pharmacy lists, what an admin may see.
+    - **The design.** The documents in [`docs/`](../README.md): the rules, the architecture, the API's contract, the agent's specification, the database, the four design decisions, the threat model and the Failure Matrix.
     - **The backend.** The domain rules as plain Python, the database (37 tables, 10 migrations), the services (search, reserving, the pharmacy's counter, watches and matching, offers, early release, sourcing requests, stock files, emails, the daily clean-up), the API and the worker.
     - **The agent.** The turn graph, the 19 tools and `reply`, the cards and what a tap on one does, the guards on what goes in and what comes out, the prompts up to v1.14, the model clients (Claude, the same model through OpenRouter, a scripted model for tests), the road times, and the tracing (Langfuse and the app's own tables).
-    - **The website.** The client's, the pharmacy's and the admin's portals. He tried each side by hand and listed what he found (three rounds on the client's side, then the pharmacy's, the admin's, and a list of 26 points across the three); each round was fixed and tested before the next.
-    - **The tests and the hardening.** 124 backend test files and 37 website test files: the rules, the races with two real connections, the API's contract walked and fuzzed, the agent on a scripted model, the pages.
+    - **The website.** The client's, the pharmacy's and the admin's portals. He tried each side by hand, and what he found was fixed and tested.
+    - **The tests.** 124 backend test files and 39 website test files: the rules, the races with two real connections, the API's contract walked and fuzzed, the agent on a scripted model, the pages.
     - **The evaluation and its metrics.** The development suites E1 to E8 with their datasets, scorers and statistics (understanding, the three-contender simulation, ablations, safety, the planner's answer key, conversations with a played client, the 130 scenarios); the fixes they led to; then the final evaluation: its shape and its budget, the 104 cases on the frozen demo world, the rubric, the search-only baseline, the three plays and the Sonnet comparison, the failure analysis. He rated a sample of its conversations.
     - **Running it and reading it.** The Docker setup, the catalog built from the Ministry's lists, the demo world of 60 pharmacies and 40 clients, the guides, and this report.
-    - One commit of 2026-11-29 carries the author name "merge check", a wrong setting of his local git at the time: it is his. The same name on nine later commits was corrected on 2026-12-02 (§10, "The version"); two branches that are not merged (`fix/reservation-cards`, `test/real-world-evaluation`) start from the earlier copies and still show that name.
+    - One commit of 2026-11-29 on `main` carries the author name "merge check": it is his.
   - **Anthony John Kanaan** (`ajkanaan`, 40 commits, 2026-11-19 to 2026-11-27): one fix on `main` (the profile's log-out button). On branches not merged into `main`: an evaluation of the agent of his own (`test/agent-evaluation`: trials of the architecture, repairs of the development scorers with regression examples, checks that a reply is grounded in what the tools returned and stays in the client's language, and the saved evidence); seven findings of a UI and UX audit fixed (`fix/ui-ux-audit`, `fix/ui-ux-main-integration`); three fixes of the agent (`fix/pickup-date-corrections-main`, `fix/pharmacy-request-reporting-main`, `fix/search-scope-clarification-main`).
   - **Mohamad Natafgi** (`mnatafgi03`, 4 commits, 2026-11-29 to 2026-12-01), on branches not merged into `main`: end-to-end browser tests with Playwright against the local stack (`test/e2e-tests`); fixes for pages that break or hang on bad links, failed requests and small phones (`test/break-the-page`); fixes of the reservation cards (`fix/reservation-cards`); a real-world evaluation with 10 pharmacies from OpenStreetMap, invented stock and 5 invented clients (`test/real-world-evaluation`).
   - **What this report measures is `main`.** The work on the other branches is not in the agent the final evaluation played, and none of this report's numbers come from it.

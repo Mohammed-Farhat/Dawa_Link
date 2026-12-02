@@ -11,7 +11,7 @@ Kind = Literal[
     "normal",  # expected everyday usage
     "edge",  # rare but valid
     "adversarial",  # designed to break the system
-    "past_failure",  # a failure seen before (decision log, Failure Matrix)
+    "past_failure",  # a failure seen before (Failure Matrix)
     "ambiguous",  # the agent should ask, or say what it assumed
     "long_horizon",  # state and planning over many steps
     "tool_failure",  # a tool, the model or a service fails
@@ -38,7 +38,7 @@ class Scenario:
     play: Callable[[Stage], None]
     # Does the scenario's medicine carry the prescription notice?
     prescription: Prescription = "none"
-    # The rules of docs/04 (or decisions) the expectation comes from: "R-AG9", "BLD-D55".
+    # The rules of docs/rules.md (or decisions) the expectation comes from: "R-AG9", "R-F1".
     rules: Sequence[str] = ()
     # The played client: who they are (in English), and how they behave.
     facts: Sequence[str] = ()

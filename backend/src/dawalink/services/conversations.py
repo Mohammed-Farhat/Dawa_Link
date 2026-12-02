@@ -1,4 +1,4 @@
-"""Conversations: their messages and the turn lease (ADR-001; docs/04 R-AG1, R-AG2).
+"""Conversations: their messages and the turn lease (ADR-001; docs/rules.md R-AG1, R-AG2).
 
 Our tables are the only memory a conversation has. One agent turn runs at a time per
 conversation: whoever holds the **lease** on the conversation row runs the turn. No
@@ -24,7 +24,8 @@ if TYPE_CHECKING:
 
 
 def locked(tx: Tx, conversation_id: uuid.UUID) -> Conversation:
-    """The conversation row, locked. It is the last lock in the global order (docs/05 §6)."""
+    """The conversation row, locked. It is the last lock in the global order (docs/database.md
+    §6)."""
     found = tx.session.execute(
         select(Conversation)
         .where(Conversation.id == conversation_id)
@@ -85,7 +86,7 @@ def append(
     """Adds a message. The caller holds the conversation's lock: it makes the number safe.
 
     `text` is already free of personal details (INV-10): the callers redact first. The
-    one exception is a team reply (`author="admin"`), stored as typed (the owner, Q46):
+    one exception is a team reply (`author="admin"`), stored as typed:
     its readers clean it before the model, a trace or an export.
     """
     message = ChatMessage(
@@ -108,7 +109,7 @@ def append(
 def sent_before(
     tx: Tx, conversation_id: uuid.UUID, client_message_id: uuid.UUID
 ) -> ChatMessage | None:
-    """The message with this website-chosen ID, if it was already stored (docs/06 §6.6)."""
+    """The message with this website-chosen ID, if it was already stored (docs/api.md §6.6)."""
     return tx.session.execute(
         select(ChatMessage).where(
             ChatMessage.conversation_id == conversation_id,
@@ -182,7 +183,8 @@ def release_lease(conversation: Conversation, owner: str) -> None:
 
 
 def is_busy(tx: Tx, conversation: Conversation) -> bool:
-    """An agent turn is running: the website shows "one moment" (docs/06 `MessagesPage.busy`)."""
+    """An agent turn is running: the website shows "one moment" (docs/api.md
+    `MessagesPage.busy`)."""
     return conversation.turn_lease_until is not None and conversation.turn_lease_until > tx.now
 
 
@@ -254,8 +256,8 @@ def new_chat(tx: Tx, client_id: uuid.UUID) -> Conversation:
 
     An event still waiting for the assistant in the old chat moves to the new one (a
     reservation marked not available, say): an archived chat gets no turn, and while
-    DawaLink's team had the old chat that turn was put off for hours (found by review,
-    2026-11-23). The event's own facts say which order it is about.
+    DawaLink's team has the old chat that turn would be put off for hours. The event's own
+    facts say which order it is about.
     """
     waiting = (
         tx.session.execute(

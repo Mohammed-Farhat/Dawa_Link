@@ -1,4 +1,4 @@
-"""The check that a reply invents no price and no pharmacy (docs/09 FA-9)."""
+"""The check that a reply invents no price and no pharmacy (docs/failure_matrix.md FA-9)."""
 
 from dawalink.evals.grounding import invented, names_a_price_or_a_pharmacy
 

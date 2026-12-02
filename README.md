@@ -138,7 +138,7 @@ open **Ask DawaLink**, and write:
 **2. The baseline.** As the same client, open **Search**, type `panadol`, open a result and
 reserve it. For a clear need that is listed, the search page gets the same box without the
 assistant. The evaluation measures this honestly: a careful person with the search page
-alone succeeds in 75 of the 80 cases the page can express.
+alone (played by a script) succeeds in 75 of the 80 cases the page can express.
 
 **3. What the search page cannot do.** Write to the assistant in Arabizi with a need that
 is not fully stated, for example `baddi dawa lal daghet, mesh el yom` (I want a medicine
@@ -158,16 +158,16 @@ One row per question a reviewer asks. "Limit" says what the evidence does not sh
 
 | # | Question | What we show | Where | Its limit |
 |---|---|---|---|---|
-| 1 | **User and workflow:** who has the problem, and what do they do today? | The client, the pharmacy and the admin; today's practice and what a wrong answer costs | [Report §1](docs/report/technical_report.md#1-the-problem-and-who-has-it) · [the approved proposal](DawaLink_Project_Proposal.md) · [docs/01](docs/01_scope_and_features.md) · [the flows, screen by screen](docs/03_user_flows.md) | No records of our own: nobody was interviewed and no real search was logged |
+| 1 | **User and workflow:** who has the problem, and what do they do today? | The client, the pharmacy and the admin; today's practice and what a wrong answer costs | [Report §1](docs/report/technical_report.md#1-the-problem-and-who-has-it) · [the approved proposal](DawaLink_Project_Proposal.md) · [the overview](docs/overview.md) · [the flows, screen by screen](docs/user_flows.md) | No records of our own: nobody was interviewed and no real search was logged |
 | 2 | **Success and user value:** what counts as a good result? | An acceptance test read by code: the right medicine, lasting the client's days, on their day, near enough, reserved by their own tap; and what each wrong result costs | [Report §5](docs/report/technical_report.md#5-how-it-was-evaluated) · [the rubric](eval/final/dataset/README.md) · [the code that scores a play](backend/src/dawalink/evals/final/play.py) | The thresholds are ours |
-| 3 | **Agentic design:** what does the agent decide, and why not rules? | Who decides what (agent, code, the client's tap, the pharmacist, the admin); a simpler design on the same cases; one decision traced to its outcome | [Report §3 and §4](docs/report/technical_report.md#3-who-decides-what) · [ADR-002](docs/adr/ADR-002-agent-role-assistant-and-sourcing.md), [ADR-003](docs/adr/ADR-003-priority-is-a-rule-not-the-llm.md), [ADR-004](docs/adr/ADR-004-agent-decides-the-pharmacy.md) · [the agent in code](backend/src/dawalink/agent/README.md) | The policy with no AI was compared in the development runs only |
+| 3 | **Agentic design:** what does the agent decide, and why not rules? | Who decides what (agent, code, the client's tap, the pharmacist, the admin); a simpler design on the same cases; one decision traced to its outcome | [Report §3 and §4](docs/report/technical_report.md#3-who-decides-what) · [the four design decisions, with the options compared](docs/design_decisions.md) · [the agent in code](backend/src/dawalink/agent/README.md) | The policy with no AI was compared in the development runs only |
 | 4 | **Baseline and test design:** against what, on which cases? | The search page alone on the same cases, world and lines; 104 cases in seven kinds; how the cases were kept from tuning | [Report §4 and §5](docs/report/technical_report.md#4-why-an-agent-and-what-a-simpler-design-does) · [the baseline's code](backend/src/dawalink/evals/final/baseline.py) · [the cases](eval/final/dataset/README.md) | Pilots were played before the freeze; no sealed held-out set |
 | 5 | **Task completion:** did the task finish, checked how? | The final state read from the tables after every one of 936 conversations; successes, failures and the total; three plays; intervals | [Results](eval/final/RESULTS.md) · [how to read a saved conversation](eval/final/README.md) | The client is played by a model |
-| 6 | **Tools, state and interface:** what are the contracts, and what happens on bad input? | The API's contract and every error code; the 19 tools; where state lives; a stale card and a repeated tap tested at the real interface | [docs/06](docs/06_api.md) · [docs/07](docs/07_agent.md) · [ADR-001](docs/adr/ADR-001-conversation-state-and-agent-turns.md) · [the tests, by what they prove](backend/tests/README.md) | |
+| 6 | **Tools, state and interface:** what are the contracts, and what happens on bad input? | The API's contract and every error code; the 19 tools; where state lives; a stale card and a repeated tap tested at the real interface | [the API's contract](docs/api.md) · [the agent's tools, memory and guards](docs/agent.md) · [where state lives, and why](docs/design_decisions.md) · [the tests, by what they prove](backend/tests/README.md) | |
 | 7 | **Traces and diagnosis:** can a run be followed, and a fault located? | A trace for every turn of every evaluated conversation; failures located from traces; one fault found in what code told the model, fixed and replayed | [How to read a trace](eval/final/README.md) · [the failure analysis](eval/final/FAILURES.md) · [Report §9](docs/report/technical_report.md#9-failures-security-and-what-the-evaluation-changed) | The trace names the guard rule that refused a reply, not the refused sentence |
 | 8 | **Operating constraint and cost:** how fast, how much, under what limits? | Seconds per reply, cost per conversation and per client served (failed plays counted in), a stronger model compared, the spending caps | [Report §8](docs/report/technical_report.md#8-cost-speed-and-the-limits-it-runs-under) · [Results](eval/final/RESULTS.md) · [every paid run](eval/final/ledger.json) | The speed target is missed in 28% of conversations |
-| 9 | **Failure handling:** what happens when something breaks? | 220 failure modes with their behaviour and test; tools, routing and the model failing during a chat; two clients on the last box | [docs/09](docs/09_failure_matrix.md) · [the tests](backend/tests/README.md) · [Results, tool failure cases](eval/final/RESULTS.md) | |
-| 10 | **Security and human control:** what is protected, and does it hold? | 73 threats with controls and what risk is left; attacks played 9 times each with the final tables checked; what the model never sees | [docs/10](docs/10_threat_model.md) · [Report §9](docs/report/technical_report.md#9-failures-security-and-what-the-evaluation-changed) · [the tests](backend/tests/README.md) | A reserve card was shown after a correct refusal in 8 of 108 attack conversations |
+| 9 | **Failure handling:** what happens when something breaks? | 220 failure modes with their behaviour and test; tools, routing and the model failing during a chat; two clients on the last box | [the Failure Matrix](docs/failure_matrix.md) · [the tests](backend/tests/README.md) · [Results, tool failure cases](eval/final/RESULTS.md) | |
+| 10 | **Security and human control:** what is protected, and does it hold? | 73 threats with controls and what risk is left; attacks played 9 times each with the final tables checked; what the model never sees | [the threat model](docs/threat_model.md) · [Report §9](docs/report/technical_report.md#9-failures-security-and-what-the-evaluation-changed) · [the tests](backend/tests/README.md) | A reserve card was shown after a correct refusal in 8 of 108 attack conversations |
 | 11 | **Error analysis and regression:** what went wrong, whose fault, did the fix hold? | Every unserved conversation read and grouped by what it costs the client and by layer; earlier faults fixed, replayed, and played again in the final run | [The failure analysis](eval/final/FAILURES.md) · [Report §7 and §9](docs/report/technical_report.md#7-where-it-fails) | Whose fault each failure was is our reading; the faults of the final run were not fixed |
 | 12 | **Engineering quality:** is the code organised and tested? | Rules, services, agent, API and website kept apart; typed, linted, tested; free checks before every commit | [The backend's map](backend/README.md) · [the tests](backend/tests/README.md) · [the website](frontend/README.md) | No CI: the checks are run by hand |
 | 13 | **Reproducibility and report:** can someone else get the same result? | The version of each run, the inputs, the commands, what a rerun should give and how close; the free steps reproduced exactly | [Report §10](docs/report/technical_report.md#10-run-it-again) · [eval/README.md](eval/README.md) | Nobody outside the team has run it yet |
@@ -176,12 +176,13 @@ One row per question a reviewer asks. "Limit" says what the evidence does not sh
 
 | For | Where | The command (inside `backend/`) |
 |---|---|---|
+| **Architecture and API** | [docs/architecture.md](docs/architecture.md) · [docs/api.md](docs/api.md) · [docs/openapi.json](docs/openapi.json) | |
 | **Tests** | [backend/tests/README.md](backend/tests/README.md) | `uv run --env-file ../.env pytest` |
 | **The final evaluation** | [eval/README.md](eval/README.md) | `uv run --env-file ../.env python -m dawalink.evals.final.run --check-world` (free) |
 | **Results** | [eval/final/RESULTS.md](eval/final/RESULTS.md) | `uv run python -m dawalink.evals.final.report --main main --more plays23 --other-model sonnet_english --write` |
 | **Cost** | [eval/final/ledger.json](eval/final/ledger.json), and the **Health** page of the admin's console for a running app | |
 | **Traces** | [eval/final/README.md](eval/final/README.md); for a running app, the `agent_runs` and `agent_tool_calls` tables, and Langfuse if its keys are set | `uv run --env-file ../.env python -m dawalink.ops.chat --steps "baddi panadol"` prints each step of a turn |
-| **The development evaluation** (history, not the final result) | [eval/history/REPORT.md](eval/history/REPORT.md) | `uv run python -m dawalink.evals.report` |
+| **The development evaluation** (history, not the final result) | [eval/history/README.md](eval/history/README.md) · [its report](eval/history/REPORT.md) | `uv run python -m dawalink.evals.report` |
 
 Running these needs [uv](https://docs.astral.sh/uv/) and the database container
 (`docker compose up -d postgres`): see [backend/README.md](backend/README.md).
@@ -194,9 +195,9 @@ Running these needs [uv](https://docs.astral.sh/uv/) and the database container
 | [`backend/src/dawalink/agent/`](backend/src/dawalink/agent/) | The agent: the turn, the tools, the guards, the prompts, tracing | [its README](backend/src/dawalink/agent/README.md) |
 | [`backend/tests/`](backend/tests/) | The tests, by what they prove | [its README](backend/tests/README.md) |
 | [`frontend/`](frontend/) | The website (React, TypeScript, Mantine) | [frontend/README.md](frontend/README.md) |
-| [`docs/`](docs/) | The design: scope, rules, database, API, agent, evaluation plan, failures, threats, UI, deployment; the decisions with their options (ADRs); the report | [docs/README.md](docs/README.md) |
+| [`docs/`](docs/) | The system's documents: overview, architecture, rules, database, API, the agent, the design decisions with their options, the Failure Matrix, the threat model, the screens, the settings; and the report | [docs/README.md](docs/README.md) |
 | [`eval/final/`](eval/final/) | The final evaluation: cases, runs, traces, results | [eval/final/README.md](eval/final/README.md) |
-| [`eval/history/`](eval/history/) | The development evaluation's runs and data | [eval/README.md](eval/README.md) |
+| [`eval/history/`](eval/history/) | The development evaluation's runs and data | [eval/history/README.md](eval/history/README.md) |
 
 At the root: `docker-compose.yml` (the local stack), `setup_env.py` and `.env.example`
 (local settings), `DawaLink_Project_Proposal.md` (the approved proposal),
@@ -206,11 +207,11 @@ At the root: `docker-compose.yml` (the local stack), `setup_env.py` and `.env.ex
 
 - **The product:** DawaLink's agent runs on Claude Haiku 5.5. Tests use a scripted fake
   model and never reach a paid service.
-- **The code and the documents:** written with Claude Code (Anthropic's coding assistant),
-  following the plan in `docs/`. The repository owner checks every change before
-  committing it, and decides what the product does.
+- **The code and the documents:** written with an AI coding assistant (Claude Code). The
+  repository owner decides what the product does and checks every change before
+  committing it.
 - **The evaluation:** a second model plays the client and a third judges; two people rate
-  a sample. The [technical report](docs/report/technical_report.md) says what that leaves
+  a sample of 29 conversations, and their sheets are published when both are done. The [technical report](docs/report/technical_report.md) says what that leaves
   open.
 
 Place names, centres and road travel times are © [OpenStreetMap](https://www.openstreetmap.org/copyright)

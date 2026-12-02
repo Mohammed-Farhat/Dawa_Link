@@ -1,7 +1,7 @@
-"""Sourcing requests, offers and the demo clock (docs/06 §6.3, §6.5, §6.10).
+"""Sourcing requests, offers and the demo clock (docs/api.md §6.3, §6.5, §6.10).
 
 A request is **created** only by the tap on the agent's [Start sourcing] card
-(`/proposals/{id}/execute`, BLD-D30). Here the client reads it, cancels it, and answers
+(`/proposals/{id}/execute`). Here the client reads it, cancels it, and answers
 the offers it brings.
 """
 
@@ -55,7 +55,7 @@ _HELD = (OrderState.RESERVED.value, OrderState.PICKED_UP.value)
 
 
 def _item_words(item: ItemRow, waiting: Waiting | None = None) -> str:
-    """A medicine's state in plain words (docs/03 §1.1): never a raw state."""
+    """A medicine's state in plain words (docs/user_flows.md §1.1): never a raw state."""
     missing = item.qty - item.qty_secured
     if item.state == "SECURED":
         return "Reserved"
@@ -68,8 +68,8 @@ def _item_words(item: ItemRow, waiting: Waiting | None = None) -> str:
             else f"{item.qty_secured} of {item.qty} reserved; the rest was not found in time"
         )
     if waiting is not None and waiting.open_offer_ids:
-        # A box is held for the client and waits for their tap: say so, as the page does
-        # (B#17), never "still looking".
+        # A box is held for the client and waits for their tap: say so, as the page does,
+        # never "still looking".
         return "An offer is waiting for you: see it below"
     if item.qty_secured:
         return f"{item.qty_secured} of {item.qty} reserved, looking for {missing} more"

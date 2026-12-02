@@ -1,4 +1,4 @@
-"""The app clock and Beirut time, including daylight saving (docs/04 R-T1, R-T11; FR-21)."""
+"""The app clock and Beirut time, including daylight saving (docs/rules.md R-T1, R-T11; FR-21)."""
 
 from datetime import UTC, date, datetime, time, timedelta
 

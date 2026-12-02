@@ -1,5 +1,5 @@
 """The evaluation datasets: the format, the medicine names, and the files as committed
-(docs/08 §2). Each rule has a case that must be refused."""
+(eval/history/README.md §2). Each rule has a case that must be refused."""
 
 import json
 import uuid
@@ -166,7 +166,7 @@ class TestTheCommittedFiles:
         assert validate.check(DATASETS, with_catalog=False) == []
 
     def test_no_case_holds_a_catalog_id_an_email_or_a_phone_number(self) -> None:
-        """The datasets are in a public repository (BLD-D3, G-7)."""
+        """The datasets are in a public repository."""
         for name in ("understanding.jsonl", "safety.jsonl"):
             text = (DATASETS / name).read_text(encoding="utf-8")
             assert "@" not in text, name

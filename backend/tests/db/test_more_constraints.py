@@ -1,4 +1,4 @@
-"""The rest of the constraints, each with a test that tries to break it (docs/05 §10).
+"""The rest of the constraints, each with a test that tries to break it (docs/database.md §10).
 
 `test_schema.py` checks that no constraint is left without a test in this folder.
 """
@@ -324,7 +324,7 @@ class TestConversationsAndOperations:
     def test_a_named_area_is_kept_exactly_while_the_location_comes_from_it(
         self, db: Connection
     ) -> None:
-        """BLD-D14: source "area" and the area go together, so the name shown is never stale."""
+        """Source "area" and the area go together, so the name shown is never stale."""
         place = {"loc_lat": 33.896, "loc_lon": 35.483}
         make.conversation(db, **place, loc_source="area", loc_area_id=101)
         make.conversation(db, **place, loc_source="shared")
@@ -364,7 +364,8 @@ class TestConversationsAndOperations:
         twice(db, lambda: add(db, ChatMessage, **message), "uq_chat_messages_conversation_id_seq")
 
     def test_a_message_sent_twice_by_the_website_is_stored_once(self, db: Connection) -> None:
-        """docs/06 §6.6: the same `client_message_id` can't be stored twice in a conversation."""
+        """docs/api.md §6.6: the same `client_message_id` can't be stored twice in a
+        conversation."""
         conversation, sent = make.conversation(db), uuid.uuid4()
         numbers = iter(range(1, 9))
 

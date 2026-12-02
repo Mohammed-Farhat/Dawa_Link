@@ -1,7 +1,7 @@
 """How the agent copes with what fails around it: a turn that crashes before it holds its
 lease, a routing service that is down, a turn that runs out of time, a turn left unsaved.
 
-Docs/04 SM-12, N-37 to N-39; docs/07 §8; docs/09 FA-17, FX-1, FX-18. A#21, A#25, A#27.
+docs/rules.md SM-12, N-37 to N-39; docs/agent.md §8; docs/failure_matrix.md FA-17, FX-1, FX-18.
 """
 
 import uuid
@@ -46,7 +46,7 @@ def broken_load(*_: Any, **__: Any) -> Any:
 
 
 class TestATurnThatCrashesBeforeItHoldsItsLease:
-    """A#27: the crash undoes the lease with the rest of the opening transaction."""
+    """The crash undoes the lease with the rest of the opening transaction."""
 
     def test_it_counts_as_an_attempt_and_waits_before_it_is_tried_again(
         self, scene: Scene, monkeypatch: pytest.MonkeyPatch
@@ -140,7 +140,7 @@ class TestATurnThatCrashesBeforeItHoldsItsLease:
 
 
 class TestARoutingServiceThatIsDown:
-    """A#25, FX-18: one wait, then the straight-line estimate for a minute."""
+    """FX-18: one wait, then the straight-line estimate for a minute."""
 
     def test_the_agent_asks_it_once_and_uses_the_estimate(self, scene: Scene) -> None:
         scene.routing.fail = True
@@ -175,7 +175,7 @@ class TestARoutingServiceThatIsDown:
 
 
 class TestATurnThatRunsOutOfTime:
-    """A#25, N-37, N-38: the breaker counts turns lost to the model, nothing else."""
+    """N-37, N-38: the breaker counts turns lost to the model, nothing else."""
 
     def slow_tool(self, stopwatch: Stopwatch, seconds: float) -> Any:
         def step(_: Prompt) -> Any:
@@ -250,7 +250,7 @@ class TestATurnThatRunsOutOfTime:
 
 class TestWhatAnUnsavedTurnStillWrites:
     def test_the_spending_is_on_the_run_after_each_model_call(self, scene: Scene) -> None:
-        """A#21: a turn the worker's stop cuts off still counts toward the caps."""
+        """A turn the worker's stop cuts off still counts toward the caps."""
         seen: list[Any] = []
 
         def second_call(_: Prompt) -> Any:

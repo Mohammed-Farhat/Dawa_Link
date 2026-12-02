@@ -1,4 +1,5 @@
-"""The simulated day and the client's real situation (docs/08 §2.3, §2.4). No database."""
+"""The simulated day and the client's real situation (eval/history/README.md §2.3, §2.4). No
+database."""
 
 import uuid
 from datetime import date, datetime, time, timedelta

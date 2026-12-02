@@ -18,11 +18,12 @@
   "plays": 312,
   "passed": 301,
   "harness_errors": [],
-  "usd": 0.20344,
+  "usd": 6.302696,
   "usd_by_part": {
-    "agent": 0.037744,
-    "client": 0.009806,
-    "judge": 0.15589
+    "agent": 1.298798,
+    "client": 0.271895,
+    "judge": 4.732003
   },
+  "starts": 2,
   "stopped_by_budget": false
 }

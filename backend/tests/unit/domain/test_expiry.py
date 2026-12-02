@@ -1,4 +1,4 @@
-"""Expiry dates, zones and the expiry fit (docs/04 R-T7, SM-3, R-F1)."""
+"""Expiry dates, zones and the expiry fit (docs/rules.md R-T7, SM-3, R-F1)."""
 
 from datetime import date, timedelta
 
@@ -82,7 +82,7 @@ class TestExpiryFit:
     def test_three_days_of_use_does_not_fit(self) -> None:
         assert not fits(self.box, TODAY, 3)
 
-    def test_the_professors_example_of_twelve_days(self) -> None:
+    def test_twelve_days_of_use_need_a_box_that_lasts_them(self) -> None:
         assert not fits(TODAY + timedelta(days=2), TODAY, 12)
         assert fits(TODAY + timedelta(days=15), TODAY, 12)
 
@@ -146,8 +146,8 @@ def test_a_cell_that_is_no_date_is_refused(text: str) -> None:
 
 
 def test_a_file_shows_how_it_writes_its_dates_or_shows_nothing() -> None:
-    """One date that can only be read one way settles it for the whole file. Tried with
-    Excel on a computer set to US dates: a typed 2027-03-31 was saved as 3/31/2027."""
+    """One date that can only be read one way settles it for the whole file. Excel on a
+    computer set to US dates saves a typed 2027-03-31 as 3/31/2027."""
     assert day_month_order(["3/31/2027", "3/4/2027", "2027-03"]) is DayMonthOrder.MONTH_FIRST
     assert day_month_order(["31/03/2027", "03/04/2027"]) is DayMonthOrder.DAY_FIRST
     assert day_month_order(["30.06.27", "Mar-27"]) is DayMonthOrder.DAY_FIRST

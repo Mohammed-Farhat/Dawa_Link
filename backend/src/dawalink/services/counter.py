@@ -1,4 +1,4 @@
-"""At the pharmacy's counter: [Picked up] and [Not available] (docs/04 SM-5 O2, O3).
+"""At the pharmacy's counter: [Picked up] and [Not available] (docs/rules.md SM-5 O2, O3).
 
 The pharmacist finds the reservation by its order number. They never learn who the client
 is (INV-9): nothing here returns a name, an email, a phone number or a location.

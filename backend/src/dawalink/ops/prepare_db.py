@@ -1,8 +1,9 @@
 """Prepares the database before the services start: python -m dawalink.ops.prepare_db
 
-Run from the backend folder (where alembic.ini is). Running it twice is safe (docs/12 §7):
+Run from the backend folder (where alembic.ini is). Running it twice is safe (docs/configuration.md
+§7):
 1. waits for the database;
-2. creates or updates the three database logins (docs/05 DB-D10);
+2. creates or updates the three database logins (docs/database.md DB-D10);
 3. applies the migrations, as the migrator login;
 4. gives the app and retention logins exactly their privileges;
 5. writes the reference data (discount tiers, districts, areas);
@@ -56,7 +57,8 @@ class DatabaseNotReady(Exception):
 
 class DatabaseLoginRefused(DatabaseNotReady):
     """The database answered and refused a login: a wrong password, user or database name.
-    Said at once, with the setting to fix, rather than after the whole wait (docs/09 FO-1)."""
+    Said at once, with the setting to fix, rather than after the whole wait (docs/failure_matrix.md
+    FO-1)."""
 
 
 def wait_for_database(

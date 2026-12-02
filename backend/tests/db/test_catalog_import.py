@@ -1,4 +1,4 @@
-"""Loading the catalog into the database (docs/04 R-C1 to R-C8). All data here is invented."""
+"""Loading the catalog into the database (docs/rules.md R-C1 to R-C8). All data here is invented."""
 
 from datetime import date
 from decimal import Decimal

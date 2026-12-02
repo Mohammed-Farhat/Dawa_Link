@@ -1,6 +1,6 @@
 """reminders every 12 hours, and a client's last searches
 
-Two things the owner asked for on 2026-11-18 (decision log BLD-D42):
+Two things:
 
 - a reservation is reminded every 12 hours and once 2 hours before its deadline, so an
   order holds the moment of its next reminder (`next_reminder_at`), which the clock check

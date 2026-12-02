@@ -1,5 +1,4 @@
-"""Which language a client wrote in, decided by code (the owner's finding, 2026-11-22:
-"hello" was answered in Arabizi)."""
+"""Which language a client wrote in, decided by code ("hello" is English, not Arabizi)."""
 
 import pytest
 
@@ -58,7 +57,7 @@ def test_a_medicines_name_or_a_strength_is_never_read_as_arabizi(text: str) -> N
 @pytest.mark.parametrize(
     "text",
     [
-        # Found by review: these said "English" and flipped an Arabizi chat to English.
+        # Read as "English", these would flip an Arabizi chat to English.
         "panadol",
         "concor 5",
         "Concor 5mg",

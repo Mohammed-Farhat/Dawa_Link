@@ -38,13 +38,13 @@ const ROOT = declarations(':root')
 const px = (value: string | undefined) => Number(value?.replace('px', ''))
 
 describe('The stylesheet', () => {
-  it('draws one focus ring everywhere: 2 px, green (B#45, docs/11 §9)', () => {
+  it('draws one focus ring everywhere: 2 px, green (docs/ui_design.md §9)', () => {
     const outlines = [...text.matchAll(/(?:^|[;{\s])outline\s*:\s*([^;}]+)/g)].map(([, value]) => value!.trim())
     expect(outlines.length).toBeGreaterThan(0)
     for (const value of outlines) expect(['none', '2px solid var(--green)']).toContain(value)
   })
 
-  it('colours a chosen choice blue in every picker, and draws tabs as a white segment on a grey track (B#46)', () => {
+  it('colours a chosen choice blue in every picker, and draws tabs as a white segment on a grey track', () => {
     expect(declarations(".chip[aria-pressed='true']").background).toBe('var(--blue)')
     expect(declarations(".tabs__tab[aria-checked='true']").background).toBe('var(--blue)')
     expect(declarations(".tabs[role='tablist']").background).toBe('var(--line)')
@@ -55,12 +55,12 @@ describe('The stylesheet', () => {
     }
   })
 
-  it('writes what you save at one size, and one bigger size on the ticket (B#40)', () => {
+  it('writes what you save at one size, and one bigger size on the ticket', () => {
     expect(declarations('.saving')['font-size']).toBe('14px')
     expect(px(declarations('.saving--big')['font-size'])).toBeGreaterThan(14)
   })
 
-  it("gives every field one height, one radius and an edge that can be seen (B#18)", () => {
+  it("gives every field one height, one radius and an edge that can be seen", () => {
     expect(px(ROOT['--field-height'])).toBeGreaterThanOrEqual(44)
     expect(px(ROOT['--field-height'])).toBeLessThanOrEqual(48)
     // A field's edge is 3:1 on white (WCAG 1.4.11), a hint 4.5:1 (1.4.3).
@@ -81,7 +81,7 @@ describe('The stylesheet', () => {
     )
   })
 
-  it("makes the small buttons 44 px for a finger (B#41, docs/11 §9)", () => {
+  it("makes the small buttons 44 px for a finger (docs/ui_design.md §9)", () => {
     expect(declarations('.chat__new')['min-height']).toBe('44px')
     expect(declarations('.chat__tool').height).toBe('44px')
     expect(declarations('.chat__tool').width).toBe('44px')

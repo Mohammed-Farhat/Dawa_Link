@@ -1,4 +1,5 @@
-"""Orders: one quantity from one pharmacy, from offer or reservation to its end (docs/04 SM-5).
+"""Orders: one quantity from one pharmacy, from offer or reservation to its end (docs/rules.md
+SM-5).
 
 No agent tool appears here: only client taps, pharmacy actions and system rules move an order
 (INV-11).

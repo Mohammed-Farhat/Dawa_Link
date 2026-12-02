@@ -1,4 +1,4 @@
-"""The final evaluation's dataset: the cases (decision log BLD-D62).
+"""The final evaluation's dataset: the cases.
 
 Each case is one person of the demo world with one need, as a real client would bring it
 to the assistant. A second model plays the person from these facts (`play.py`); nothing

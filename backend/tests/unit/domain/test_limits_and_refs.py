@@ -1,4 +1,5 @@
-"""Client limits, no-shows and order numbers (docs/04 R-L, R-N1, INV-3; docs/05 §1)."""
+"""Client limits, no-shows and order numbers (docs/rules.md R-L, R-N1, INV-3; docs/database.md
+§1)."""
 
 import random
 from datetime import datetime, timedelta

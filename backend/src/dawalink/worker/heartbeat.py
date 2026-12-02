@@ -1,4 +1,5 @@
-"""The worker's sign of life: a file touched after every clock-check pass (docs/12 §6).
+"""The worker's sign of life: a file touched after every clock-check pass (docs/configuration.md
+§6).
 
 The container's health check reads it, so a worker that is stuck (not only one that crashed)
 gets restarted (FX-13). This is real time on purpose: it's about the process, not the business.

@@ -31,8 +31,8 @@ function BackToWelcome({ to = '/welcome' }: { to?: string }) {
 
 /**
  * The frame of a public page with a form. A phone shows the form alone; a computer puts
- * it beside a panel that says what DawaLink is (decision log BLD-D40). The panel is an
- * illustration: a screen reader goes straight to the form.
+ * it beside a panel that says what DawaLink is. The panel is an illustration: a screen
+ * reader goes straight to the form.
  */
 export function AuthFrame({ children, side = true }: { children: ReactNode; side?: boolean }) {
   const w = strings.welcome
@@ -125,7 +125,7 @@ export function SignUpPage() {
     terms: (tried && problems.terms) || (refused('accept_terms') && s.termsProblem) || null,
   }
   const marked = Object.values(shown).filter(Boolean).length
-  // A refusal no box shows is said above the button, never lost (A#35).
+  // A refusal no box shows is said above the button, never lost.
   const general = failed && failed !== 'WEAK_PASSWORD' && marked === 0 ? failed : null
 
   async function submit(event: FormEvent) {
@@ -310,9 +310,8 @@ export function CheckEmailPage() {
 }
 
 /**
- * The link of the confirmation email. It confirms the address and logs nobody in (R-AU4;
- * the owner, 2026-11-22): the person then logs in with their password. The same page for
- * a client and a pharmacist.
+ * The link of the confirmation email. It confirms the address and logs nobody in (R-AU4):
+ * the person then logs in with their password. The same page for a client and a pharmacist.
  */
 export function VerifyEmailPage() {
   const s = strings.verify
@@ -406,7 +405,7 @@ export function LoginPage({ withCode = false }: { withCode?: boolean }) {
         }),
       )
       start(loggedIn)
-      // Back to the screen that asked for the login (docs/11 §7, "Session expired").
+      // Back to the screen that asked for the login (docs/ui_design.md §7, "Session expired").
       navigate(state?.from ?? '/', { replace: true })
     } catch (error) {
       // A box the API refuses is still one sentence for a wrong login (R-AU2).

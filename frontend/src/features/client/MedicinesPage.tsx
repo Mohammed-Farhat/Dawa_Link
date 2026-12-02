@@ -22,7 +22,7 @@ function WatchCard({ watch, now }: { watch: Schemas['Watch']; now: string }) {
   const queryClient = useQueryClient()
   const [sending, setSending] = useState(false)
   const [failed, setFailed] = useState<string | null>(null)
-  // An offer waits for the client's tap: amber, "your tap is needed" (docs/11 §2.1, B#17).
+  // An offer waits for the client's tap: amber, "your tap is needed" (docs/ui_design.md §2.1).
   const offered = watch.state === 'OFFER_PENDING'
 
   async function stop() {
@@ -32,7 +32,7 @@ function WatchCard({ watch, now }: { watch: Schemas['Watch']; now: string }) {
       await unwrap(api.POST('/api/v1/watches/{watch_id}/cancel', { params: { path: { watch_id: watch.id } } }))
       await queryClient.invalidateQueries({ queryKey: ['watches'] })
     } catch (error) {
-      // The row stays, and says why (A#41).
+      // The row stays, and says why.
       setFailed(error instanceof ApiFailure ? error.code : 'INTERNAL_ERROR')
     } finally {
       setSending(false)
@@ -94,9 +94,8 @@ function Watching() {
 }
 
 /**
- * The History tab, one numbered page at a time (the owner, 2026-11-23): it grows with
- * every reservation. "Active" needs no pages: a client holds a few reservations at most
- * (docs/04 R-D24).
+ * The History tab, one numbered page at a time: it grows with every reservation.
+ * "Active" needs no pages: a client holds a few reservations at most (docs/rules.md R-D24).
  */
 function useHistory(offset: number, enabled: boolean) {
   return useQuery({
@@ -110,7 +109,7 @@ function useHistory(offset: number, enabled: boolean) {
   })
 }
 
-/** "My medicines": one card per medicine (docs/11 §3.1), the watches first. */
+/** "My medicines": one card per medicine (docs/ui_design.md §3.1), the watches first. */
 export function MedicinesPage() {
   // The tab and the page are in the address: "Back to the list" from a reservation's
   // details finds the same page of the history.

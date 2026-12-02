@@ -23,7 +23,7 @@ from dawalink.osm_places import Listed, Report, Row
 COLUMNS = ("id", "area", "district", "other_names", "kind", "ref_lat", "ref_lon", "osm_id")
 HEADER = """\
 # Towns, villages and neighbourhoods of Lebanon a client can name in chat ("I'm in Zgharta"),
-# added to the hand-written areas.csv (docs/04 R-S2, decision log BLD-D15).
+# added to the hand-written areas.csv (docs/rules.md R-S2).
 #
 # Data © OpenStreetMap contributors, available under the Open Database License (ODbL):
 # https://www.openstreetmap.org/copyright. Map data as of {as_of}.

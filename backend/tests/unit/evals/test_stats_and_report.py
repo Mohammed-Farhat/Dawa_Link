@@ -1,4 +1,4 @@
-"""The evaluation's statistics and its report (docs/08 §4, §5)."""
+"""The evaluation's statistics and its report (eval/history/README.md §4, §5)."""
 
 import json
 from pathlib import Path
@@ -98,7 +98,8 @@ class TestTheReport:
         assert list(report.simulation(tmp_path)) == ["agent (claude-x, prompt v9)"]
 
     def test_days_played_with_the_slower_answers_are_told_apart(self) -> None:
-        """Build plan Q35: a client now answers a question within 1 to 3 minutes."""
+        """A client answers a question within 1 to 3 minutes, and days played with the
+        slower answers are not mixed with them."""
         old = {"contender": "rules_asking", "params": {"requests": 100}}
         new = {"contender": "rules_asking", "params": {"answers_after_min": [1, 3]}}
 

@@ -1,5 +1,5 @@
-"""The agent's tools: 6 that read, 6 that propose, 6 that act within bounds, and `reply`
-(docs/07 §4, AG-D2; `set_area` is the 18th, decision log BLD-D14).
+"""The agent's 19 tools: 6 that read, 7 that propose, 6 that act within bounds, and `reply`
+(docs/agent.md §4, AG-D2).
 
 There is no tool here that creates, accepts or cancels an order or a request, or that
 changes stock, prices or priority (INV-11, INV-17). A test reads this list to prove it.
@@ -59,7 +59,7 @@ REPLY_SPEC = ToolSpec(
 
 
 def for_mode(mode: AgentMode) -> dict[str, Tool]:
-    """The tools a turn in this mode may call (docs/07 §2)."""
+    """The tools a turn in this mode may call (docs/agent.md §2)."""
     return {tool.name: tool for tool in ALL if mode in tool.modes}
 
 

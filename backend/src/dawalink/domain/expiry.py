@@ -1,4 +1,4 @@
-"""Expiry dates, zones and the expiry fit (docs/04 R-T7, R-T9, SM-3, R-F1, R-F6).
+"""Expiry dates, zones and the expiry fit (docs/rules.md R-T7, R-T9, SM-3, R-F1, R-F6).
 
 Zones are never stored: they're computed from the expiry date and today, every time.
 """

@@ -1,4 +1,4 @@
-"""A number too large for its column reaches the database (A#9's safety net; docs/09 FS-13).
+"""A number too large for its column reaches the database (docs/failure_matrix.md FS-13).
 
 Every number the API takes has a bound, so this should never happen. If it does, it is
 the sender's mistake: a 422 VALIDATION_ERROR, never a server error, and the log keeps the

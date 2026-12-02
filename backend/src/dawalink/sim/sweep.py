@@ -1,9 +1,10 @@
-"""Suite E6, real-world constraints (docs/08 E6): python -m dawalink.sim.sweep \\
+"""Suite E6, real-world constraints (eval/history/README.md E6): python -m dawalink.sim.sweep \\
     --contender rules --seeds 1
 
 Nobody measured how pharmacies and clients really behave: every number of `sim/params.py`
 is an assumption. This plays the same day again with each assumption at its low and at its
-high value (docs/08 §2.4), one at a time, and shows how far the result moves. A conclusion
+high value (eval/history/README.md §2.4), one at a time, and shows how far the result moves. A
+conclusion
 that holds across the range doesn't depend on our guess; one that flips does, and the
 report says so.
 
@@ -21,7 +22,7 @@ from dawalink.observability.logging import configure_logging
 from dawalink.sim import run, save
 from dawalink.sim.params import Params
 
-# Each assumption's low and high value (docs/08 §2.4). The base value is in `Params`.
+# Each assumption's low and high value (eval/history/README.md §2.4). The base value is in `Params`.
 RANGES: dict[str, tuple[float, float]] = {
     "not_available": (0.0, 0.30),
     "answers_ask": (0.20, 0.80),

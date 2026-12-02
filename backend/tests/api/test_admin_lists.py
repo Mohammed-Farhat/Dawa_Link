@@ -1,5 +1,5 @@
 """The admin's lists as numbered pages, the audit log in words, the Health page's limits
-(docs/03 AS-3, AS-5, AS-9, AS-10, AS-11; the owner, 2026-11-23).
+(docs/user_flows.md AS-3, AS-5, AS-9, AS-10, AS-11).
 
 What these tests hold on to:
 - a list's `total` counts what its choices match, the same on every page;
@@ -351,7 +351,7 @@ def counted(api: Api) -> Iterator[list[str]]:
 
 class TestNoValueIsShown:
     def test_the_fields_are_named_never_their_values(self, api: Api, admin: dict[str, str]) -> None:
-        """The rule of the log (BLD-D34, BLD-D51): an admin reads which fields changed, never
+        """The rule of the log: an admin reads which fields changed, never
         what they were or became: not a phone number, a price, a quantity, opening hours,
         a date, the clock's offset, nor a text a person typed into a stored state."""
         pharmacy = confirmed_pharmacy(api)

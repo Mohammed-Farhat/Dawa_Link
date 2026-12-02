@@ -1,5 +1,5 @@
-"""Sourcing requests, offers and the demo clock over HTTP (docs/06 §6.3, §6.5, §6.10;
-docs/04 SM-8, R-RQ9, O9, O10, R-DEMO; docs/09 FS-16)."""
+"""Sourcing requests, offers and the demo clock over HTTP (docs/api.md §6.3, §6.5, §6.10;
+docs/rules.md SM-8, R-RQ9, O9, O10, R-DEMO; docs/failure_matrix.md FS-16)."""
 
 import uuid
 from dataclasses import dataclass
@@ -158,7 +158,7 @@ class TestAnOffer:
     def test_the_request_says_an_offer_is_waiting_not_still_looking(
         self, sourcing: Sourcing
     ) -> None:
-        """B#17: while a box is held for the client, the medicine's words say so."""
+        """While a box is held for the client, the medicine's words say so."""
         sourcing.offer_arrives()
 
         item = sourcing.get(f"/requests/{sourcing.request}").json()["items"][1]
@@ -171,7 +171,7 @@ class TestAnOffer:
     def test_an_offer_says_the_hours_of_each_day_it_can_be_picked_up(
         self, sourcing: Sourcing
     ) -> None:
-        """B#5: as search shows a box, the pharmacy's hours on the day the client picks."""
+        """As search shows a box, the pharmacy's hours on the day the client picks."""
         sourcing.offer_arrives()
 
         (shown,) = sourcing.get("/offers").json()["items"]
@@ -181,7 +181,7 @@ class TestAnOffer:
         assert all(day["hours"] and day["hours"] != "closed" for day in hours)
 
     def test_an_offer_is_accepted_once_and_needs_its_key(self, sourcing: Sourcing) -> None:
-        """A#28: a tap sent again after its answer was lost gets the reservation it made,
+        """A tap sent again after its answer was lost gets the reservation it made,
         never a refusal and never a second one."""
         offer = sourcing.offer_arrives()
         body = {"pickup_day": str(TODAY)}
@@ -309,7 +309,7 @@ class TestTheDemoClock:
         )
 
         assert (as_client.status_code, code_of(as_client)) == (403, "FORBIDDEN")
-        # This app runs with demo mode off: the clock doesn't exist (docs/09 FS-16).
+        # This app runs with demo mode off: the clock doesn't exist (docs/failure_matrix.md FS-16).
         assert (off.status_code, code_of(off)) == (404, "DEMO_MODE_OFF")
         assert (
             sourcing.http.get("/api/v1/admin/demo-clock", headers=admin).json()["demo_mode"]

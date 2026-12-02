@@ -9,7 +9,7 @@ import type { Pin } from './draft'
 const d = strings.pharmacy.details
 
 // The pin is drawn here: Leaflet's own marker is a picture file, and the website loads
-// no pictures (docs/11 §10).
+// no pictures (docs/ui_design.md §10).
 const PIN_ICON = L.divIcon({
   className: 'map-pin',
   html:
@@ -21,12 +21,12 @@ const PIN_ICON = L.divIcon({
 })
 
 /**
- * A map on which a pharmacy puts its pin (PS-1; docs/11 §11). A tap puts it, a drag
+ * A map on which a pharmacy puts its pin (PS-1; docs/ui_design.md §11). A tap puts it, a drag
  * moves it. With a keyboard: move the map with the arrow keys, then press the button
  * under it, which puts the pin at the map's centre.
  *
  * The map's pictures come from OpenStreetMap's servers, straight to this browser: they
- * see which part of the map is looked at, never where the pin is put (docs/10 §4.3).
+ * see which part of the map is looked at, never where the pin is put (docs/threat_model.md §4.3).
  */
 export default function PinMap({
   value,

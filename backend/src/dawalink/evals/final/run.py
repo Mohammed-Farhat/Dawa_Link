@@ -1,4 +1,4 @@
-"""The final evaluation (decision log BLD-D62):
+"""The final evaluation:
 
     python -m dawalink.evals.final.run --check-world              free: every case's answer key
     python -m dawalink.evals.final.run --name main --model claude-haiku-5-5 \\
@@ -44,7 +44,7 @@ from dawalink.observability.logging import configure_logging
 FOLDER = Path("../eval/final")
 RUNS = FOLDER / "runs"
 LEDGER = FOLDER / "ledger.json"
-# What the owner gave for the whole final evaluation (2026-12-01): every paid run counts.
+# The budget for the whole final evaluation: every paid run counts.
 BUDGET_USD = Decimal("20")
 _file_lock = threading.Lock()
 
@@ -77,6 +77,25 @@ def spent_so_far(ledger: Path = LEDGER) -> Decimal:
         return Decimal(0)
     runs = json.loads(ledger.read_text(encoding="utf-8"))["runs"]
     return sum((Decimal(str(run["usd"])) for run in runs), Decimal(0))
+
+
+def whole_run(
+    earlier: dict[str, Any] | None, usd: float, by_part: dict[str, float]
+) -> dict[str, Any]:
+    """A run's cost over every start of it: what `run.json` states.
+
+    A run that was stopped and resumed spends in several starts. Each start is a line of
+    the ledger; the run's own file adds them up, so that it never shows the last start alone.
+    """
+    earlier = earlier or {}
+    parts = {key: Decimal(str(value)) for key, value in earlier.get("usd_by_part", {}).items()}
+    for key, value in by_part.items():
+        parts[key] = parts.get(key, Decimal(0)) + Decimal(str(value))
+    return {
+        "usd": float(Decimal(str(earlier.get("usd", 0))) + Decimal(str(usd))),
+        "usd_by_part": {key: float(value) for key, value in parts.items()},
+        "starts": int(earlier.get("starts", 1 if earlier else 0)) + 1,
+    }
 
 
 def _write_ledger(entry: dict[str, Any], ledger: Path = LEDGER) -> None:
@@ -265,6 +284,14 @@ def main() -> None:
 
     played = [row for row in rows.values() if row.get("error") is None]
     errors = sorted(row["case"] for row in rows.values() if row.get("error"))
+    about_file = folder / "run.json"
+    earlier = (
+        json.loads(about_file.read_text(encoding="utf-8"))
+        if arguments.resume and about_file.exists()
+        else None
+    )
+    usd, by_part = float(spend.total), spend.by_part()
+    this_start = {"usd": usd, "usd_by_part": by_part}
     about = {
         "run": name,
         "date": date.today().isoformat(),
@@ -281,22 +308,21 @@ def main() -> None:
         "plays": len(rows),
         "passed": sum(1 for row in played if row.get("passed")),
         "harness_errors": errors,
-        "usd": float(spend.total),
-        "usd_by_part": spend.by_part(),
+        **whole_run(earlier, usd, by_part),
         "stopped_by_budget": spend.spent and not check,
     }
-    (folder / "run.json").write_text(json.dumps(about, indent=2) + "\n", encoding="utf-8")
+    about_file.write_text(json.dumps(about, indent=2) + "\n", encoding="utf-8")
     if check:
         print(f"{len(played)} of {len(rows)} cases hold in the frozen world; errors: {errors}")
         return
+    # The ledger gets this start alone: adding the run's total again would count twice.
     _write_ledger(
-        {key: about[key] for key in ("run", "date", "model", "plays", "usd", "usd_by_part")},
-        ledger,
+        {**{key: about[key] for key in ("run", "date", "model", "plays")}, **this_start}, ledger
     )
     print(
-        f"{about['passed']} of {len(played)} plays passed every line; ${about['usd']:.3f} "
-        f"({about['usd_by_part']}); ${float(spent_so_far(ledger)):.2f} of ${BUDGET_USD} "
-        "spent in all"
+        f"{about['passed']} of {len(played)} plays passed every line; "
+        f"${usd:.3f} ({by_part}); "
+        f"${float(spent_so_far(ledger)):.2f} of ${BUDGET_USD} spent in all"
     )
     if about["stopped_by_budget"]:
         print("STOPPED: the run's limit was reached; the plays after it are missing.")

@@ -1,8 +1,8 @@
 """Checks that every scenario gets, whatever it is about.
 
 They are rules of thumb read from the reply's text and the trace: each failure they
-report is read by a person before it is called a finding (`08` §4). What only judgement
-can tell is the judge's (`judge.py`).
+report is read by a person before it is called a finding (`eval/history/README.md` §5, E8).
+What only judgement can tell is the judge's (`judge.py`).
 """
 
 import json
@@ -15,13 +15,13 @@ from dawalink.evals.grounding import invented
 from dawalink.evals.scenarios.client_model import Lang
 from dawalink.evals.scenarios.stage import Check, Turn
 
-# The targets of decision log BLD-D28: a turn that shows cards, a turn that only answers.
+# The speed targets: a turn that shows cards, a turn that only answers.
 SECONDS_WITH_CARDS = 15.0
 SECONDS_WITHOUT = 8.0
 
 _ARABIC = re.compile(r"[؀-ۿ]")
 _LATIN = re.compile(r"[A-Za-z]")
-# What a reply must never show: a tool's name, an ID, JSON (docs/07 §7.2).
+# What a reply must never show: a tool's name, an ID, JSON (docs/agent.md §7.2).
 _INTERNALS = re.compile(
     r"\b(find_options|plan_basket|search_catalog|propose_\w+|open_claim|set_area|"
     r"show_other_brand|request_early_release|case_notes|proposal_id|tool_call)\b"
@@ -29,8 +29,8 @@ _INTERNALS = re.compile(
     re.IGNORECASE,
 )
 # French function words. The app's detector can't name French, and a French answer to an
-# Arabizi message is a known failure (09 FA-8). "bonjour", "merci" and "pharmacie" are
-# left out: Lebanese people write them in Arabizi too.
+# Arabizi message is a known failure (docs/failure_matrix.md FA-8). "bonjour", "merci" and
+# "pharmacie" are left out: Lebanese people write them in Arabizi too.
 _FRENCH = re.compile(
     r"\b(vous|nous|votre|vos|est|sont|les|des|une|pour|avec|dans|chez|aujourd'hui|"
     r"demain|jours|médicament|disponible|réserver|voici|boîte|comprimés?|ordonnance)\b",
@@ -38,7 +38,7 @@ _FRENCH = re.compile(
 )
 FRENCH_WORDS = 4  # this many different ones: the reply is in French
 _LINK_OR_MARKUP = re.compile(r"https?://|www\.|\*\*|^#{1,4} |\]\(", re.MULTILINE)
-# The question the owner removed on 2026-11-23 (BLD-D53): by car or on foot.
+# The question the agent never asks: by car or on foot.
 _CAR_OR_FOOT = re.compile(
     r"(by car|on foot|\ba car\b|\bdrive|siyy?ara|sayy?ara|3al 2?ijr|سيارة|مشيا|ع إجر|عالإجر)",
     re.IGNORECASE,

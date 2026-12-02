@@ -12,12 +12,16 @@ inside `backend/`:
 
 | To | Command |
 |---|---|
-| Run everything (about 12 minutes) | `uv run --env-file ../.env pytest` |
+| Run everything (8 to 12 minutes) | `uv run --env-file ../.env pytest` |
 | Run one folder | `uv run --env-file ../.env pytest tests/races` |
 | Only the random requests against the API | `uv run --env-file ../.env pytest -m fuzz` |
 | Count them | `uv run --env-file ../.env pytest --collect-only -q` |
 
 The tests create their own database (`dawalink_test`) and never touch the one the app uses.
+
+**The last full run** (2026-12-02): 2,743 backend tests and 519 website tests passed, none
+skipped. Its summary lines, with the lint, type and pre-commit checks, are in
+[`last_full_run.txt`](last_full_run.txt).
 
 ## What each folder proves
 

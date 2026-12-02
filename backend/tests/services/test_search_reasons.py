@@ -1,8 +1,8 @@
 """Why a search found nothing, and looking only in the areas a client named.
 
-The owner's findings of 2026-11-22: the assistant answered "try another day" for a
-medicine no pharmacy had, said "expires too early" for a pharmacy that was closed, and
-moved the client to Beirut when they only wanted to look there.
+The reason must be the true one: never "try another day" for a medicine no pharmacy has,
+never "expires too early" for a pharmacy that is closed, and an area to look in never
+moves the client there.
 """
 
 from datetime import timedelta
@@ -74,8 +74,8 @@ class TestWhyNothingWasFound:
     def test_the_pharmacy_is_closed_that_day_which_is_not_the_expiry(
         self, world: World, shop: dict[str, Any]
     ) -> None:
-        """Seen on 2026-11-22: the only pharmacy was closed on Sunday, and the client was
-        told the box expired too early."""
+        """The only pharmacy is closed on Sunday: the client is not told that the box
+        expires too early."""
         closed = world.make.pharmacy(lat=33.897, lon=35.484, hours=CLOSED_TODAY)
         world.make.item(pharmacy_id=closed, product_id=shop["medicine"], days_left=60)
 

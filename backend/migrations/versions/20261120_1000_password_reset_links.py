@@ -1,9 +1,9 @@
 """password reset links
 
-The owner, 2026-11-20: "Forgot my password" (it was postponed, decision log D3). A link
-sent by email lets the owner of a confirmed account choose a new password (docs/04
-R-AU9). `password_reset_tokens` is shaped like `email_verification_tokens`: only a hash
-of the token is stored, and a link works once, for 30 minutes of real time.
+"Forgot my password": a link sent by email lets the owner of a confirmed account choose a
+new password (docs/rules.md R-AU9). `password_reset_tokens` is shaped like
+`email_verification_tokens`: only a hash of the token is stored, and a link works once, for
+30 minutes of real time.
 
 Going back drops the table: the links that are still good stop working.
 

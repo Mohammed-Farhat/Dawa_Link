@@ -1,4 +1,4 @@
-"""The app clock, and Beirut time (docs/04 R-T1, R-T11).
+"""The app clock, and Beirut time (docs/rules.md R-T1, R-T11).
 
 Every rule receives `now` or `today` from a Clock, never from the system directly, so tests,
 the simulation and the demo clock control time. Moments are always timezone-aware.

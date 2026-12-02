@@ -1,4 +1,5 @@
-"""Finding one medicine in the chat and reserving it (docs/03 AF-1; docs/04 R-AG9, R-F1)."""
+"""Finding one medicine in the chat and reserving it (docs/user_flows.md AF-1; docs/rules.md R-AG9,
+R-F1)."""
 
 import dataclasses
 import json

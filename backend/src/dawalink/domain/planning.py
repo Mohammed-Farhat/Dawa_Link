@@ -1,4 +1,4 @@
-"""The multi-medicine planner behind the `plan_basket` tool (docs/04 R-RQ5, R-RT2).
+"""The multi-medicine planner behind the `plan_basket` tool (docs/rules.md R-RQ5, R-RT2).
 
 Given a basket and the boxes that could serve it, it returns candidate plans: which pharmacies
 to visit, what to take from each, in which order, and what stays missing. It's deterministic:

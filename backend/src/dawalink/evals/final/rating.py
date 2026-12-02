@@ -1,4 +1,4 @@
-"""People rate a sample of the final evaluation's conversations (decision log BLD-D62).
+"""People rate a sample of the final evaluation's conversations.
 
     python -m dawalink.evals.final.rating --run main          the sample and two empty sheets
     python -m dawalink.evals.final.rating --agreement         once both sheets are filled

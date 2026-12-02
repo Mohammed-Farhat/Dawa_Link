@@ -1,7 +1,7 @@
-"""The once-a-day tasks: retention and the stale-inventory reminder (docs/04 R-RET, N-16).
+"""The once-a-day tasks: retention and the stale-inventory reminder (docs/rules.md R-RET, N-16).
 
 Retention runs with its own database login, which may delete what has passed its time and
-nothing else (docs/05 §7). Every cutoff is computed from the app clock.
+nothing else (docs/database.md §7). Every cutoff is computed from the app clock.
 """
 
 from datetime import date, timedelta
@@ -28,7 +28,7 @@ CHECKS_KEY = "daily_checks"
 # IDs kept from one check: enough to start looking; the count says how many there are.
 MOST_IDS = 20
 
-# INV-2: an item's reserved units are the units its open orders hold (docs/05 §4).
+# INV-2: an item's reserved units are the units its open orders hold (docs/database.md §4).
 STOCK_OFF = (
     "SELECT ii.id FROM inventory_items ii "
     "LEFT JOIN orders o ON o.inventory_item_id = ii.id AND o.state IN ('OFFERED', 'RESERVED') "
@@ -65,7 +65,8 @@ def mark_done(tx: Tx, day: date) -> None:
 
 
 def books_that_are_off(tx: Tx) -> dict[str, list[str]]:
-    """The boxes and request items whose counts don't add up (INV-2, INV-18; docs/09 FO-3).
+    """The boxes and request items whose counts don't add up (INV-2, INV-18; docs/failure_matrix.md
+    FO-3).
 
     Every change to these counts happens in one transaction with what it counts, so this
     should always find nothing. It is the check that would notice a bug that got past the
@@ -148,11 +149,11 @@ CONFIRM_EMAIL = "CN-1"
 
 def purge_unconfirmed_registrations(tx: Tx) -> int:
     """Deletes the pharmacy registrations whose email was never confirmed and whose link
-    has expired (the owner, 2026-11-17, Q49). Returns how many.
+    has expired. Returns how many.
 
     A licence number and a phone belong to one pharmacy. Without this, someone who typed a
     pharmacy's licence and never confirmed would keep the real pharmacy out for ever
-    (docs/10 RR-18). The real one simply registers again.
+    (docs/threat_model.md RR-18). The real one simply registers again.
 
     The user rows are locked first: a pharmacist who asks for a new link at this very
     moment waits, and finds the registration gone, never half of it.

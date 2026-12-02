@@ -12,14 +12,14 @@ import { strings } from '../../strings/en'
 const s = strings.notifications
 
 /**
- * What happened, the newest first (docs/03 CS-12, PS-11). Each line is one event, said
+ * What happened, the newest first (docs/user_flows.md CS-12, PS-11). Each line is one event, said
  * by a template: the same words as its email. A tap goes where the event is.
  * Used by the client's portal and by the pharmacy's.
  */
 export function NotificationsList() {
   const queryClient = useQueryClient()
-  // Numbered pages, the page in the address (the owner, 2026-11-23). The API goes on
-  // "before this ID" too; the pages only send how many to skip.
+  // Numbered pages, the page in the address. The API goes on "before this ID" too; the
+  // pages only send how many to skip.
   const paging = usePage()
   const pages = useQuery({
     queryKey: ['notifications', paging.offset],

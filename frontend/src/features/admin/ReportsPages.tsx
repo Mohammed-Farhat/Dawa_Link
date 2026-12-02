@@ -24,7 +24,7 @@ function reasonText(reason: string): string {
 }
 
 /**
- * AS-8, as the owner chose it (2026-11-19): one list. Each row is a reply a client
+ * AS-8: one list. Each row is a reply a client
  * marked with a thumbs-down, with their reason and the message it answered, and two
  * buttons. "Real problem" keeps the reply as a regression case (A-D6): nothing to file,
  * nothing to download here.

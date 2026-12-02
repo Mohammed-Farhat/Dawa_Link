@@ -19,8 +19,8 @@ import {
 } from '../../../test/render'
 import { Conversation } from './AssistantPage'
 
-// The owner, 2026-11-22: once DawaLink's team has replied to the client's case, the chat
-// is between the client and the team until the team closes the case.
+// Once DawaLink's team has replied to the client's case, the chat is between the client
+// and the team until the team closes the case.
 
 const s = strings.chat
 const MESSAGES = `/api/v1/conversations/${CHAT_ID}/messages`

@@ -1,6 +1,6 @@
 """Writes the API's OpenAPI file: python -m dawalink.ops.export_openapi ../docs/openapi.json
 
-Re-run it in any change that touches the API (docs/06 §9). A test compares the committed
+Re-run it in any change that touches the API (docs/api.md §9). A test compares the committed
 file with the code, and the website's TypeScript types are generated from it.
 """
 

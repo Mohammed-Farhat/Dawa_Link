@@ -24,12 +24,12 @@ export function renderApp(ui: ReactNode, { path = '/' }: { path?: string } = {})
   )
 }
 
-/** The accessibility problems axe finds in a rendered screen (docs/11 §9). */
+/** The accessibility problems axe finds in a rendered screen (docs/ui_design.md §9). */
 export async function accessibilityProblems(container: HTMLElement): Promise<string[]> {
   const results = await axe.run(container, {
-    // jsdom doesn't lay out or paint, so color contrast can't be computed here: tried on
-    // 2026-11-19, even grey #ccc on white came back "incomplete", never a violation, so the
-    // rule on would pass every page without looking. Contrast is checked in a browser.
+    // jsdom doesn't lay out or paint, so color contrast can't be computed here: even grey
+    // #ccc on white comes back "incomplete", never a violation, so the rule on would pass
+    // every page without looking. Contrast is checked in a browser.
     rules: { 'color-contrast': { enabled: false } },
   })
   return results.violations.map((violation) => `${violation.id}: ${violation.help}`)
@@ -64,7 +64,7 @@ export function refusal(status: number, code: string, details: Record<string, un
   return answer(status, { error: { code, message: code, details, request_id: 'test' } })
 }
 
-/** A chat stream: the events, written as the API writes them (docs/06 §6.6.1). */
+/** A chat stream: the events, written as the API writes them (docs/api.md §6.6.1). */
 export function stream(...events: [name: string, data: unknown][]) {
   return {
     __stream: events.map(([name, data]) => `event: ${name}\ndata: ${JSON.stringify(data)}\n\n`).join(''),

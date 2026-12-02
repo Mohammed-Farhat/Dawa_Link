@@ -1,7 +1,7 @@
-"""The agent's side of the owner's findings of 2026-11-22, on a scripted model.
+"""What a reply may claim, and the chat with DawaLink's team, on a scripted model.
 
-- A reply written before its tools' results is refused: a failed hand-over was announced
-  to the client as done (docs/09, the turn loop).
+- A reply written before its tools' results is refused: a failed hand-over would be
+  announced to the client as done (docs/failure_matrix.md, the turn loop).
 - A reply never says a person has the case when nobody was told.
 - Where an ask for a person stands, and the running watches, come from the tables.
 - The reply's language follows the client's message.
@@ -45,8 +45,7 @@ def sent_back(scene: Scene, position: int = -1) -> list[str]:
 
 class TestAReplyWrittenBeforeItsResults:
     def test_a_reply_sent_with_a_tool_that_fails_is_refused(self, scene: Scene) -> None:
-        """Seen on 2026-11-22: escalate failed, and the reply sent with it said a person
-        had the case."""
+        """Escalate fails, and the reply sent with it says a person has the case."""
         result = scene.turn(
             calls(
                 ("escalate", {"reason": "not_a_reason", "summary": "The client wants a person."}),
@@ -200,7 +199,7 @@ class TestWhatTheModelIsTold:
 
 class TestTheRepliesLanguage:
     def test_arabizi_to_an_english_message_is_sent_back_once(self, scene: Scene) -> None:
-        """Seen on 2026-11-22: "hello" answered "Marhaba! Kifak? Shou fi bdak…"."""
+        """A reply in Arabizi to "hello" is sent back for a correction."""
         result = scene.turn(
             reply("Marhaba! Kifak? Shou baddak lyom? Ekteb esm el dawa."),
             reply("Hello! Which medicine do you need?"),
@@ -278,8 +277,7 @@ class TestAChipBesideACard:
 
 
 class TestTheChatWithTheTeam:
-    """The owner, 2026-11-22: after an admin replies, the chat is between them until the
-    admin closes the case."""
+    """After an admin replies, the chat is between them until the admin closes the case."""
 
     @pytest.fixture
     def held(self, scene: Scene) -> dict[str, Any]:
@@ -430,8 +428,8 @@ class TestWhichMessagesWereForTheTeam:
     def test_only_a_card_gives_the_chat_back_never_a_message_of_the_assistant(
         self, scene: Scene
     ) -> None:
-        """Found by review: in a request's thread the assistant still writes while the team
-        has the thread, and what the client writes there stays the team's."""
+        """In a request's thread the assistant still writes while the team has the thread,
+        and what the client writes there stays the team's."""
         tx, add = self.adder(scene)
         add("client")
         add("agent")
@@ -479,8 +477,8 @@ class TestWhichMessagesWereForTheTeam:
 class TestAnEventWaitingInAChatThatIsPutAway:
     @pytest.mark.rows_by_hand  # an order made without its stock, for the event only
     def test_new_chat_takes_the_waiting_event_along(self, scene: Scene) -> None:
-        """Found by review: an archived chat gets no turn, and while the team had the chat
-        the event's turn was put off for hours."""
+        """An archived chat gets no turn, so the event waiting in it moves to the new chat
+        instead of being put off."""
         order = scene.world.make.order(
             client_id=scene.client, pharmacy_id=scene.pharmacy, product_id=scene.augmentin
         )
@@ -512,7 +510,7 @@ class TestAnEventWaitingInAChatThatIsPutAway:
 
 class TestAReplyNextToACallThatNeverRan:
     def test_a_call_past_the_turns_limit_does_not_void_the_reply(self, scene: Scene) -> None:
-        """Found by review: the tool never ran, so the reply can't be wrong about it."""
+        """The tool never ran, so the reply can't be wrong about it."""
         searches = [call("search_catalog", query="augmentin") for _ in range(6)]
 
         result = scene.turn(

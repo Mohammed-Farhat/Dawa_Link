@@ -1,4 +1,4 @@
-"""Who gets scarce stock first: first come, first served (docs/04 R-PRI, ADR-003, INV-17).
+"""Who gets scarce stock first: first come, first served (docs/rules.md R-PRI, ADR-003, INV-17).
 
 Plain code, with no judgment in it. Nobody can change the order: not the agent, not an admin.
 """

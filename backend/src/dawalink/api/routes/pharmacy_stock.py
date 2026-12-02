@@ -1,4 +1,4 @@
-"""The pharmacy's stock: its boxes, its prices, its stock files (docs/06 §6.9).
+"""The pharmacy's stock: its boxes, its prices, its stock files (docs/api.md §6.9).
 
 A listing is not a separate thing: it is a box of the stock that clients can see today
 (near its expiry, not paused, in stock). So one list and one edit serve both the

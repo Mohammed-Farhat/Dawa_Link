@@ -14,7 +14,7 @@ type Card = Schemas['Card']
 type CardBox = Schemas['CardBox']
 
 /**
- * A card made by one of the agent's tools (docs/11 §4).
+ * A card made by one of the agent's tools (docs/ui_design.md §4).
  *
  * **Everything on it comes from the stored card**, written by code: the agent's own
  * words never fill a card's facts, prices or button (R-AG7). A tap sends only the
@@ -98,7 +98,7 @@ export function ProposalCard({
         </span>
       )}
 
-      {/* Used or expired cards say so instead of vanishing (docs/11 §6, rule 8). */}
+      {/* Used or expired cards say so instead of vanishing (docs/ui_design.md §6, rule 8). */}
       {card.state === 'used' && (
         <span className="status-pill status-pill--green">
           <CheckIcon small />
@@ -134,7 +134,7 @@ function daysSaid(box: CardBox): number | null {
 }
 
 /** The facts of a card's boxes that are lines: the day's hours, the expiry when the fit
- * line doesn't already say it, the trip in search's words (A#37). */
+ * line doesn't already say it, the trip in search's words. */
 function BoxLines({ box, boxes }: { box: CardBox; boxes: number }) {
   // The fit line says the date itself when no days were said ("Expires …: make sure").
   const fitSaysTheDate = !(box.days_of_use === null && boxes > 1) && daysSaid(box) === null
@@ -176,7 +176,7 @@ function BoxFit({ box }: { box: CardBox }) {
   return <Fit fits expiryDate={box.expiry_date} daysOfUse={daysSaid(box)} />
 }
 
-/** What the chat knows of the client's offers, for its "held for you" cards (B#15). */
+/** What the chat knows of the client's offers, for its "held for you" cards. */
 export type OffersKnown = {
   /** The offers still waiting for the client's tap; null while that isn't known. */
   open: Set<string> | null
@@ -187,7 +187,7 @@ export type OffersKnown = {
 }
 
 /**
- * A box a pharmacy holds for the client (B#15): which medicine, until when, and where to
+ * A box a pharmacy holds for the client: which medicine, until when, and where to
  * accept it. Only while the offer still waits does it point there; afterwards it says
  * what happened in words true of every ending (accepted, declined, over).
  */
@@ -226,7 +226,7 @@ function HeldOfferCard({ data, offers }: { data: Card['data']; offers: OffersKno
  *
  * `waiting`: the reservations still to pick up, or null while that isn't known. A
  * "Reserved" card stays in the chat after its reservation ended; only one still waiting
- * gets the big [Show at the counter], the others a plain link to their ticket (A#36). */
+ * gets the big [Show at the counter], the others a plain link to their ticket. */
 export function SystemCard({
   card,
   waiting = null,
@@ -285,7 +285,7 @@ export function SystemCard({
 }
 
 /** The cards under one message: the recommended one in full, the others folded under
- * "See N other options", so the screen stays short on a phone (docs/11 §6, rule 3). */
+ * "See N other options", so the screen stays short on a phone (docs/ui_design.md §6, rule 3). */
 export function MessageCards({
   cards,
   busy,

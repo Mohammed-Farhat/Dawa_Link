@@ -1,4 +1,4 @@
-"""What the admin's console is sent and answers with (docs/06 §6.10; docs/03 §3).
+"""What the admin's console is sent and answers with (docs/api.md §6.10; docs/user_flows.md §3).
 
 Nothing here carries a client's name, email or phone: an admin reads those through one
 audited endpoint only (A-D3). A pharmacy's details are a business's, and are shown.
@@ -308,8 +308,8 @@ class ConfirmReport(In):
 
 
 class RegressionCases(Out):
-    """Confirmed reports added to the regression set, as the team copies them into the
-    repo (docs/08 §5)."""
+    """The confirmed reports kept as regression cases, exported as JSON
+    (eval/history/README.md §5)."""
 
     cases: list[dict[str, Any]]
 
@@ -334,7 +334,7 @@ AuditKindName = Literal[
 
 class AuditWho(Out):
     """Who did it. An admin by their name and a pharmacy by its approved name; **a client
-    by an ID only, never a name** (BLD-D45); the assistant and the system by what they are."""
+    by an ID only, never a name**; the assistant and the system by what they are."""
 
     kind: Literal["admin", "pharmacy", "client", "agent", "system"]
     name: str | None

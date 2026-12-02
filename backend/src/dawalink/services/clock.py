@@ -1,4 +1,4 @@
-"""The app clock: real time, plus the demo offset in demo mode (docs/04 R-T11, R-DEMO).
+"""The app clock: real time, plus the demo offset in demo mode (docs/rules.md R-T11, R-DEMO).
 
 Everything that needs the time asks this clock, so moving it forward in a demo makes
 offers expire, windows end and no-shows happen, with no other change.

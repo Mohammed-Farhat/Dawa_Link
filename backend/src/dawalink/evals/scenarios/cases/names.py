@@ -1,12 +1,9 @@
 """A medicine's name as people really write it: with its form ("Adol 500 caplets",
 "Concor 5 tablets").
 
-Found while the other families were written: five scenarios that named "Adol 500 caplets"
-failed at the name itself in Arabizi and Arabic, before reaching what they were about. A
-probe of the catalog search showed one cause in the tool: a query that carries a form word
-returns no product at all, only "did you mean". Those five scenarios now name a medicine
-with one form; the name problem is measured here, alone, with a prescription medicine and
-a no-prescription one.
+A name written with its form can fail at the name itself, before the scenario reaches what
+it is about, so the other families name a medicine that comes in one form. The name problem
+is measured here, alone, with a prescription medicine and a no-prescription one.
 """
 
 from dawalink.evals.scenarios import expect

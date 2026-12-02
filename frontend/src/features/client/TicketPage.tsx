@@ -16,7 +16,7 @@ const s = strings.ticket
 type Reservation = Schemas['Reservation']
 
 /** What the page's heading says: what to do with a live ticket, or what happened to one
- * that is no longer waiting, by its state, whatever words the server uses (A#36, B#13). */
+ * that is no longer waiting, by its state, whatever words the server uses. */
 function headingOf(reservation: Reservation | undefined): string {
   if (!reservation) return strings.shell.reservationTitle
   if (reservation.state === 'RESERVED') return s.header
@@ -27,7 +27,7 @@ function headingOf(reservation: Reservation | undefined): string {
  *
  * A reservation that is no longer waiting (cancelled, missed, not available, picked up)
  * opens on the same page, which says so first: no "Show this at the counter", no "Pay at
- * the counter", and Directions and Call as plain buttons (A#36). */
+ * the counter", and Directions and Call as plain buttons. */
 export function TicketPage() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
@@ -39,7 +39,7 @@ export function TicketPage() {
   const [cancelling, setCancelling] = useState(false)
   const [contested, setContested] = useState(false)
 
-  /** [I picked it up]: the pharmacy forgot to press [Picked up] (docs/04 R-N3). */
+  /** [I picked it up]: the pharmacy forgot to press [Picked up] (docs/rules.md R-N3). */
   async function contest() {
     setFailed(null)
     try {

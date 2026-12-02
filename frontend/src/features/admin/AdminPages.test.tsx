@@ -22,7 +22,7 @@ import { details, SENTENCES, sentence } from './auditWords'
 vi.mock('../pharmacy/PinMap', () => ({ default: () => <div>the map</div> }))
 
 // The admin's lists as numbered pages, the audit log in words, the Health page's limits
-// and the catalog's columns (the owner, 2026-11-23).
+// and the catalog's columns.
 
 const s = strings.admin
 const a = s.audit

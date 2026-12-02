@@ -1,6 +1,6 @@
 """Another brand is shown with "ask the pharmacist first", and never reserved for the client.
 
-Decision log BLD-D17; rules R-C10, R-AG8, INV-11, INV-25; docs/09 FA-34, FA-35.
+Rules R-C10, R-AG8, INV-11, INV-25; docs/failure_matrix.md FA-34, FA-35.
 Every test tries to get a reservation, a plan or a waiting claim for another brand without
 the client asking for it in their own words.
 """
@@ -299,8 +299,8 @@ class TestNoReservationOfAnotherBrand:
     def test_the_same_name_from_another_maker_is_the_medicine_asked_for(
         self, scene: Scene, clavox: uuid.UUID
     ) -> None:
-        """The owner's rule of 2026-11-15 (R-C10): same name, same medicine. 127 names of
-        the real catalog are carried by several makers; the client named no company."""
+        """R-C10: same name, same medicine. 127 names of the real catalog are carried by
+        several makers; the client named no company."""
         other_maker = same_name_as_augmentin(scene, maker="Someone Else Pharma")
         box = scene.stock(other_maker)
         scene.stock(clavox)
@@ -316,8 +316,7 @@ class TestNoReservationOfAnotherBrand:
         self, scene: Scene, clavox: uuid.UUID
     ) -> None:
         """A request's item names one catalog row, and the brand's other row is the same
-        medicine there too (Q38): found, planned, and reserved for the item. Until
-        2026-11-24 a request looked for the item's own row only, and said "none listed"
+        medicine there too: found, planned, and reserved for the item, never "none listed"
         with the other box size on a shelf. Another brand still gets no reserve card."""
         bigger_box = same_name_as_augmentin(scene)
         box = scene.stock(bigger_box)
@@ -354,7 +353,7 @@ class TestNoReservationOfAnotherBrand:
         assert reserve_card(scene, box)["error_code"] == "ASK_PHARMACIST_FIRST"
 
     def test_what_code_can_not_know_in_a_chat(self, scene: Scene, clavox: uuid.UUID) -> None:
-        """A limit, written down on purpose (docs/07 §14.7).
+        """A limit, written down on purpose (docs/agent.md §14.7).
 
         The client asked for Augmentin in words. If the agent never searches Augmentin and
         goes straight to another brand's product, code has nothing that says so: the

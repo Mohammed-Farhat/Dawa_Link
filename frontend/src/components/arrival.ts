@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 
 import { strings } from '../strings/en'
 
-// What a person hears and sees when a new page comes (B#19, WCAG 2.4.2 and 2.4.3): the
+// What a person hears and sees when a new page comes (WCAG 2.4.2 and 2.4.3): the
 // browser's tab says which page it is, and the focus moves to the page's own heading,
 // so a screen reader reads it and the keyboard goes on from there.
 

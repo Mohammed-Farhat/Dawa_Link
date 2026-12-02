@@ -1,14 +1,14 @@
 """A pharmacy's own details: registration, corrections while it waits, and its settings
-(docs/04 SM-1; docs/03 PS-1, PS-2, PS-10).
+(docs/rules.md SM-1; docs/user_flows.md PS-1, PS-2, PS-10).
 
 Who may change what:
 - **before approval** (PENDING or REJECTED) the pharmacy corrects anything it typed;
 - **after approval** it changes its opening hours, its pickup time, **its phone number,
-  its address and its pin** (the owner, 2026-11-16: an admin can't know that a pharmacy
-  got a new number or moved). A moved pharmacy is listed at once: nothing waits for an
+  its address and its pin** (an admin can't know that a pharmacy got a new number or
+  moved). A moved pharmacy is listed at once: nothing waits for an
   admin. Its new pin is marked "to check", and an admin confirms it with one click.
   The name and the licence are what the agent shows and what the admin verified: only
-  an admin changes them (docs/10 TM-D2, TH-59).
+  an admin changes them (docs/threat_model.md TM-D2, TH-59).
 
 The audit log never holds a name, a licence or a phone number: it says which fields
 changed, and the admin reads the current values on the pharmacy's page.
@@ -414,10 +414,10 @@ def change_settings(
 
     The phone is the number clients dial from an "another brand" card, so it has the
     shape of a Lebanese number, belongs to one pharmacy, and every change leaves an audit
-    event of its own that the admin sees on the pharmacy's page (docs/10 TH-59).
+    event of its own that the admin sees on the pharmacy's page (docs/threat_model.md TH-59).
 
-    **A new address or pin counts at once** (the owner, 2026-11-16, Q45): clients see it,
-    and travel times are counted to the new pin. The pin is no longer "checked by an
+    **A new address or pin counts at once**: clients see it, and travel times are counted
+    to the new pin. The pin is no longer "checked by an
     admin" until one looks at it again, and that gates nothing.
     """
     pharmacy = _locked(tx, pharmacy_id)

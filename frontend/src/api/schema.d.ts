@@ -1801,8 +1801,8 @@ export interface paths {
          *     client chooses a home town from. Public, like the list of districts.
          *
          *     Only the places whose name is written in Latin letters: the map gives some villages a
-         *     name in Arabic script only, and one list in two alphabets reads as a mistake (the
-         *     owner, 2026-11-18). Those places can still be named to the assistant.
+         *     name in Arabic script only, and one list in two alphabets reads as a mistake. Those
+         *     places can still be named to the assistant.
          */
         get: operations["places_of_a_district"];
         put?: never;
@@ -2503,7 +2503,7 @@ export interface components {
         /**
          * AuditWho
          * @description Who did it. An admin by their name and a pharmacy by its approved name; **a client
-         *     by an ID only, never a name** (BLD-D45); the assistant and the system by what they are.
+         *     by an ID only, never a name**; the assistant and the system by what they are.
          */
         AuditWho: {
             /** Id */
@@ -2571,7 +2571,7 @@ export interface components {
         /**
          * CardBox
          * @description What a reserve, plan or "another brand" card shows of its boxes, as search shows a
-         *     box (B#5). Written by code when the card was made; the model never reads it.
+         *     box. Written by code when the card was made; the model never reads it.
          */
         CardBox: {
             /** Days Of Use */
@@ -3185,7 +3185,7 @@ export interface components {
         };
         /**
          * Listing
-         * @description One visible box a client can reserve (docs/04 SM-3).
+         * @description One visible box a client can reserve (docs/rules.md SM-3).
          */
         Listing: {
             /** Available */
@@ -3255,7 +3255,7 @@ export interface components {
         };
         /**
          * LoggedIn
-         * @description Who logged in, and the token the website sends from now on (docs/06 §2.1).
+         * @description Who logged in, and the token the website sends from now on (docs/api.md §2.1).
          */
         LoggedIn: {
             /**
@@ -3763,7 +3763,7 @@ export interface components {
         };
         /**
          * Place
-         * @description A town or a neighbourhood of our own list of places (docs/04 R-S2).
+         * @description A town or a neighbourhood of our own list of places (docs/rules.md R-S2).
          */
         Place: {
             /** Id */
@@ -3961,8 +3961,8 @@ export interface components {
         };
         /**
          * RegressionCases
-         * @description Confirmed reports added to the regression set, as the team copies them into the
-         *     repo (docs/08 §5).
+         * @description The confirmed reports kept as regression cases, exported as JSON
+         *     (eval/history/README.md §5).
          */
         RegressionCases: {
             /** Cases */

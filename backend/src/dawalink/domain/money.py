@@ -1,4 +1,4 @@
-"""LBP and USD (docs/04 R-C3): amounts are stored in whole LBP, shown in LBP and about USD."""
+"""LBP and USD (docs/rules.md R-C3): amounts are stored in whole LBP, shown in LBP and about USD."""
 
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Literal

@@ -1,4 +1,4 @@
-"""Sending the email outbox (docs/04 SM-12; docs/09 FX-7)."""
+"""Sending the email outbox (docs/rules.md SM-12; docs/failure_matrix.md FX-7)."""
 
 import smtplib
 import uuid
@@ -318,7 +318,7 @@ class TestRender:
         assert subject == "A message from DawaLink"
 
     def test_every_template_has_a_subject(self) -> None:
-        # Every notification, and the two account emails (docs/04 R-AU4, R-AU7).
+        # Every notification, and the two account emails (docs/rules.md R-AU4, R-AU7).
         named = {template.value for template in Template} | set(email.ACCOUNT_EMAILS)
         assert named == set(email.SUBJECTS)
 
@@ -337,7 +337,7 @@ OFFER = {
 
 
 class TestOfferEmails:
-    """B#12: a held box isn't reserved. Nothing may send the client to the counter with a
+    """A held box isn't reserved. Nothing may send the client to the counter with a
     number the pharmacy can't find, and the email must say that the box is lost unless
     they accept it in time."""
 
@@ -374,7 +374,7 @@ class TestOfferEmails:
         assert "Prescription" not in body
 
     def test_the_apps_list_says_the_same(self) -> None:
-        """The notification and the email share one template (docs/03 CS-12)."""
+        """The notification and the email share one template (docs/user_flows.md CS-12)."""
         lines = email.facts("CN-10", OFFER)
 
         assert lines[0] == email.LEADS["CN-10"]
@@ -383,7 +383,7 @@ class TestOfferEmails:
 
 
 class TestNextSteps:
-    """B#20: each email ends with one plain next step, and no link (docs/03 CN-)."""
+    """Each email ends with one plain next step, and no link (docs/user_flows.md CN-)."""
 
     def test_a_reservation_says_to_show_the_number_and_pay_at_the_counter(self) -> None:
         _, body = email.render("CN-3", {"order_ref": "R-7K3Q2F"})
@@ -427,7 +427,7 @@ class TestNextSteps:
         assert "Prescription needed: bring it to the pharmacy." not in lines
 
     def test_a_missed_pickup_is_called_so_and_says_how_to_contest_it(self) -> None:
-        """B#13 and R-N3: "expired" is a box's date; the contest is [I picked it up]."""
+        """R-N3: "expired" is a box's date; the contest is [I picked it up]."""
         subject, body = email.render("CN-7", {"order_ref": "R-7K3Q2F", "product": "Testol"})
 
         assert subject == "Missed pickup: R-7K3Q2F"
@@ -474,7 +474,7 @@ class TestNextSteps:
 
 class TestMomentsAndMoney:
     def test_a_midnight_deadline_is_the_day_before_at_24(self) -> None:
-        """B#39: a pharmacy open until midnight. 00:00 on Thursday would send the client
+        """A pharmacy open until midnight. 00:00 on Thursday would send the client
         on Thursday, a day late: the ticket says Wednesday 24:00, and so does the email."""
         _, body = email.render(
             "CN-3", {"order_ref": "R-7K3Q2F", "pickup_by": "2026-11-18T22:00:00+00:00"}
@@ -502,7 +502,7 @@ class TestMomentsAndMoney:
     def test_dollars_have_one_decimal_like_the_website(
         self, lbp: int, rate: int, shown: str
     ) -> None:
-        """B#31: the ticket says "about $2.4", so its email must not say "$2.44"."""
+        """The ticket says "about $2.4", so its email must not say "$2.44"."""
         _, body = email.render("CN-3", {"order_ref": "R-7K3Q2F", "price_lbp": lbp}, Decimal(rate))
 
         assert f"Price per pack: {shown}" in body.splitlines()
@@ -510,7 +510,7 @@ class TestMomentsAndMoney:
 
 class TestSmtpSender:
     def test_it_hands_the_message_to_the_local_mail_catcher(self) -> None:
-        """No user name: no TLS and no login, as mailpit expects (docs/12 §2)."""
+        """No user name: no TLS and no login, as mailpit expects (docs/configuration.md §2)."""
         with FakeSmtpServer() as server:
             email.SmtpSender("127.0.0.1", server.port, "DawaLink <no-reply@example.test>").send(
                 "someone@example.test", "Hello", "The body."
@@ -523,7 +523,7 @@ class TestSmtpSender:
         assert "AUTH" not in server.seen.commands
 
     def test_with_a_login_it_asks_for_tls_first_then_logs_in(self, tmp_path: Path) -> None:
-        """A#1: Amazon SES refuses a plain connection and a login in clear."""
+        """Amazon SES refuses a plain connection and a login in clear."""
         certificate, key = make_certificate(tmp_path)
         with FakeSmtpServer(tls=server_context(certificate, key), password="right") as server:
             sender = email.SmtpSender(
@@ -652,7 +652,7 @@ AWS_MAIL = {
 
 
 class TestTheWorkersSender:
-    """A#1: what the worker sends email with, from its settings."""
+    """What the worker sends email with, from its settings."""
 
     def settings(self, tmp_path: Path, **overrides: object) -> Settings:
         return make_settings("postgresql+psycopg://unused@127.0.0.1/none", tmp_path, **overrides)

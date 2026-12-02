@@ -1,6 +1,6 @@
 """Loads the catalog file into the database: python -m dawalink.ops.import_catalog
 
-Run after `build_catalog`. Running it again updates the same products (docs/04 R-C1, R-C8).
+Run after `build_catalog`. Running it again updates the same products (docs/rules.md R-C1, R-C8).
 """
 
 import argparse
@@ -86,7 +86,8 @@ def log_result(result: ImportResult) -> None:
 
 def close_what_became_controlled(settings: Settings) -> controlled.Withdrawn:
     """After an import: open orders, watches and request items for a medicine that is now
-    controlled are ended (docs/04 R-C6; docs/09 FR-24). Runs as the app, like any service.
+    controlled are ended (docs/rules.md R-C6; docs/failure_matrix.md FR-24). Runs as the app, like
+    any service.
     """
     engine = make_engine(settings.database_url)
     try:

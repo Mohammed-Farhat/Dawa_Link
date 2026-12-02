@@ -1,4 +1,4 @@
-"""What a medicine contains, and when two products are "the same medicine" (docs/04 R-C5).
+"""What a medicine contains, and when two products are "the same medicine" (docs/rules.md R-C5).
 
 Everything here errs on the side of NOT matching: a wrong "same medicine, another brand"
 could hurt someone, a missed one only hides an option. So:
@@ -27,7 +27,7 @@ _MODIFIED_RELEASE = ("prolonged", "extended", "modified", "sustained", "controll
 _GASTRO_RESISTANT = ("enteric", "gastro", "delayed")
 _OTHER_TABLETS = ("orodispersible", "dispersible", "chewable", "effervescent", "sublingual")
 _OTHER_CAPSULES = ("inhalation", "vaginal", "rectal")
-# Words that only describe a tablet's or capsule's coating or shape (docs/04 R-C5).
+# Words that only describe a tablet's or capsule's coating or shape (docs/rules.md R-C5).
 _COATING_WORDS = frozenset(
     {"tablet", "tablets", "caplet", "capsule", "capsules", "film", "coated", "scored", "sugar"}
     | {"hard", "soft", "gelatin", "gelatine", "divisible", "breakable"}
@@ -93,7 +93,7 @@ def parse_ingredients(text: str | None) -> list[Ingredient]:
 
 
 def form_group(form_text: str | None) -> str | None:
-    """Which forms count as "the same form" (docs/04 R-C5).
+    """Which forms count as "the same form" (docs/rules.md R-C5).
 
     Plain, coated and scored tablets (and caplets) are one group; hard and soft capsules
     are one group. Every other form is a group of its own.

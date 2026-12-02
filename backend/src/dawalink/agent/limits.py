@@ -1,4 +1,4 @@
-"""The agent's budgets and its circuit breaker (docs/04 R-AS, N-38, N-46; docs/07 §8).
+"""The agent's budgets and its circuit breaker (docs/rules.md R-AS, N-38, N-46; docs/agent.md §8).
 
 Everything here is counted from the `agent_runs` table, never from a process's memory:
 the API and the worker are separate processes, and they must agree on whether the
@@ -87,7 +87,7 @@ def breaker_open(tx: Tx) -> bool:
 
     A turn that only ran out of its own time, with no model call failing, isn't counted
     (`TIME_LIMIT`): its time went elsewhere (a slow routing service, a slow database), and
-    switching the assistant off for everyone would not bring it back (A#25).
+    switching the assistant off for everyone would not bring it back.
     """
     ended = (
         tx.session.execute(

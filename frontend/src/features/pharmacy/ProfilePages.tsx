@@ -12,7 +12,7 @@ import { DetailsFields, HoursFields, PickupDays } from './details'
 import { DETAIL_MAX } from './draft'
 import { bodyOf, draftOf, hoursOf, phoneProblem, problemsOf, weekOf, weekProblem } from './draft'
 
-// The map is downloaded only when the settings open (docs/11 §10).
+// The map is downloaded only when the settings open (docs/ui_design.md §10).
 const PinMap = lazy(() => import('./PinMap'))
 
 const d = strings.pharmacy.details
@@ -48,7 +48,7 @@ export function RegistrationPanel({ pharmacy }: { pharmacy: Profile }) {
   const rejected = pharmacy.status === 'REJECTED'
   const problems = problemsOf(draft)
   // Only a field this form marks: a refusal of any other (the pickup days, which are
-  // chips) is said in the banner, never lost (A#35).
+  // chips) is said in the banner, never lost.
   const refused = failed?.field && Object.hasOwn(problems, failed.field) ? failed.field : null
   const marked = Object.entries(problems).filter(
     ([field, problem]) => (tried && problem) || refused === field,
@@ -115,9 +115,9 @@ export function RegistrationPanel({ pharmacy }: { pharmacy: Profile }) {
 
 /**
  * PS-10: what an approved pharmacy changes by itself: its opening hours, how long it
- * keeps a reservation, its phone number, its address and its pin (the owner, 2026-11-16:
- * only the pharmacy knows that it got a new number or moved). Its name and its licence
- * were checked by DawaLink's team, and only they change them (docs/10 TM-D2).
+ * keeps a reservation, its phone number, its address and its pin: only the pharmacy
+ * knows that it got a new number or moved. Its name and its licence
+ * were checked by DawaLink's team, and only they change them (docs/threat_model.md TM-D2).
  */
 export function SettingsPage({ pharmacy }: { pharmacy: Profile }) {
   const queryClient = useQueryClient()
@@ -203,7 +203,7 @@ export function SettingsPage({ pharmacy }: { pharmacy: Profile }) {
             />
             <div role="status" aria-live="polite">
               {state === 'saved' && <Banner tone="green">{d.saved}</Banner>}
-              {/* A refusal of a field this form doesn't mark is said here, never lost (A#35). */}
+              {/* A refusal of a field this form doesn't mark is said here, never lost. */}
               {failed && !(failed.field === 'hours' || failed.field === 'phone') && (
                 <Banner tone="red">{errorMessage(failed.code)}</Banner>
               )}
@@ -253,13 +253,13 @@ export function SettingsPage({ pharmacy }: { pharmacy: Profile }) {
 
 /**
  * Where the pharmacy is: its address, its district and its pin on the map. A pharmacy
- * that moves changes them here (the owner, 2026-11-16, Q45). Clients see the new place
+ * that moves changes them here. Clients see the new place
  * at once; DawaLink's team then looks at the new pin, which holds nothing up.
  */
 /**
- * The pharmacy's own listing rule (the owner, 2026-11-19, BLD-D44): its boxes are listed
+ * The pharmacy's own listing rule: its boxes are listed
  * by themselves when they have this many days left or fewer, or never. The choices come
- * from the server (docs/04 N-54). One box can always be listed by hand, on its card.
+ * from the server (docs/rules.md N-54). One box can always be listed by hand, on its card.
  */
 function ListingRule({ pharmacy }: { pharmacy: Profile }) {
   const queryClient = useQueryClient()
@@ -415,7 +415,7 @@ function PlaceSettings({ pharmacy }: { pharmacy: Profile }) {
         </fieldset>
         <div role="status" aria-live="polite">
           {state === 'saved' && <Banner tone="green">{s.placeSaved}</Banner>}
-          {/* A refusal of a field this form doesn't mark is said here, never lost (A#35). */}
+          {/* A refusal of a field this form doesn't mark is said here, never lost. */}
           {failed && !(failed.field && PLACE_FIELDS.includes(failed.field)) && (
             <Banner tone="red">{errorMessage(failed.code)}</Banner>
           )}

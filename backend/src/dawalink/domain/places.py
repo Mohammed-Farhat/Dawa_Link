@@ -1,4 +1,4 @@
-"""Finding the area a client named: "Hamra", "el hamra", "الحمرا" (docs/04 R-S2).
+"""Finding the area a client named: "Hamra", "el hamra", "الحمرا" (docs/rules.md R-S2).
 
 A client who doesn't share their phone's location can say where they are. The agent passes
 the name to code; code looks it up in our own list of areas and uses that area's centre.

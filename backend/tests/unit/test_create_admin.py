@@ -1,4 +1,4 @@
-"""The command that makes an admin (A#20): its authenticator key reaches a person, not a log.
+"""The command that makes an admin: its authenticator key reaches a person, not a log.
 
 These tests never reach a database: the address is one nobody answers, so a test that got
 past the checks would fail on connecting, not create an admin anywhere.

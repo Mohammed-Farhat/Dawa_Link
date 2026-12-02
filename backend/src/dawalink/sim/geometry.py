@@ -1,7 +1,8 @@
 """Makes the simulated world's map once: python -m dawalink.sim.geometry
 
 30 pharmacies and 200 client points in 8 districts, written to `eval/history/world/world.json`
-(docs/08 §2.3). The places are fixed for every seed, because road travel times between
+(eval/history/README.md §2.3). The places are fixed for every seed, because road travel times
+between
 them are computed once and stored next to this file. A run's seed decides everything
 else: the stock, who asks for what and when, and how people behave.
 
@@ -35,7 +36,7 @@ DISTRICTS = (
 # Opening hours, as an index into `world.SCHEDULES`; some close early, some on Sunday.
 SCHEDULE_WEIGHTS = ((0, 4), (1, 2), (2, 3), (3, 1), (4, 2))
 PICKUP_DAYS = (1, 1, 2, 3)
-# What a client doesn't always say (docs/08 §2.3): the "hidden situation".
+# What a client doesn't always say (eval/history/README.md §2.3): the "hidden situation".
 HAS_CAR = 0.65
 FREE = (("any", 50), ("after_18", 30), ("before_14", 20))
 LANGUAGES = (("arabizi", 40), ("arabic", 25), ("english", 25), ("mixed", 10))

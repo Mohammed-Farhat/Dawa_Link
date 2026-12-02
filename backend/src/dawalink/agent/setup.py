@@ -1,4 +1,4 @@
-"""Building the agent from the settings (docs/07 §10; docs/12 §2).
+"""Building the agent from the settings (docs/agent.md §10; docs/configuration.md §2).
 
 Which model, routing service and tracer run is a matter of settings, never of code.
 Under `app_env = "test"` nothing real can be built here: a test that forgot to use a

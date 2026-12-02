@@ -2,7 +2,7 @@ import { strings } from '../strings/en'
 import { Banner } from './layout'
 
 /**
- * What stands in for a page that can't be shown yet (docs/11 §7: never a blank screen).
+ * What stands in for a page that can't be shown yet (docs/ui_design.md §7: never a blank screen).
  *
  * - While a page, a portal or the question "who is logged in?" is on its way: the common
  *   "Loading…" line.

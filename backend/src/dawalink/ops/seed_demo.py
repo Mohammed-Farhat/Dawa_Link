@@ -1,8 +1,8 @@
 """Invented pharmacies, stock and clients for the demo: python -m dawalink.ops.seed_demo
 
-Everything is invented, and the same seed always gives the same data (docs/05 §9). The
+Everything is invented, and the same seed always gives the same data (docs/database.md §9). The
 demo world is the whole country: pharmacies and clients in each of the 26 districts, on
-real named places, with made-up names (decision log BLD-D61).
+real named places, with made-up names.
 
 The accounts can log in only when `DEMO_ACCOUNTS_PASSWORD` is set: they all get that one
 password (`set_demo_passwords`). Without it no password matches them.
@@ -131,12 +131,11 @@ class DemoClient:
     # The home town, from our own list of places. None: only the district is given.
     town: str | None = None
     # True: the home is a place put on the map (the town's centre), with no area given.
-    # A client gives a place or an area, never both (decision log BLD-D42).
+    # A client gives a place or an area, never both.
     on_map: bool = False
 
 
-# In the order of their emails: client01@..., client02@..., and so on. The first six are
-# the demo clients there were before 2026-12-01, unchanged.
+# In the order of their emails: client01@..., client02@..., and so on.
 DEMO_CLIENTS: tuple[DemoClient, ...] = (
     DemoClient("Rami Haddad", "Beirut"),
     DemoClient("Maya Khoury", "Beirut"),
@@ -236,7 +235,7 @@ SCHEDULES: tuple[tuple[range, tuple[tuple[int, int], ...]], ...] = (
     (ALL_WEEK, ((0, 24 * 60),)),
 )
 # Each pharmacy's own rule: its boxes are listed by themselves at this many days left or
-# fewer (docs/04 N-54). Most keep 180, which lists everything inside the window.
+# fewer (docs/rules.md N-54). Most keep 180, which lists everything inside the window.
 LISTING_RULES = (180, 180, 180, 180, 180, 180, 180, 90, 90, 60, 60, 30)
 # How many different medicines a pharmacy holds, by its size.
 PRODUCTS_BY_SIZE = {"L": (300, 420), "M": (200, 300), "S": (120, 200)}
@@ -330,9 +329,8 @@ def land_pins(connection: Connection, district_id: int, count: int) -> list[_Pin
     """Where pharmacies of a district can stand: the centres of its named towns and
     neighbourhoods, the nearest to the district's own centre first, about 800 m apart.
 
-    A random point around the centre, as at first, put pharmacies of a coastal town in the
-    sea (the owner found Sidon's there on 2026-11-18, through [Directions]). A named
-    place's centre is where people live. The same district always gets the same pins.
+    A random point around the centre can put pharmacies of a coastal town in the sea. A
+    named place's centre is where people live. The same district always gets the same pins.
     """
     pins: list[_Pin] = []
     for pin, _ in _places_near_the_centre(connection, district_id):
@@ -692,7 +690,7 @@ def has_pharmacies(connection: Connection) -> bool:
 
 class NoCatalogYet(Exception):
     """Demo pharmacies seeded before the catalog would stay without stock for good: every
-    later run sees pharmacies and skips the seed (docs/12 §7)."""
+    later run sees pharmacies and skips the seed (docs/configuration.md §7)."""
 
 
 def refuse_without_a_catalog(connection: Connection) -> None:

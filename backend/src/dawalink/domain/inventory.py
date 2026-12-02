@@ -1,4 +1,4 @@
-"""Stock quantities and listing visibility (docs/04 SM-3, INV-1, INV-16)."""
+"""Stock quantities and listing visibility (docs/rules.md SM-3, INV-1, INV-16)."""
 
 from dataclasses import dataclass
 from enum import StrEnum
@@ -64,7 +64,7 @@ def is_visible(
     """The only definition of "visible to clients" (INV-16).
 
     A box is never visible with more than 180 days left (N-1), whatever the pharmacy
-    chose: inside that, the pharmacy decides (the owner, 2026-11-19, BLD-D44).
+    chose: inside that, the pharmacy decides.
     """
     return (
         zone is Zone.NEAR_EXPIRY

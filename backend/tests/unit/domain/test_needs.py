@@ -1,4 +1,4 @@
-"""Claims, sourcing requests and early release (docs/04 SM-6, SM-7, SM-8)."""
+"""Claims, sourcing requests and early release (docs/rules.md SM-6, SM-7, SM-8)."""
 
 from datetime import date, timedelta
 

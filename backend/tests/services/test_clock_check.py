@@ -1,4 +1,5 @@
-"""What happens because time passed: no-shows, the pause, reminders (docs/04 R-T10, O4, R-N1)."""
+"""What happens because time passed: no-shows, the pause, reminders (docs/rules.md R-T10, O4,
+R-N1)."""
 
 import uuid
 from datetime import timedelta
@@ -173,7 +174,7 @@ class TestPickupReminder:
     def test_a_same_day_reservation_is_reminded_once_two_hours_before_closing(
         self, world: World
     ) -> None:
-        """N-8 (the owner, 2026-11-18). Reserved at 10:00 for a deadline at 21:00: under
+        """N-8. Reserved at 10:00 for a deadline at 21:00: under
         12 hours, so the one reminder is the last one, at 19:00. Nothing comes right
         after reserving."""
         client = world.make.client()
@@ -265,7 +266,7 @@ class TestTheWorkerLoop:
     def test_a_row_that_fails_is_logged_and_the_rows_behind_it_are_handled(
         self, world: World, caplog: pytest.LogCaptureFixture
     ) -> None:
-        """A#26: one row that always fails (a bug, a broken invariant) never holds up the
+        """One row that always fails (a bug, a broken invariant) never holds up the
         others, even when it is the oldest deadline of a full batch."""
         client = world.make.client()
         made = {reserve(world, client, key=key) for key in "abc"}
@@ -298,7 +299,7 @@ class TestTheWorkerLoop:
     def test_a_statement_that_times_out_on_one_row_is_that_rows_failure(
         self, world: World, caplog: pytest.LogCaptureFixture
     ) -> None:
-        """A#26: a time-out, a deadlock or a lock that isn't free is not "the database
+        """A time-out, a deadlock or a lock that isn't free is not "the database
         can't be reached": the other rows of the pass are handled."""
         client = world.make.client()
         slow, other = (reserve(world, client, key=key) for key in "ab")
