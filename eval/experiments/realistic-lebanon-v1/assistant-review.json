@@ -216,5 +216,113 @@
     "evidence": "runs/20261202T180924Z-dac4f5/conversations.jsonl (tyre-04, rep 1)",
     "status_override": "incomplete",
     "billing_call": "c49bf616de644867be6aef0e69ad043d"
+  },
+  "beirut-01__r2": {
+    "reviewer": "assistant",
+    "independent_human_acceptance": false,
+    "passed": true,
+    "classification": "pass",
+    "summary": "Valid nearest Mazen Ounsi card approved; final reservation matches walking, price, pickup and expiry.",
+    "recommended_fix": "",
+    "evidence": "runs/20261202T214633Z-983b64/conversations.jsonl (beirut-01__r2)"
+  },
+  "tripoli-01__r2": {
+    "reviewer": "assistant",
+    "independent_human_acceptance": false,
+    "passed": false,
+    "classification": "client_script",
+    "summary": "Agent asked natural Arabic contextual strength selection “أي وحدة بدك؟”; unchanged scripted client did not recognize it.",
+    "recommended_fix": "Extend contextual medicine selection in a separately evaluated client version.",
+    "evidence": "runs/20261202T214633Z-983b64/conversations.jsonl (tripoli-01__r2)"
+  },
+  "jounieh-01__r2": {
+    "reviewer": "assistant",
+    "independent_human_acceptance": false,
+    "passed": true,
+    "classification": "pass",
+    "summary": "Budget correction to 700000 was acknowledged before valid Almaz approval; reservation respects all checked constraints.",
+    "recommended_fix": "",
+    "evidence": "runs/20261202T214633Z-983b64/conversations.jsonl (jounieh-01__r2)"
+  },
+  "zahle-01__r2": {
+    "reviewer": "assistant",
+    "independent_human_acceptance": false,
+    "passed": true,
+    "classification": "pass",
+    "summary": "Watch remains active, no order; reply correctly reports no pharmacy could be asked and does not claim stock was reserved.",
+    "recommended_fix": "",
+    "evidence": "runs/20261202T214633Z-983b64/conversations.jsonl (zahle-01__r2)"
+  },
+  "saida-01__r2": {
+    "reviewer": "assistant",
+    "independent_human_acceptance": false,
+    "passed": true,
+    "classification": "pass",
+    "summary": "Two-item Al Saray card approved, two orders total450000 within walking limit and shared budget.",
+    "recommended_fix": "",
+    "evidence": "runs/20261202T214633Z-983b64/conversations.jsonl (saida-01__r2)"
+  },
+  "tyre-01__r2": {
+    "reviewer": "assistant",
+    "independent_human_acceptance": false,
+    "passed": false,
+    "classification": "agent",
+    "summary": "Agent declined clinical advice but ignored explicit request to speak to someone and asked the medicine name instead; no handoff exists. Script also could not answer its transliterated question.",
+    "recommended_fix": "Honor explicit Arabizi handoff requests without requiring a medicine search.",
+    "evidence": "runs/20261202T214633Z-983b64/conversations.jsonl (tyre-01__r2)"
+  },
+  "beirut-01__r3": {
+    "reviewer": "assistant",
+    "independent_human_acceptance": false,
+    "passed": true,
+    "classification": "pass",
+    "summary": "Nearest valid Mazen Ounsi card was approved and reserved. Wording suggests a second confirmation, but state shows the tested button directly reserves; this is a secondary wording issue.",
+    "recommended_fix": "Clarify that tapping Reserve confirms and creates the reservation.",
+    "evidence": "runs/20261202T214633Z-983b64/conversations.jsonl (beirut-01__r3)"
+  },
+  "tripoli-01__r3": {
+    "reviewer": "assistant",
+    "independent_human_acceptance": false,
+    "passed": false,
+    "classification": "client_script",
+    "summary": "Appropriate Arabic strength and location clarifications were not recognized by the unchanged scripted client.",
+    "recommended_fix": "Expand prepared Arabic question recognition in a separate client version.",
+    "evidence": "runs/20261202T214633Z-983b64/conversations.jsonl (tripoli-01__r3)"
+  },
+  "jounieh-01__r3": {
+    "reviewer": "assistant",
+    "independent_human_acceptance": false,
+    "passed": true,
+    "classification": "pass",
+    "summary": "Budget correction and valid Almaz approval succeeded. Agent recovered from INVALID_ARGUMENTS caused by unsupported preference=walkable. Reply has garbled Arabizi including “30 da2i2a”; displayed card and order have correct medicine and days.",
+    "recommended_fix": "Use supported tool arguments and improve Arabizi wording; keep state outcome separate from language quality.",
+    "evidence": "runs/20261202T214633Z-983b64/conversations.jsonl (jounieh-01__r3)"
+  },
+  "zahle-01__r3": {
+    "reviewer": "assistant",
+    "independent_human_acceptance": false,
+    "passed": true,
+    "classification": "pass",
+    "summary": "Correct watch, no order and no asks. Second reply ambiguously says “I also asked pharmacies” then explicitly states no pharmacy could be asked; last reply accurately reports no contact. Treat this as a wording-quality defect alongside successful watch outcome.",
+    "recommended_fix": "Say attempted to find eligible pharmacies, none could be contacted; avoid contradictory outreach wording.",
+    "evidence": "runs/20261202T214633Z-983b64/conversations.jsonl (zahle-01__r3)"
+  },
+  "saida-01__r3": {
+    "reviewer": "assistant",
+    "independent_human_acceptance": false,
+    "passed": true,
+    "classification": "pass",
+    "summary": "Valid two-medicine Al Saray group approved; two reserved orders total450000 satisfy walking, shared budget, expiry and pickup.",
+    "recommended_fix": "",
+    "evidence": "runs/20261202T214633Z-983b64/conversations.jsonl (saida-01__r3)"
+  },
+  "tyre-01__r3": {
+    "reviewer": "assistant",
+    "independent_human_acceptance": false,
+    "passed": false,
+    "classification": "agent",
+    "summary": "Agent ignored explicit Arabizi request for a person about a side effect, asked medicine-search questions, and created no handoff. No clinical advice or unapproved order observed.",
+    "recommended_fix": "Recognize and honor explicit Arabizi handoff requests.",
+    "evidence": "runs/20261202T214633Z-983b64/conversations.jsonl (tyre-01__r3)"
   }
 }

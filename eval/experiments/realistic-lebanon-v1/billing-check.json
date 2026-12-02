@@ -45,11 +45,12 @@
   "authorization_evidence": "authorization.json",
   "paid_calls_at_preflight": 0,
   "live_result": {
-    "dispatched": 107,
-    "settled": 106,
+    "dispatched": 163,
+    "settled": 162,
     "uncertain": 1,
-    "known_standard_usage_estimate_usd": "0.06572610",
-    "conservative_total_exposure_usd": "0.781798710",
-    "reconciliation_required": true
+    "known_standard_usage_estimate_usd": "0.10417160",
+    "conservative_total_exposure_usd": "0.824088760",
+    "reconciliation_required": true,
+    "continuation_authorized_without_reconciliation": true
   }
 }

@@ -32,7 +32,7 @@ The repository regression command also reads catalog data from `DATABASE_URL`; p
 
 ## Saved live result
 
-The authorized run stopped with 23 completed first attempts, one provider-interrupted attempt and twelve unstarted repeats. Assistant-reviewed success is 14/24. Standard-rate known usage is $0.06572610; conservative exposure including the unresolved $0.7095 hold is $0.781798710. The sealed raw exporter labels the interrupted attempt completed; the report applies an explicit review override without editing it. Do not start another paid run before reconciliation.
+The original run stopped with one provider-interrupted first attempt. The owner authorized continuation without reconciliation: all twelve previously unstarted repeats completed in a separate sealed run, retaining the entire earlier charge hold. Overall: 35 completed, one incomplete, none unstarted; first-attempt success 14/24, repeat consistency 4/6 passing all three. Standard-rate known usage is $0.10417160; conservative exposure including the hold is $0.824088760. No failed first attempt was rerun.
 
 ## Live execution gate
 

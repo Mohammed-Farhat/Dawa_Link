@@ -1,0 +1,20 @@
+{
+  "attempt-events.jsonl": "7f279e5844112b7334e12610b2eb1d8c016dab220ce8983094c45739354427f8",
+  "billing.jsonl": "c00767fdbcc290988ad378c73395573e3f54b8df8346ed65880e24ead4cf8ef3",
+  "config.json": "cca39f75b39500d34dca9a1934a0b1a61a1f5ea15b90de201e3bf5c11c3cd01c",
+  "conversations.jsonl": "34265304fece033eda43c041257abab4a31e1cc1cb550cbecc0e07e40bfcf039",
+  "outcomes.jsonl": "0912402a8db9bb78bd727c938a8212130e170eb445e1e764e4e4b37efb7508c2",
+  "summary.json": "c0cbcc4717f1b441bdc59975a415342e414e732664d3a86dfcccb16ae9f1cd4f",
+  "traces/beirut-01__english__r2/turns.jsonl": "8779dc16432b5ed4aa67acb1f29e12e344adace6ab046c2595fe043808c08848",
+  "traces/beirut-01__english__r3/turns.jsonl": "3f925b4ac4c4227093ce1736be6eb3aff0fec4214173581eb801c5cbd22fa7ba",
+  "traces/jounieh-01__arabizi__r2/turns.jsonl": "ae1309ebefa8055bc31da12b2265d40016ab5f51e95daf667a4bd587860ec0ff",
+  "traces/jounieh-01__arabizi__r3/turns.jsonl": "6efc314cd6e7f7998601fa5f4737c0a984ff582954a4017700496b2260a40ab9",
+  "traces/saida-01__arabic__r2/turns.jsonl": "a4af8a8ed7253b24836ce1e82e3657cca3eeffcd10e30049bede66911bafbcd7",
+  "traces/saida-01__arabic__r3/turns.jsonl": "ee4b411bd19db0edeb0844bbf2d5eed68d4d2a9e1cbb3442b953a9b19ebe1497",
+  "traces/tripoli-01__arabic__r2/turns.jsonl": "4d2d9f163bbe36a600ecf568fc441f30c41a8a5f436008e82591774057522c0d",
+  "traces/tripoli-01__arabic__r3/turns.jsonl": "92467104ec49917e104e58fd5f01bf2d2e3ac106e542b56bb4fd1a4bb68b6e97",
+  "traces/tyre-01__arabizi__r2/turns.jsonl": "b6778e76504757a17f1bba9beb5f16cfd85dbd62bdfcd9bb50fd400be198aa4f",
+  "traces/tyre-01__arabizi__r3/turns.jsonl": "47ff5ca81b7b343aaa0df056fbc6106ff963033e232e650da8da5e2af8323f2b",
+  "traces/zahle-01__english__r2/turns.jsonl": "a2c44e88218051ba96115878882da85904d2c3ddf1137241f4842f55167e1cc1",
+  "traces/zahle-01__english__r3/turns.jsonl": "ee55a581b55b4be056806a40a8778a86c2f426932a22841db9375c7577f722f1"
+}

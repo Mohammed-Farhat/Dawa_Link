@@ -1,31 +1,30 @@
 {
   "first_successes": 14,
+  "total_successes": 22,
   "first_planned": 24,
   "statuses": {
-    "completed": 23,
-    "incomplete": 1,
-    "unstarted": 12
+    "completed": 35,
+    "incomplete": 1
   },
   "raw_statuses": {
-    "completed": 24,
-    "unstarted": 12
+    "completed": 36
   },
   "failure_attribution": {
-    "client_script": 6,
-    "agent": 3,
+    "client_script": 8,
+    "agent": 5,
     "provider": 1
   },
-  "approved_reserved_orders": 11,
-  "repeat_all_three_pass": 0,
-  "repeat_completed_three": 0,
-  "standard_usage_estimate_usd": "0.06572610",
-  "conservative_known_usd": "0.072298710",
+  "approved_reserved_orders": 19,
+  "repeat_all_three_pass": 4,
+  "repeat_completed_three": 6,
+  "standard_usage_estimate_usd": "0.10417160",
+  "conservative_known_usd": "0.114588760",
   "uncertain_hold_usd": "0.7095",
-  "conservative_total_exposure_usd": "0.781798710",
-  "settled_model_calls": 106,
-  "tool_errors": 0,
-  "median_turn_seconds": 10.955,
-  "p95_turn_seconds": 18.82,
+  "conservative_total_exposure_usd": "0.824088760",
+  "settled_model_calls": 162,
+  "tool_errors": 1,
+  "median_turn_seconds": 10.895,
+  "p95_turn_seconds": 17.04,
   "physical_pickup_measured": false,
   "independent_human_acceptance": false,
   "group": {

@@ -76,5 +76,23 @@
     "local_provider": "none",
     "original_checkout": "not modified",
     "pushed": false
+  },
+  "continuation_audit": {
+    "run": "20261202T214633Z-983b64",
+    "only_previously_unstarted_attempts": 12,
+    "all_run_manifests_verified": true,
+    "agent_fixture_and_resume_source_hashes_verified": true,
+    "assistant_reviews": 36,
+    "all_attempts_accounted": 36,
+    "completed": 35,
+    "incomplete": 1,
+    "unstarted": 0,
+    "no_unapproved_reservations": true,
+    "message_limits_pass": true,
+    "focused_tests": "9 passed",
+    "report_lint": "passed",
+    "initial_free_setup_error": "Full-plan validation expected 36 before plan narrowing; corrected to validate original plan before continuation patch. No paid call or run directory preceded this repair.",
+    "prior_exposure_retained_usd": "0.781798710",
+    "continuation_cap_usd": "5.930341290"
   }
 }
