@@ -1,0 +1,44 @@
+{
+  "checked_at": "2026-12-02",
+  "paid_calls": 0,
+  "published_ledger": {
+    "path": "eval/final/ledger.json",
+    "spent_usd": 13.28786,
+    "budget_usd": 20,
+    "new_authorization": false
+  },
+  "original_checkout_settings": {
+    "provider": "anthropic",
+    "model": "claude-haiku-5-5",
+    "effort": "medium",
+    "monthly_budget_usd": 20,
+    "key_present": true
+  },
+  "historical_stop": "Original checkout eval/experiments/merged-a-20261123/evidence/paid-stop.txt remains armed; no permission inferred from it.",
+  "historical_uncertain_holds_usd": 11.61,
+  "account_credit": "Not established by public docs or model metadata; do not assume historical holds were cleared.",
+  "model_preflight": "provider-preflight.json",
+  "pricing": {
+    "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "input_usd_per_million": 0.1,
+    "output_usd_per_million": 0.5,
+    "long_prompt_threshold": 100000,
+    "long_prompt_multiplier": 5,
+    "cache_write_5m_multiplier": 1.25,
+    "cache_read_multiplier": 0.1,
+    "regional_max_multiplier": 1.1
+  },
+  "model": {
+    "source": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
+    "id": "claude-haiku-5-5",
+    "context_window": 1000000
+  },
+  "token_counter": {
+    "source": "https://platform.claude.com/docs/en/build-with-claude/token-counting",
+    "free": true,
+    "counts_are_estimates": true
+  },
+  "additional_proposed_cap_usd": 2,
+  "authorization_status": "awaiting explicit owner approval",
+  "guard": "Reserve $0.7095 per call: full 1M context at long-prompt cache-write price, 8000 maximum output, and 10% regional headroom. Settle tiered usage with 10% headroom retained; exact provider invoice cost is not asserted. Stop early if remaining budget cannot cover a full call, or if a charge is uncertain."
+}

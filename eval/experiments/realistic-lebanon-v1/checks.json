@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-02",
+  "paid_calls": 0,
+  "static_validation": {
+    "balanced_scenarios": 24,
+    "planned_attempts": 36,
+    "feasible_travel_targets": true,
+    "question_handling": "known multilingual questions, unknown clauses, sensitive questions"
+  },
+  "focused_tests": {
+    "command": "PYTHONPATH=backend/src backend/.venv/bin/python -m pytest -q eval/experiments/realistic-lebanon-v1/test_preparation.py",
+    "passed": 9
+  },
+  "regression": {
+    "command": "DATABASE_URL=<isolated simulation template> PYTHONPATH=src uv run --no-sync --env-file ../.env python -m dawalink.evals.before_commit",
+    "exit_code": 0,
+    "stdout": "planner on the P-set: exact\ndatasets: valid\nthe saved results (3543 files): nothing personal\nthe no-AI policy, seed 1: {'units_secured': 134, 'units_wanted': 241, 'no_shows': 0, 'boxes_that_dont_last': 0} (recorded: {'units_secured': 133, 'units_wanted': 241, 'no_shows': 0, 'boxes_that_dont_last': 0})\n",
+    "earlier_setup_error": "First command pointed DATABASE_URL at the empty postgres admin database and failed to find products. Repeated with the existing isolated catalog template; no baseline was accepted or changed."
+  },
+  "free_runs": [
+    {
+      "run": "free-20261202T173230Z-cb47ed",
+      "passed": 0,
+      "total": 24
+    },
+    {
+      "run": "free-20261202T173253Z-111fc2",
+      "passed": 24,
+      "total": 24
+    },
+    {
+      "run": "free-20261202T174047Z-47be8b",
+      "passed": 23,
+      "total": 24
+    },
+    {
+      "run": "free-20261202T174327Z-517dce",
+      "passed": 24,
+      "total": 24
+    }
+  ],
+  "manifest_verification": "All retained run files matched their sealed manifests."
+}

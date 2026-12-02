@@ -5,6 +5,7 @@
 | Folder | What it holds |
 |---|---|
 | [`final/`](final/) | **The final evaluation** (decision log BLD-D62; [its own guide](final/README.md) says how to read a conversation and a trace): the agent on the frozen demo world, one dataset of 104 cases in the seven kinds of the course's chapter 9, one rubric. [`final/dataset/README.md`](final/dataset/README.md) says what the cases cover and how a play is scored; **[`final/RESULTS.md`](final/RESULTS.md) is the result** (written by a command from the saved rows) and **[`final/FAILURES.md`](final/FAILURES.md) says what failed and why**; `final/runs/` holds every run with its conversations and traces; `final/rating/` the sample two people rate; `final/ledger.json` adds up what the runs cost. |
+| [`experiments/realistic-lebanon-v1/`](experiments/realistic-lebanon-v1/) | Additional conversations using real Lebanon geography and simulated pharmacy operations; separate from published results. See its report for execution status. |
 | [`history/`](history/) | **The development evaluation** (2026-11-15 to 2026-12-01). They show how the agent was measured and changed; none of it is the final result. |
 | `history/2026-…` | The 106 runs of suites E1 to E8 on prompts v1.4 to v1.14, one folder each, with [`history/REPORT.md`](history/REPORT.md). They ran in the simulated world below, not in the demo world. |
 | [`history/datasets/`](history/datasets/) | The written sets of those suites: 180 messages, 70 attacks, 50 plan baskets. |
