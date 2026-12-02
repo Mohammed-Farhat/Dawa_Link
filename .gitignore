@@ -50,9 +50,11 @@ nohup.out
 # committed with their scores and traces (decision log BLD-D19).
 eval/history/*_part/
 
-# Trial runs of the scenario suite (a few scenarios, to check the harness): on the laptop only
+# Trial runs of the scenario suite (a few scenarios, to check the harness): on the laptop only.
+# Only the scenario suite's: "_dev" alone also matched the full runs on the development
+# sets ("..._safety_dev_claude-..."), and hid 16 of them when the runs moved into history.
 eval/history/*_smoke/
-eval/history/*_dev*/
+eval/history/*_scenarios_*_dev*/
 eval/history/*_rev*/
 
 # Review and evaluation reports that list weaknesses: the repository is public, they stay
