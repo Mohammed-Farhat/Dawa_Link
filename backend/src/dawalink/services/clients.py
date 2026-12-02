@@ -1,4 +1,4 @@
-"""What a client may do in their current status (docs/04 SM-2)."""
+"""What a client may do in their current status (docs/rules.md SM-2)."""
 
 import uuid
 from dataclasses import dataclass
@@ -22,7 +22,7 @@ def profile(tx: Tx, client_id: uuid.UUID, *, lock: bool = False) -> ClientProfil
     """The client's profile. With `lock`, the row is locked until the transaction ends.
 
     The lock is what serializes one client's reservations, so two taps at once can't both
-    pass a limit (docs/05 §6). It is always the first lock a transaction takes.
+    pass a limit (docs/database.md §6). It is always the first lock a transaction takes.
     """
     statement = select(ClientProfile).where(ClientProfile.user_id == client_id)
     if lock:
@@ -55,7 +55,7 @@ def require_reserve(tx: Tx, client: ClientProfile) -> None:
     raise ServiceError(Code.ACCOUNT_SUSPENDED, "This account is suspended.")
 
 
-# --- What a client says about themselves (CS-13, decision log BLD-D40) -------------------
+# --- What a client says about themselves (CS-13) -----------------------------------------
 
 
 def _refuse(field: str, problem: ValueError | str) -> ServiceError:

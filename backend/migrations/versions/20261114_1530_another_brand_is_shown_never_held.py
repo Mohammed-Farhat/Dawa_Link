@@ -2,7 +2,7 @@
 
 Nothing waits for another brand of a medicine any more, so the two "also its
 equivalents" columns go. A new kind of card shows where another brand is, with no
-[Reserve] button (decision log BLD-D17).
+[Reserve] button.
 
 Going back restores the columns as false for every row: which claims had allowed other
 brands is not kept.

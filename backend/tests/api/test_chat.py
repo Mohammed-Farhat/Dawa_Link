@@ -1,5 +1,5 @@
-"""The chat over HTTP: a message, its stream, a card's tap, the ticket (docs/06 §6.3,
-§6.6, §6.7; docs/04 R-AG2, R-AG7, INV-21; docs/09 FA-5, FS-7)."""
+"""The chat over HTTP: a message, its stream, a card's tap, the ticket (docs/api.md §6.3,
+§6.6, §6.7; docs/rules.md R-AG2, R-AG7, INV-21; docs/failure_matrix.md FA-5, FS-7)."""
 
 import json
 import threading
@@ -103,7 +103,7 @@ class TestAMessageAndItsAnswer:
         assert dict(events)["turn_completed"]["outcome"] == "ok"
 
     def test_a_card_shows_its_box_as_search_does(self, chat: Chat) -> None:
-        """B#5, B#31, A#37: the saving, the fit, the day's hours and the trip, as facts
+        """The saving, the fit, the day's hours and the trip, as facts
         the website words. The lines it shows are the screen's own."""
         http = chat.api.http(*chat.reserve_turn())
 
@@ -290,7 +290,7 @@ class TestWhenTheAssistantCantAnswer:
     def test_when_every_turn_thread_is_taken_a_message_is_busy_and_nothing_is_kept(
         self, chat: Chat
     ) -> None:
-        """A#6: a turn never waits in a queue behind the others; the page sends the same
+        """A turn never waits in a queue behind the others; the page sends the same
         message again after `retry_after_ms`, and it is answered once a thread is free."""
         http = chat.api.http(reply("Which strength?"))
         pool: chat_stream.TurnPool = http.app.state.turn_pool  # type: ignore[attr-defined]
@@ -321,7 +321,7 @@ class TestWhenTheAssistantCantAnswer:
     def test_a_client_has_only_so_many_messages_a_day(
         self, chat: Chat, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """N-17, docs/10 TH-52: counted from the messages kept, so a restart changes
+        """N-17, docs/threat_model.md TH-52: counted from the messages kept, so a restart changes
         nothing. (The real number is 100; two here.)"""
         monkeypatch.setattr(conversations_routes, "CHAT_MESSAGES_PER_DAY", 2)
         http = chat.api.http(reply("One."), reply("Two."), reply("Never said."))
@@ -424,7 +424,7 @@ class TestTappingACard:
 
 
 class TestSomeoneElsesThings:
-    """Another client's conversation, card and reservation don't exist (docs/06 §2.2)."""
+    """Another client's conversation, card and reservation don't exist (docs/api.md §2.2)."""
 
     def test_they_all_answer_not_found(self, chat: Chat) -> None:
         http = chat.api.http(*chat.reserve_turn())
@@ -519,7 +519,7 @@ class TestTheChatsLocation:
 
 
 class TestManyChatsAtOnce:
-    """A#6: an open answer stream holds no thread while it waits for its turn, so a burst
+    """An open answer stream holds no thread while it waits for its turn, so a burst
     of chats never starves the other endpoints, the load balancer's health check first."""
 
     def test_the_health_check_answers_at_once_with_60_streams_open(

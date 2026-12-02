@@ -1,4 +1,5 @@
-"""Nothing personal in the results we publish (docs/09 FS-13, FS-18; docs/10 TH-50):
+"""Nothing personal in the results we publish (docs/failure_matrix.md FS-13, FS-18;
+docs/threat_model.md TH-50):
 python -m dawalink.evals.scan_results
 
 Every run of the evaluation saves what the agent was sent and what it answered, and the

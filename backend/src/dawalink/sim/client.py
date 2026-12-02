@@ -1,4 +1,4 @@
-"""The simulated client (docs/08 §2.4): the same person whoever serves them.
+"""The simulated client (eval/history/README.md §2.4): the same person whoever serves them.
 
 A simulated client knows their own situation, like a real one: they have a car or not,
 they are free at some hours, they can go from a given day on. Nobody else knows it unless
@@ -13,8 +13,8 @@ they say it. What they do never depends on the contender:
 - **"tell you about other brands?"**: they tap it like any card. A higher budget: never,
   their budget is what they can pay;
 - an **"another brand" card**: they say thanks and stop, or ask to reserve that brand, or
-  ask to keep looking for their own medicine (decision log BLD-D17: the call to the
-  pharmacist is not simulated).
+  ask to keep looking for their own medicine (the call to the pharmacist is not
+  simulated).
 
 What they write comes from a few fixed sentences per language, picked by the seed.
 """
@@ -134,7 +134,7 @@ WORDS: dict[str, dict[str, tuple[str, ...]]] = {
         ),
         "arabic": ("كلن من نفس الصيدلية إذا في", "بدي مشوار واحد", "ما بدي لف على كذا صيدلية"),
     },
-    # Answers to a question, when the plain truth is "no constraint" (decision log BLD-D27).
+    # Answers to a question, when the plain truth is "no constraint".
     "has_car": {
         "english": ("I have a car", "I'll be driving", "By car"),
         "arabizi": ("3ande siyyara", "bel siyyara", "ana jeye bel siyyara"),
@@ -383,7 +383,7 @@ class RequestClient:
             need = self.need_of_thread[thread]
             asked = answers_to(text or "", need)
             if asked and self.answers[need.n] < MAX_ANSWERS:
-                # A question about their request gets an answer (the owner, Q24).
+                # A question about their request gets an answer.
                 self.answers[need.n] += 1
                 sim.after(
                     sim.client_answers("answer", need.n, self.answers[need.n]),

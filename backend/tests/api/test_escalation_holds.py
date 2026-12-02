@@ -1,5 +1,5 @@
-"""A client handed to a person: the case's asks, and the chat the team has (docs/04 SM-9,
-N-55; the owner, 2026-11-22).
+"""A client handed to a person: the case's asks, and the chat the team has (docs/rules.md SM-9,
+N-55).
 
 What these tests hold on to:
 - a new ask added to an open case is seen as a new ask, with the chat it came from;

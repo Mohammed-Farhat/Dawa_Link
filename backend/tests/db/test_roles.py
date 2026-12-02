@@ -1,4 +1,4 @@
-"""The three database logins can do exactly what they should (docs/05 §7, DB-D10).
+"""The three database logins can do exactly what they should (docs/database.md §7, DB-D10).
 
 These tests connect as each login. Running them as the owner would prove nothing.
 """
@@ -185,7 +185,7 @@ class TestTheRetentionLogin:
     def test_it_deletes_an_old_conversation_with_its_messages_and_keeps_the_run(
         self, urls: DatabaseUrls
     ) -> None:
-        """docs/05 §8: the chat goes after 30 days; the turn's numbers stay, unlinked."""
+        """docs/database.md §8: the chat goes after 30 days; the turn's numbers stay, unlinked."""
         owner = create_engine(urls.migrator)
         retention = create_engine(urls.retention)
         try:
@@ -273,7 +273,7 @@ class TestTheRetentionLogin:
     def test_it_finds_an_unconfirmed_registration_without_reading_who_it_is(
         self, as_retention: Connection
     ) -> None:
-        """The owner's Q49: it may delete a registration nobody confirmed. It reads the
+        """It may delete a registration nobody confirmed. It reads the
         columns that find one, and nothing that says whose it is."""
         as_retention.execute(text("SELECT id, role, email_verified_at, created_at FROM users"))
         as_retention.execute(text("SELECT id, owner_user_id, status FROM pharmacies"))
@@ -362,7 +362,7 @@ class TestTheRetentionLogin:
     def test_it_erases_a_location_and_nothing_else_on_a_request(
         self, as_retention: Connection
     ) -> None:
-        """docs/05 §8: the request is kept; the client's location on it is not."""
+        """docs/database.md §8: the request is kept; the client's location on it is not."""
         as_retention.execute(
             text("UPDATE sourcing_requests SET loc_lat = NULL, loc_lon = NULL, loc_source = NULL")
         )

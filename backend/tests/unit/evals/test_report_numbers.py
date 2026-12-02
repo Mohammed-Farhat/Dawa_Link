@@ -1,4 +1,4 @@
-"""The technical report's numbers are the saved rows' (decision log BLD-D63).
+"""The technical report's numbers are the saved rows'.
 
 Each number the report states about the final evaluation is counted here from
 `eval/final/runs/`, and the sentence that carries it is looked for in the report's text. A

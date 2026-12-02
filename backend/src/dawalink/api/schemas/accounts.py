@@ -1,4 +1,4 @@
-"""Accounts and logins (docs/06 §5.2, §6.1)."""
+"""Accounts and logins (docs/api.md §5.2, §6.1)."""
 
 import uuid
 from datetime import date, datetime
@@ -10,7 +10,7 @@ from dawalink.api.schemas.common import AreaId, District, DistrictId, In, Out
 
 
 class Place(Out):
-    """A town or a neighbourhood of our own list of places (docs/04 R-S2)."""
+    """A town or a neighbourhood of our own list of places (docs/rules.md R-S2)."""
 
     id: int
     name: str
@@ -59,7 +59,7 @@ class Me(Out):
 
 
 class LoggedIn(Out):
-    """Who logged in, and the token the website sends from now on (docs/06 §2.1)."""
+    """Who logged in, and the token the website sends from now on (docs/api.md §2.1)."""
 
     me: Me
     token: str
@@ -83,9 +83,9 @@ class RegisterClient(In):
     last_name: str = Field(min_length=1, max_length=40)
     birth_date: date
     phone: str | None = Field(default=None, max_length=30)
-    # Where the client lives, one way or the other (the owner, 2026-11-18): a place they
-    # put on a map (or their device's location), **or** their district, with a town of it
-    # if they want. At least one of the two.
+    # Where the client lives, one way or the other: a place they put on a map (or their
+    # device's location), **or** their district, with a town of it if they want. At least
+    # one of the two.
     home_place: PinIn | None = None
     district_id: DistrictId | None = None
     home_area_id: AreaId | None = None
@@ -196,7 +196,7 @@ class PublicConfig(Out):
     rate_date: str | None
     poll_every_s: int
     max_message_chars: int
-    # The system's discounts by days left before expiry (docs/04 N-4), read-only.
+    # The system's discounts by days left before expiry (docs/rules.md N-4), read-only.
     discount_tiers: list[DiscountTier]
     server_now: datetime
     demo_mode: bool

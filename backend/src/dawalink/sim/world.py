@@ -1,4 +1,4 @@
-"""Putting the simulated world into a database (docs/08 §2.3).
+"""Putting the simulated world into a database (eval/history/README.md §2.3).
 
 The map (`eval/history/world/world.json`) is the same for every run. A run's **seed** decides the
 stock on every shelf. Every draw comes from the seed and the thing it belongs to (this
@@ -43,7 +43,7 @@ SCHEDULES: tuple[tuple[range, tuple[tuple[int, int], ...]], ...] = (
     (ALL_WEEK, ((0, 24 * 60),)),
     (MONDAY_TO_SATURDAY, ((9 * 60, 17 * 60),)),  # closes early
 )
-DEMAND_SIZE = 300  # the medicines people ask for (docs/08 §2.3)
+DEMAND_SIZE = 300  # the medicines people ask for (eval/history/README.md §2.3)
 DEMAND_WITH_OTHER_BRANDS = 240
 ITEMS_PER_PHARMACY = 45
 # Days until expiry and their share of a shelf: published, early-release zone, private.

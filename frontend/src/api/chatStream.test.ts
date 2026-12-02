@@ -5,7 +5,7 @@ import { sendMessage } from './chatStream'
 import { getToken, LOGGED_OUT_EVENT, setToken } from './client'
 
 // The chat's stream is read with fetch, not through the API client: it must end a session
-// exactly as the client's own check does (api/client.ts, A#11).
+// exactly as the client's own check does (api/client.ts).
 
 const MESSAGES = `POST /api/v1/conversations/${CHAT_ID}/messages`
 

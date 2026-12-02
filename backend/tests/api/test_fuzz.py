@@ -1,4 +1,4 @@
-"""Random requests against the API's own description (docs/06 §9, with Schemathesis).
+"""Random requests against the API's own description (docs/api.md §9, with Schemathesis).
 
 For every endpoint, requests are generated from its schema: ones that fit it, and ones
 made to break it (wrong types, missing fields, values out of range). Whatever is sent,

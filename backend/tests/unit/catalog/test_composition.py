@@ -1,4 +1,4 @@
-"""Ingredients, form groups and "the same medicine" (docs/04 R-C5).
+"""Ingredients, form groups and "the same medicine" (docs/rules.md R-C5).
 
 The rule errs on the side of not matching: a wrong equivalent could hurt someone.
 """

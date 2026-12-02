@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { addressProblem, tidyAddress } from './addressRule'
 
-describe("The API's address (A#17)", () => {
+describe("The API's address", () => {
   it('loses the slashes at its end, so no call has a double slash', () => {
     expect(tidyAddress('https://api.example.net/')).toBe('https://api.example.net')
     expect(tidyAddress(' https://api.example.net// ')).toBe('https://api.example.net')

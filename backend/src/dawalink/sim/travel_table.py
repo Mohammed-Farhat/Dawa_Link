@@ -1,6 +1,7 @@
 """The simulated world's road travel times: python -m dawalink.sim.travel_table
 
-Asked once from the routing service and kept in `eval/history/world/travel.json` (docs/08 §2.3),
+Asked once from the routing service and kept in `eval/history/world/travel.json`
+(eval/history/README.md §2.3),
 so a simulation run makes no routing call: it is free and gives the same times every
 time. The table holds, by car and on foot, the trip from every client point and from
 every pharmacy to every pharmacy.

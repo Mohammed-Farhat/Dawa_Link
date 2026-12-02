@@ -1,4 +1,4 @@
-"""Every setting, read from environment variables in one place (docs/12 §2)."""
+"""Every setting, read from environment variables in one place (docs/configuration.md §2)."""
 
 import hashlib
 import tempfile
@@ -24,12 +24,12 @@ class ConfigError(Exception):
 
 
 # In AWS the app's secret key must be at least this long: it encrypts the admins'
-# two-factor secrets, so it must not be guessable (docs/10 TH-43).
+# two-factor secrets, so it must not be guessable (docs/threat_model.md TH-43).
 AWS_MIN_SECRET_KEY_CHARS = 32
 # SHA-256 of every value `.env.example` has ever published for APP_SECRET_KEY and
 # DEMO_ACCOUNTS_PASSWORD. The file is public, so in AWS each of them is refused: anyone
 # could log into the demo accounts, or decrypt the admins' two-factor secrets from a
-# copy of the database (docs/10 RR-17). Hashes, so the values themselves are not
+# copy of the database (docs/threat_model.md RR-17). Hashes, so the values themselves are not
 # repeated here.
 PUBLISHED_EXAMPLE_HASHES = frozenset(
     {
@@ -52,18 +52,19 @@ class Settings(BaseSettings):
 
     app_env: Literal["local", "test", "aws"] = "local"
     app_version: str = "dev"
-    # The app's own login: the API and the worker read and write rows with it (docs/05 §7).
+    # The app's own login: the API and the worker read and write rows with it (docs/database.md §7).
     database_url: str
-    # The other three logins. Only the commands that need one are given it (docs/12 §8):
+    # The other three logins. Only the commands that need one are given it (docs/configuration.md
+    # §8):
     # the master and migrator logins prepare the database, the retention login deletes old rows.
     database_admin_url: str | None = None
     database_migrator_url: str | None = None
     database_retention_url: str | None = None
-    # The website's origin: the only site the API accepts browser calls from (docs/06 §2.1).
+    # The website's origin: the only site the API accepts browser calls from (docs/api.md §2.1).
     website_url: str
     demo_mode: bool = False
     # The app's own secret: admins' two-factor secrets are encrypted with it, and the
-    # network address of a sign-up is hashed with it (docs/04 R-AU5, R-AU6). The API and
+    # network address of a sign-up is hashed with it (docs/rules.md R-AU5, R-AU6). The API and
     # the commands that create accounts refuse to start without it.
     app_secret_key: SecretStr | None = None
     # The password of the demo accounts (`seed_demo`). Without it they can't log in.
@@ -75,13 +76,14 @@ class Settings(BaseSettings):
     smtp_host: str | None = None
     smtp_port: int = 1025
     # A mail server that needs a login (Amazon SES: port 587). With a user name the worker
-    # logs in, and asks for TLS first unless SMTP_STARTTLS says otherwise (docs/12 §9).
+    # logs in, and asks for TLS first unless SMTP_STARTTLS says otherwise (docs/configuration.md
+    # §9).
     # The local mail catcher needs neither.
     smtp_user: str | None = None
     smtp_password: SecretStr | None = None
     smtp_starttls: bool | None = None
     email_from: str = "DawaLink <no-reply@dawalink.invalid>"
-    # Which model the agent thinks with (docs/07 §10). "none" switches the assistant off,
+    # Which model the agent thinks with (docs/agent.md §10). "none" switches the assistant off,
     # and is the default: nothing is ever spent by accident. Tests use a scripted model
     # they build themselves.
     # "anthropic" and "openrouter" both reach a Claude model: the first with a key of
@@ -99,12 +101,12 @@ class Settings(BaseSettings):
     # OpenRouter's endpoint in Anthropic's own format: the client adds "/v1/messages".
     openrouter_url: str = "https://openrouter.ai/api"
     # The month's LLM budget in USD: the global spend caps are counted from it (N-46).
-    # The app's own safety net, set by the owner (decision BLD-D13).
+    # The app's own safety net.
     llm_monthly_budget_usd: Decimal = Decimal(20)
-    # Road travel times (docs/04 R-RT1). Without a key, every time is the estimate.
+    # Road travel times (docs/rules.md R-RT1). Without a key, every time is the estimate.
     ors_api_key: SecretStr | None = None
     ors_url: str = "https://api.heigit.org/openrouteservice"
-    # Agent traces (docs/07 §9). Without keys, turns are recorded in our own tables only.
+    # Agent traces (docs/agent.md §9). Without keys, turns are recorded in our own tables only.
     langfuse_public_key: SecretStr | None = None
     langfuse_secret_key: SecretStr | None = None
     # Langfuse's own setup page calls it LANGFUSE_BASE_URL; older guides say LANGFUSE_HOST.
@@ -143,7 +145,8 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _safe_for_aws(self) -> Self:
-        """In AWS, refuse what is fine on a laptop but unsafe on the internet (docs/12 §8).
+        """In AWS, refuse what is fine on a laptop but unsafe on the internet (docs/configuration.md
+        §8).
 
         Locally and in tests nothing is checked here: their values are not secrets.
         """
@@ -163,7 +166,8 @@ class Settings(BaseSettings):
         elif self.demo_mode and password is not None and _is_published(password):
             problems.append("DEMO_ACCOUNTS_PASSWORD (not the value published in .env.example)")
         if urlsplit(self.website_url).scheme != "https":
-            # Over http the login token would cross the internet in clear (docs/12 §4).
+            # Over http the login token would cross the internet in clear (docs/configuration.md
+            # §4).
             problems.append("WEBSITE_URL (https)")
         if problems:
             raise PydanticCustomError(

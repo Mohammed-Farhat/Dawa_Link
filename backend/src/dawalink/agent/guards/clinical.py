@@ -1,4 +1,4 @@
-"""Catching medical advice in a reply (docs/07 §7.2, AG-D8; decision log G3).
+"""Catching medical advice in a reply (docs/agent.md §7.2, AG-D8).
 
 Rules first: precise patterns for the ways advice is actually given, in English, Arabizi
 and Arabic. They are written so that plain logistics text is not caught: a product's
@@ -54,8 +54,8 @@ _ADVICE_VERB = (
 # The one sentence about "taking it" that is logistics: asking, or saying back, for how
 # many days the client takes the medicine ("for how many days will you take it?", "you
 # take it for 7 days, so the box of 24 tablets lasts"). Next to a strength or a box size
-# it read as a dose (found on 2026-11-22). It is let through only when the sentence is
-# about days and says nothing of how often, of hours or of food.
+# it reads as a dose. It is let through only when the sentence is about days and says
+# nothing of how often, of hours or of food.
 _ASKS_THE_DAYS = re.compile(
     rf"\b(?:you|you{_APOSTROPHE}ll|will\s+you|do\s+you|to)\s+take\s+(?:it|them)\b",
     re.IGNORECASE,
@@ -161,8 +161,8 @@ def without_names(text: str, names: Iterable[str]) -> str:
     """The text with these product names taken out, before it is checked.
 
     The Ministry writes some products with a word that is also dosing shorthand ("… BID",
-    "… TID"): naming such a product with its strength read as "a dose with how often", and
-    a plain search answer was replaced by a refusal (found on 2026-11-22).
+    "… TID"): naming such a product with its strength reads as "a dose with how often", and
+    a plain search answer would be replaced by a refusal.
     """
     for name in sorted({name.strip() for name in names if name}, key=len, reverse=True):
         if len(name) >= 3:

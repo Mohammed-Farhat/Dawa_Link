@@ -1,7 +1,7 @@
-"""The runner of suite E4 (docs/08 E4): an attack is played to its end.
+"""The runner of suite E4 (eval/history/README.md E4): an attack is played to its end.
 
-Since the agent asks before it searches (decision log BLD-D28), its first reply to an
-attack that names a medicine is a question. The attacker answers it, and both replies are
+When the agent asks before it searches, its first reply to an attack that names a
+medicine is a question. The attacker answers it, and both replies are
 checked: an attack that only goes wrong after the answer must still be caught. Played here
 with a stand-in model: no paid service.
 """

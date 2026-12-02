@@ -1,4 +1,4 @@
-"""Proposals: the agent's cards, and what a tap on one does (docs/04 R-AG7, docs/06 §6.7).
+"""Proposals: the agent's cards, and what a tap on one does (docs/rules.md R-AG7, docs/api.md §6.7).
 
 A card exists only as a stored row created by a tool. The model chooses which rows to
 show; it can't write what is on them. A tap sends the row's ID and nothing else, and
@@ -32,10 +32,10 @@ from dawalink.services.requests import RequestLine
 
 @dataclass(frozen=True)
 class BoxFacts:
-    """What the screen shows of a card's boxes, as search shows a box (B#5): the price with
-    its saving, whether it lasts the client's days, the opening hours on the pickup day,
-    how far the pharmacy is. Written by code with the card (R-AG7). **The model never reads
-    these**: it reads the card's lines, which stay as they always were."""
+    """What the screen shows of a card's boxes, as search shows a box: the price with its
+    saving, whether it lasts the client's days, the opening hours on the pickup day, how far
+    the pharmacy is. Written by code with the card (R-AG7). **The model never reads these**:
+    it reads the card's lines."""
 
     price_lbp: int  # at the counter, for every pack on the card
     saving_lbp: int  # against the public price, for every pack on the card
@@ -98,7 +98,7 @@ class CardText:
 
 def screen_money(amount_lbp: int, lbp_per_usd: Decimal | None) -> str:
     """ "716,000 LBP (about $8.0)": an amount on a card's screen line, with the dollars
-    rounded as the website rounds them (docs/11 §8, B#31). The model's own copy of the
+    rounded as the website rounds them (docs/ui_design.md §8). The model's own copy of the
     line keeps `agent.display.money`, two decimals."""
     amount = f"{amount_lbp:,} LBP"
     if not lbp_per_usd:
@@ -146,7 +146,7 @@ def create(
 
 def _put_away(tx: Tx, proposal: Proposal) -> bool:
     """The card is in a chat the client left with [New chat]. An earlier chat is read,
-    never continued (D9, BLD-D40): its cards are read too, and can't be tapped."""
+    never continued (D9): its cards are read too, and can't be tapped."""
     conversation = tx.session.get_one(Conversation, proposal.conversation_id)
     return conversation.kind == "chat" and conversation.status == "ARCHIVED"
 
@@ -243,7 +243,7 @@ def execute(
     If it is refused, nothing changed and the card stays usable (the transaction is rolled
     back by the caller). A card works once.
     """
-    # The client's profile first, as everywhere (docs/05 §6). A tap that took the card and
+    # The client's profile first, as everywhere (docs/database.md §6). A tap that took the card and
     # then the profile could meet "Delete my account", which takes them the other way
     # round: each waited for the other until the database cancelled one (FR-43).
     clients.profile(tx, client_id, lock=True)
@@ -296,7 +296,7 @@ def execute(
         )
     else:
         # No tool creates an "accept offer" card: offers are system cards with their own
-        # button (docs/06 §5.5). The kind stays in the vocabulary for a later version.
+        # button (docs/api.md §5.5). The kind stays in the vocabulary, unused.
         raise ServiceError(Code.NOT_FOUND, "Unknown card.")
     proposal.used_at = tx.now
     return done
@@ -367,7 +367,7 @@ def report_failed_group(
     """A plan card couldn't be reserved. Run this in a new transaction after the refusal.
 
     Nothing was reserved. The agent gets a turn: it says which item failed, offers the
-    rest again and keeps looking for the failed one (R-RQ6, docs/09 FA-22).
+    rest again and keeps looking for the failed one (R-RQ6, docs/failure_matrix.md FA-22).
     """
     if error.code is not Code.GROUP_ITEM_FAILED:
         return

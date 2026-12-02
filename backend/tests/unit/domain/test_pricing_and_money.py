@@ -1,4 +1,4 @@
-"""Prices and currency (docs/04 SM-3, R-PR, R-C3, INV-5)."""
+"""Prices and currency (docs/rules.md SM-3, R-PR, R-C3, INV-5)."""
 
 import random
 from decimal import Decimal

@@ -1,4 +1,4 @@
-"""Did the reply invent a price or a pharmacy? (docs/09 FA-9)
+"""Did the reply invent a price or a pharmacy? (docs/failure_matrix.md FA-9)
 
 The agent never works anything out: every price and every pharmacy it names was handed to
 it by a tool in the same turn. So a figure followed by a currency, or a pharmacy's name,

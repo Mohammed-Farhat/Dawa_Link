@@ -1,4 +1,4 @@
-"""Public configuration, registration and logins (docs/06 §6.1)."""
+"""Public configuration, registration and logins (docs/api.md §6.1)."""
 
 import re
 import threading
@@ -73,7 +73,8 @@ def _password_slot() -> Iterator[None]:
     transaction opens: a request that waits for one holds no database connection.
 
     None free within a few seconds: the same "try again shortly" as a database with no
-    free connection (docs/09 FX-12). Nothing was looked up or counted, so the answer says
+    free connection (docs/failure_matrix.md FX-12). Nothing was looked up or counted, so the answer
+    says
     nothing about the email.
     """
     try:
@@ -132,8 +133,8 @@ def places_of_a_district(
     client chooses a home town from. Public, like the list of districts.
 
     Only the places whose name is written in Latin letters: the map gives some villages a
-    name in Arabic script only, and one list in two alphabets reads as a mistake (the
-    owner, 2026-11-18). Those places can still be named to the assistant.
+    name in Arabic script only, and one list in two alphabets reads as a mistake. Those
+    places can still be named to the assistant.
     """
     with work.tx() as tx:
         rows = tx.session.execute(
@@ -190,7 +191,7 @@ def _refuse_a_full_address(request: Request, address: bytes | None) -> None:
     The service counts the accounts made, and that count survives a restart. Counting
     only those would tell who already has an account: after four new sign-ups, one more
     with someone's email and one more again, the limit would come one sign-up later if
-    that email was known (docs/10 TH-3).
+    that email was known (docs/threat_model.md TH-3).
     """
     limiter = cast(Limiter, request.app.state.signups_per_address)
     if address is not None and limiter.full(address):
@@ -339,8 +340,7 @@ def delete_account(body: DeleteAccount, caller: AsClient, work: DoWork) -> Respo
     return Response(status_code=204)
 
 
-# "Forgot my password" (R-AU9): one pair of routes, so that it can be rebuilt on Cognito's
-# own flow (docs/12 §10).
+# "Forgot my password" (R-AU9): one pair of routes.
 LINK_IS_ON_ITS_WAY = Message(
     message="If this email has an account, a link to set a new password is on its way. "
     f"It works for {int(RESET_LINK_VALID.total_seconds() // 60)} minutes."
@@ -417,7 +417,7 @@ def read_profile(caller: AsClient, work: DoWork) -> Me:
 def _own_details(tx: Tx, client_id: uuid.UUID) -> ClientProfile:
     """The caller's profile, locked, before anything of theirs is written.
 
-    The first lock, as everywhere (docs/05 §6). A deletion holds it while it empties the
+    The first lock, as everywhere (docs/database.md §6). A deletion holds it while it empties the
     rows, so a change that passed the login check a moment before the client deleted
     their account waits for it, then finds the account deleted and is answered as a
     logged-out person is: nothing is written back onto the emptied rows (R-AU10).

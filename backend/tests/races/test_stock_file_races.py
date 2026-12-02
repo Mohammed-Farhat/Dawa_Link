@@ -1,9 +1,9 @@
 """A pharmacy sends a stock file twice at the same moment: a double click, or a retry.
 
-Only one file can wait for [Apply] (`uq_inventory_uploads_one_validated`). Both used to
-find no file waiting, and the second insert broke that index: a server error. Now the
-files of one pharmacy are read one after the other, and the last one replaces the first,
-as a new file always does (SM-4).
+Only one file can wait for [Apply] (`uq_inventory_uploads_one_validated`). If both found
+no file waiting, the second insert would break that index: a server error. The files of
+one pharmacy are read one after the other, and the last one replaces the first, as a new
+file always does (SM-4).
 """
 
 from typing import Any

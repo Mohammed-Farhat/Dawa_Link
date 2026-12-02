@@ -1,4 +1,4 @@
-"""Stock quantities, visibility and order rules (docs/04 SM-3, SM-5, INV-1, INV-7, INV-16)."""
+"""Stock quantities, visibility and order rules (docs/rules.md SM-3, SM-5, INV-1, INV-7, INV-16)."""
 
 from datetime import timedelta
 
@@ -114,7 +114,7 @@ def test_breaking_any_one_condition_hides_it(change: dict[str, object]) -> None:
 
 
 class TestAPharmacysOwnListingRule:
-    """The owner, 2026-11-19 (BLD-D44): each pharmacy decides when its boxes are listed
+    """Each pharmacy decides when its boxes are listed
     by themselves, and may list one by hand. Never with more than 180 days left."""
 
     @pytest.mark.parametrize(

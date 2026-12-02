@@ -1,8 +1,9 @@
-"""The headers the website is served with (docs/10 TH-20, TH-37, RR-13; docs/09 FS-8).
+"""The headers the website is served with (docs/threat_model.md TH-20, TH-37, RR-13;
+docs/failure_matrix.md FS-8).
 
 The login token is kept where a script of the page can read it, so the page must only
 ever run its own scripts. Locally nginx sends these headers; in AWS the same list is typed
-into CloudFront by hand (docs/12 §4.1), so this file is the list to copy from.
+into CloudFront by hand (docs/configuration.md §4.1), so this file is the list to copy from.
 """
 
 import re

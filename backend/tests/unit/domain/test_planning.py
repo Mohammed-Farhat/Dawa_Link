@@ -1,4 +1,4 @@
-"""The multi-medicine planner (docs/04 R-RQ5, R-RT2)."""
+"""The multi-medicine planner (docs/rules.md R-RQ5, R-RT2)."""
 
 import random
 from itertools import permutations, product
@@ -194,9 +194,9 @@ def test_every_plan_covers_as_much_as_the_best_one() -> None:
 
 
 def test_a_stop_that_buys_nothing_is_not_an_alternative() -> None:
-    """Found by the P-set. B has both medicines; A has the aspirin at the same price. The
-    planner used to offer "A, then B" as a second plan: the same units and the same
-    price for one more stop, in the place of a real alternative.
+    """B has both medicines; A has the aspirin at the same price. "A, then B" is not a
+    second plan: the same units and the same price for one more stop, in the place of a
+    real alternative.
     """
     boxes = [
         Box("b-concor", "concor", "B", 600_000, 5),

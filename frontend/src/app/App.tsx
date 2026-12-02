@@ -34,7 +34,7 @@ import { cssVariablesResolver, theme } from '../theme/theme'
 import { NotFoundPage } from './NotFoundPage'
 
 // Loaded only for a pharmacist: a client's phone never downloads the pharmacy's portal
-// (docs/11 §10).
+// (docs/ui_design.md §10).
 const PharmacyPortal = lazy(() => import('../features/pharmacy/PharmacyPortal'))
 const RegisterPharmacyPage = lazy(() => import('../features/pharmacy/RegisterPharmacyPage'))
 // And the admin's console only for an admin.
@@ -75,7 +75,7 @@ function ForClients({ children }: { children: ReactNode }) {
   // Still asking the API who we are, or it can't be reached: never the login for that.
   if (me === undefined) return <Waiting unreachable={unreachable} />
   if (me === null) {
-    // After logging in, the client comes back to the screen they wanted (docs/11 §7).
+    // After logging in, the client comes back to the screen they wanted (docs/ui_design.md §7).
     // Someone who just deleted their account goes to the welcome page, which says so.
     const wanted = location.pathname === '/' || accountDeletedNoted() ? '/welcome' : '/login'
     return <Navigate to={wanted} replace state={{ from: location.pathname }} />
@@ -98,7 +98,7 @@ function ForVisitors({ children }: { children: ReactNode }) {
   return <>{children}</>
 }
 
-/** The browser tab's name of a page while it shows no heading of its own (B#19). */
+/** The browser tab's name of a page while it shows no heading of its own. */
 function nameWithoutHeading(pathname: string): string | null {
   if (pathname === '/search') return strings.nav.search
   if (pathname.startsWith('/reservations/')) return strings.shell.reservationTitle
@@ -108,14 +108,14 @@ function nameWithoutHeading(pathname: string): string | null {
 export function AppRoutes() {
   const { pathname } = useLocation()
   useNamedPage(nameWithoutHeading(pathname))
-  // In the three portals alike: a tab of the pharmacy's or the admin's bar too (B#19).
+  // In the three portals alike: a tab of the pharmacy's or the admin's bar too.
   useFocusOnArrival()
   const clients = (page: ReactNode) => <ForClients>{page}</ForClients>
   const visitors = (page: ReactNode) => <ForVisitors>{page}</ForVisitors>
   return (
     <>
       <SkipLink />
-      {/* A part that fails to load or to show leaves a page that says so (A#4). */}
+      {/* A part that fails to load or to show leaves a page that says so. */}
       <PageError at={pathname}>
         <Routes>
           <Route path="/welcome" element={visitors(<WelcomePage />)} />
@@ -151,7 +151,7 @@ export function AppRoutes() {
           {/* The admins' login asks for the code of their authenticator app (R-AU6). */}
           <Route path="/admin/login" element={visitors(<LoginPage withCode />)} />
           <Route path="/admin/*" element={<ForAdmins />} />
-          {/* These two pages have no main area of their own: it is given here (B#34). */}
+          {/* These two pages have no main area of their own: it is given here. */}
           <Route
             path="/status"
             element={

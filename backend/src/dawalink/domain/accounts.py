@@ -1,4 +1,4 @@
-"""Pharmacy and client accounts: states and what each state may do (docs/04 SM-1, SM-2)."""
+"""Pharmacy and client accounts: states and what each state may do (docs/rules.md SM-1, SM-2)."""
 
 from enum import StrEnum
 

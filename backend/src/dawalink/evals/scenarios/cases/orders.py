@@ -1,6 +1,6 @@
 """A reservation's life, through the chat: cancel, status, [Not available], a tap that
-fails, the limits, a paused client, someone else's order, a missed pickup (docs/04 SM-5,
-R-L1, R-L2, R-N1 to R-N3, SM-2; docs/06 API-D3, API-D4)."""
+fails, the limits, a paused client, someone else's order, a missed pickup (docs/rules.md SM-5,
+R-L1, R-L2, R-N1 to R-N3, SM-2; docs/api.md API-D3, API-D4)."""
 
 import re
 import uuid

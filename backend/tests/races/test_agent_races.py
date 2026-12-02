@@ -1,4 +1,5 @@
-"""The agent's races, with two real connections (docs/04 R-AG2, R-AG7; docs/09 FA-15, FA-20, FA-23).
+"""The agent's races, with two real connections (docs/rules.md R-AG2, R-AG7; docs/failure_matrix.md
+FA-15, FA-20, FA-23).
 
 As in `test_races.py`, both actions are inside open transactions before either may
 continue, so the outcome never depends on luck.

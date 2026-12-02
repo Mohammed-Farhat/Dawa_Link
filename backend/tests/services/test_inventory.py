@@ -1,4 +1,4 @@
-"""A pharmacy's stock: edits and uploads (docs/04 SM-3, SM-4, R-U1 to R-U5, R-C6)."""
+"""A pharmacy's stock: edits and uploads (docs/rules.md SM-3, SM-4, R-U1 to R-U5, R-C6)."""
 
 import uuid
 from dataclasses import dataclass
@@ -189,7 +189,7 @@ class TestTheManualForm:
         assert visible == []
 
     def test_a_box_is_listed_by_hand_and_taken_back(self, store: Store, world: World) -> None:
-        """BLD-D44: the pharmacy lists at 30 days; a box with 90 days left waits, [List
+        """The pharmacy lists at 30 days; a box with 90 days left waits, [List
         now] lists it, and taking that back makes it wait again."""
         seen = "SELECT count(*) FROM visible_listings(:t) WHERE inventory_item_id = :i"
         with world.as_owner():
@@ -208,7 +208,7 @@ class TestTheManualForm:
     def test_a_narrower_rule_takes_nothing_from_a_client_who_already_reserved(
         self, store: Store, world: World
     ) -> None:
-        """BLD-D44 (docs/09 FR-33): the pharmacy stops listing by itself; the box leaves
+        """docs/failure_matrix.md FR-33: the pharmacy stops listing by itself; the box leaves
         the listings, and the pack a client reserved is still theirs."""
         client = world.make.client()
         item = world.make.item(
@@ -249,8 +249,8 @@ class TestTheManualForm:
     def test_a_wider_rule_offers_its_boxes_to_who_was_waiting(
         self, store: Store, world: World
     ) -> None:
-        """BLD-D44 (docs/09 FR-33), the other way: the pharmacy listed nothing by itself;
-        a client watches for the medicine; the pharmacy goes back to 180 days, and the
+        """docs/failure_matrix.md FR-33, the other way: the pharmacy lists nothing by
+        itself; a client watches for the medicine; the pharmacy goes back to 180 days, and the
         sweep offers the box."""
         with world.as_owner():
             world.connection.exec_driver_sql(
@@ -400,7 +400,7 @@ class TestUploads:
     def test_a_quantity_no_box_can_hold_is_a_row_error_and_never_blocks_the_others(
         self, store: Store, world: World
     ) -> None:
-        """R-U5, A#9: a barcode pasted into the quantity column used to overflow the
+        """R-U5: a barcode pasted into the quantity column must not overflow the
         database's number and fail the whole file. The form's most is the file's most,
         for one row and for the rows of one box added up (R-U1)."""
         upload = store.upload(
@@ -439,10 +439,10 @@ class TestUploads:
     def test_unknown_names_are_searched_once_each_and_only_for_the_rows_shown(
         self, store: Store, world: World, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """A#7: a file in the pharmacy's own names (BLD-D44, Q65) is the expected failure,
-        and a fuzzy search costs about 50 ms on the real catalog. 10,000 such rows took
-        minutes; now the names are looked up in one query, a close name is searched once
-        per name, and only for the 500 rows that are shown."""
+        """A file in the pharmacy's own names is the expected failure, and a fuzzy search
+        costs about 50 ms on the real catalog: 10,000 such rows would take minutes. The
+        names are looked up in one query, a close name is searched once per name, and only
+        for the 500 rows that are shown."""
         searched: list[str] = []
         real_search = catalog.search_products
 
@@ -496,7 +496,7 @@ class TestUploads:
         assert reason in error.details["reason"]
 
     def test_a_file_of_more_than_ten_thousand_rows_is_refused_whole(self, store: Store) -> None:
-        """N-15, docs/10 TH-34: refused before a single row is looked up or stored."""
+        """N-15, docs/threat_model.md TH-34: refused before a single row is looked up or stored."""
         header = "product,batch,expiry,quantity\n"
         rows = "".join(f"Panadol,B{number},2027-03,1\n" for number in range(10_001))
 
@@ -664,8 +664,8 @@ def test_a_request_item_for_a_controlled_medicine_becomes_unavailable(world: Wor
 
 
 class TestFilesAsExcelSavesThem:
-    """The owner chose CSV only (2026-11-16, build plan Q40) because a spreadsheet saves
-    one in two clicks. So the reader takes what a spreadsheet really writes."""
+    """A stock file is a CSV only, because a spreadsheet saves one in two clicks. So the
+    reader takes what a spreadsheet really writes."""
 
     def test_semicolons_empty_columns_and_a_windows_code_page(self, store: Store) -> None:
         """A computer whose decimal sign is a comma writes semicolons; Excel's plain
@@ -817,8 +817,8 @@ class TestReadingTheStock:
 
 class TestWhatExcelReallySaved:
     """Typed into the template in Excel on a computer set to US dates, then File, Save
-    As, CSV (2026-11-16). The full dates came out month first, the months came out as
-    names, a batch lost its leading zeros."""
+    As, CSV. The full dates come out month first, the months come out as names, a batch
+    loses its leading zeros."""
 
     SAVED = (
         "product,strength,batch,expiry,quantity\n"
@@ -884,7 +884,7 @@ def twinol(world: World) -> list[uuid.UUID]:
 
 
 class TestTheCodeColumn:
-    """The owner, 2026-11-16 (Q44): one optional column, the Ministry's number for the
+    """One optional column, the Ministry's number for the
     product, names a medicine that a name and a strength can't."""
 
     def test_a_code_says_which_pack_a_row_means(self, store: Store, world: World) -> None:
@@ -945,7 +945,7 @@ class TestTheCodeColumn:
             ("Twinol,500mg,T1,2026-12,9,7099", "not the code of a medicine with this name"),
             ("Twinol,500mg,T1,2026-12,9,seven", "not the code of a medicine with this name"),
             # Digits that aren't 0 to 9, and a number too long to be a code: a row
-            # error, never a crash of the whole file (A#9).
+            # error, never a crash of the whole file.
             ("Twinol,500mg,T1,2026-12,9,70²", "not the code of a medicine with this name"),
             ("Twinol,500mg,T1,2026-12,9,٧٠١٢", "not the code of a medicine"),
             ("Twinol,500mg,T1,2026-12,9," + "7" * 5000, "not the code of a medicine"),

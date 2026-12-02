@@ -1,4 +1,5 @@
-"""Prices (docs/04 SM-3, R-PR, INV-5). Never stored: computed from the public price and days left.
+"""Prices (docs/rules.md SM-3, R-PR, INV-5). Never stored: computed from the public price and days
+left.
 
 All amounts are whole LBP per pack.
 """

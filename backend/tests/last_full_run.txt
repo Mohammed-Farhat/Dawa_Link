@@ -1,0 +1,27 @@
+The last full run of the tests, on 2026-12-02 (Windows 11, Docker Desktop, PostgreSQL 16).
+The summary lines below are copied from the commands' own output.
+
+Backend, inside backend/:  uv run --env-file ../.env pytest
+    2743 passed, 2375 warnings in 481.41s (0:08:01)
+
+Backend, inside backend/:  uv run ruff check .  ·  uv run ruff format --check .  ·  uv run mypy
+    All checks passed!
+    408 files already formatted
+    Success: no issues found in 399 source files
+
+Backend, inside backend/:  uv run --env-file ../.env python -m dawalink.evals.before_commit
+    planner on the P-set: exact
+    datasets: valid
+    the saved results (3547 files): nothing personal
+    the no-AI policy, seed 1: 134 of 241 units secured (recorded: 133), 0 no-shows,
+    0 boxes that don't last
+
+Website, inside frontend/:  npm test
+    Test Files  39 passed (39)
+         Tests  519 passed (519)
+
+Website, inside frontend/:  npm run lint  ·  npm run typecheck
+    no finding, no error
+
+The warnings of the backend run are deprecation notices of libraries and one test that
+kills a worker thread on purpose. No test was skipped or expected to fail.

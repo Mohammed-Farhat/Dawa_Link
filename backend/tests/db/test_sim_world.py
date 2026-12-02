@@ -1,4 +1,4 @@
-"""The simulated world in a database (docs/08 §2.3): the map file as committed, and a
+"""The simulated world in a database (eval/history/README.md §2.3): the map file as committed, and a
 seed's stock. The catalog here is invented, as in every test."""
 
 import uuid
@@ -100,7 +100,8 @@ class TestPopulating:
         assert last <= TODAY + timedelta(days=500)
 
     def test_the_same_seed_gives_the_same_shelves_and_another_seed_others(self) -> None:
-        """Pairing (docs/08 §4): every contender of a seed starts from the same world."""
+        """Pairing (eval/history/README.md §4): every contender of a seed starts from the same
+        world."""
         loaded = world.load()
         demand = tuple(uuid.uuid5(world.NAMESPACE, f"p{n}") for n in range(300))
         pharmacy = loaded.pharmacies[4]
@@ -115,7 +116,8 @@ class TestPopulating:
         assert len({item["product_id"] for item in one}) == world.ITEMS_PER_PHARMACY
 
     def test_more_private_stock_changes_the_expiry_dates_and_nothing_else(self) -> None:
-        """An assumption of docs/08 §2.4: the share of boxes a pharmacy may release when
+        """An assumption of eval/history/README.md §2.4: the share of boxes a pharmacy may release
+        when
         asked (181 to 270 days from expiry). A sweep changes it; the medicines and the
         quantities on the shelf stay what they were."""
         loaded = world.load()

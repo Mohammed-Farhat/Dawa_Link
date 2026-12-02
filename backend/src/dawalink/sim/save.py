@@ -1,4 +1,4 @@
-"""What a simulated day leaves behind (docs/08 §5, §6.2; decision log BLD-D19).
+"""What a simulated day leaves behind (eval/history/README.md §6.2).
 
 One folder per run under `eval/history/`:
 - `config.json`: the contender, the model, the prompt version, the seed, every assumption;
@@ -145,8 +145,8 @@ def write(
         "model": model,
         "prompt_version": PROMPT_VERSION if model else None,
         "seed": seed,
-        # Since 2026-11-15 a simulated client answers a question about their request
-        # (decision log BLD-D27). Runs saved before that have no such line.
+        # A simulated client answers a question about their request. Older saved runs
+        # have no such line.
         "simulated_client": "answers questions",
         "params": asdict(params),
     }

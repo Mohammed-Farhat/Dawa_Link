@@ -4,7 +4,7 @@ import { Banner } from './layout'
 
 /**
  * A list whose request failed. Without it the page showed no rows, no "nothing matches"
- * and no error: a blank page (docs/09 FI-41). The rows already shown, if any, stay under
+ * and no error: a blank page (docs/failure_matrix.md FI-41). The rows already shown, if any, stay under
  * it. Shared by the admin's and the pharmacy's lists; it lives here so that neither
  * portal's code is loaded for the other.
  */

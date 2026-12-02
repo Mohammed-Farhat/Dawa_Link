@@ -1,4 +1,4 @@
-"""GET /health with the database up (docs/06 §6.1), and the headers every response carries."""
+"""GET /health with the database up (docs/api.md §6.1), and the headers every response carries."""
 
 import threading
 import time
@@ -42,7 +42,7 @@ def test_requests_are_logged_once_but_healthy_health_checks_are_not(
 def test_a_database_that_doesnt_answer_in_time_is_down_and_is_asked_once(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A#6: the check answers within its wait whatever the database does, and a database
+    """The check answers within its wait whatever the database does, and a database
     that hangs is never asked again while the first question is out."""
     release = threading.Event()
     asked: list[int] = []

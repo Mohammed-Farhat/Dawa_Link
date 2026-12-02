@@ -1,7 +1,7 @@
-"""What admins work on: escalations and abuse flags (docs/05 §3.7).
+"""What admins work on: escalations and abuse flags (docs/database.md §3.7).
 
 There is no priority column here or anywhere else: who gets scarce stock first can't be
-changed by anyone (docs/04 R-PRI4, ADR-003).
+changed by anyone (docs/rules.md R-PRI4, ADR-003).
 """
 
 import uuid
@@ -25,7 +25,7 @@ from dawalink.domain.vocabulary import (
 
 
 class Escalation(Base):
-    """A client's case handed to a person (docs/04 SM-9)."""
+    """A client's case handed to a person (docs/rules.md SM-9)."""
 
     __tablename__ = "escalations"
     __table_args__ = (
@@ -59,7 +59,7 @@ class Escalation(Base):
 
 
 class AbuseFlag(Base):
-    """Something for an admin to look at (docs/04 SM-11). Evidence holds IDs only."""
+    """Something for an admin to look at (docs/rules.md SM-11). Evidence holds IDs only."""
 
     __tablename__ = "abuse_flags"
     __table_args__ = (

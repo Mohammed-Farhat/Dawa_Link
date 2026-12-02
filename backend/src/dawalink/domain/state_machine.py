@@ -1,4 +1,4 @@
-"""State machines as data: which change is allowed, and who may make it (docs/04 §3, §7)."""
+"""State machines as data: which change is allowed, and who may make it (docs/rules.md §3, §7)."""
 
 from collections.abc import Mapping
 from dataclasses import dataclass

@@ -1,7 +1,7 @@
 import { strings } from '../strings/en'
 
 /**
- * What a list shows while it loads (docs/11 §7, B#43): grey shapes of its cards, still
+ * What a list shows while it loads (docs/ui_design.md §7): grey shapes of its cards, still
  * (no animation), so that nothing jumps when the rows arrive on a slow phone. A screen
  * reader hears the common "Loading…".
  *

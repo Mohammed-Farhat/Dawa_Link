@@ -1,4 +1,4 @@
-"""How amounts, times and days are written for the model and on cards (docs/07 §4.1).
+"""How amounts, times and days are written for the model and on cards (docs/agent.md §4.1).
 
 The model never computes a price, a currency conversion or a date: it is given them
 already written, in Beirut time and in LBP with the USD amount beside it.

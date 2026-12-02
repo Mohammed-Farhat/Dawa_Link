@@ -1,4 +1,4 @@
-"""Catalog search, listing search and travel times (docs/04 R-S, R-F, R-RT, R-C5, R-C6)."""
+"""Catalog search, listing search and travel times (docs/rules.md R-S, R-F, R-RT, R-C5, R-C6)."""
 
 import uuid
 from datetime import timedelta
@@ -206,7 +206,7 @@ class TestListingSearch:
     def test_search_shows_what_was_searched_never_another_brand(
         self, world: World, setup: dict[str, uuid.UUID]
     ) -> None:
-        """R-S4 (BLD-D17): another brand of the same medicine is on the shelf, and stays out."""
+        """R-S4: another brand of the same medicine is on the shelf, and stays out."""
         mine = world.make.item(pharmacy_id=setup["near"], product_id=setup["panadol"])
         world.make.item(pharmacy_id=setup["near"], product_id=setup["paratest"])
 
@@ -260,7 +260,7 @@ class TestListingSearch:
     def test_a_later_pickup_day_can_rule_a_box_out(
         self, world: World, setup: dict[str, uuid.UUID]
     ) -> None:
-        """R-F6, the owner's example: 7 days left, 7 days of use, a pharmacy that holds 3 days."""
+        """R-F6: 7 days left, 7 days of use, a pharmacy that holds 3 days."""
         three_days = world.make.pharmacy(lat=33.897, lon=35.484, pickup_days=3)
         item = world.make.item(pharmacy_id=three_days, product_id=setup["panadol"], days_left=7)
 
@@ -350,7 +350,7 @@ class TestListingSearch:
     def test_a_search_by_name_answers_what_one_search_per_medicine_answers(
         self, world: World, setup: dict[str, uuid.UUID], choices: dict[str, Any]
     ) -> None:
-        """Review A#29: the search by name reads the shelf once for all its medicines. Each
+        """The search by name reads the shelf once for all its medicines. Each
         group is still exactly what `search_listings` answers for that medicine alone."""
         evenings = {weekday: [("18:00", "23:00")] for weekday in range(7)}
         night = world.make.pharmacy(lat=33.9, lon=35.51, hours=evenings)
@@ -398,8 +398,8 @@ class TestListingSearch:
 
 
 class TestANameWithItsFormOrUnit:
-    """A form or a unit after the name hid the medicine: "Adol 500 caplets" found nothing
-    (the agent's evaluation of 2026-11-24)."""
+    """A form or a unit after the name never hides the medicine: "Adol 500 caplets" finds
+    Adol."""
 
     def test_a_form_word_does_not_hide_the_medicine_and_moves_its_form_up(
         self, world: World

@@ -1,4 +1,4 @@
-"""Conversations, cards and the agent's own records (docs/05 §3.6, ADR-001).
+"""Conversations, cards and the agent's own records (docs/database.md §3.6, ADR-001).
 
 Our tables are the source of truth for a conversation: LangGraph keeps nothing between turns.
 """
@@ -55,7 +55,7 @@ class Conversation(Base):
             "(loc_source IS NOT DISTINCT FROM 'area') = (loc_area_id IS NOT NULL)",
         ),
         check("turn_attempts_not_negative", "turn_attempts >= 0"),
-        # One active chat per client (decision log D9).
+        # One active chat per client (D9).
         Index(
             "uq_conversations_one_active_chat",
             "client_id",
@@ -92,7 +92,7 @@ class Conversation(Base):
     # The area the client named, when the location is its centre (source "area").
     loc_area_id: Mapped[int | None] = mapped_column(SmallInteger, references("areas.id"))
     loc_set_at: Mapped[datetime | None] = mapped_column(Moment)
-    # One agent turn at a time: whoever holds the lease runs the turn (docs/04 R-AG2).
+    # One agent turn at a time: whoever holds the lease runs the turn (docs/rules.md R-AG2).
     turn_lease_until: Mapped[datetime | None] = mapped_column(Moment)
     turn_owner: Mapped[str | None] = mapped_column(Text)
     # A decision event waiting for a turn, and how often that turn was tried (R-AG4).
@@ -140,7 +140,7 @@ class AgentRun(Base):
     llm_calls: Mapped[int] = mapped_column(SmallInteger, server_default=text("0"))
     tokens_cached: Mapped[int] = mapped_column(Integer, server_default=text("0"))
     # What the guards caught: a list of types ("injection", "clinical", "card", ...), and
-    # how many personal details were removed from the client's message (docs/07 §7).
+    # how many personal details were removed from the client's message (docs/agent.md §7).
     guardrails: Mapped[list[Any]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
     redactions: Mapped[int] = mapped_column(SmallInteger, server_default=text("0"))
     outcome: Mapped[str | None] = mapped_column(Text)
@@ -172,7 +172,7 @@ class ChatMessage(Base):
         values_check("author", MessageAuthor),
         values_check("kind", MessageKind),
         UniqueConstraint("conversation_id", "seq"),
-        # The same message sent twice (a retry by the website) is stored once (docs/06 §6.6).
+        # The same message sent twice (a retry by the website) is stored once (docs/api.md §6.6).
         UniqueConstraint("conversation_id", "client_message_id"),
     )
 

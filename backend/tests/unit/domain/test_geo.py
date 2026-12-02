@@ -1,4 +1,4 @@
-"""Locations and the straight-line estimate (docs/04 R-S2, R-RT1, N-43, N-50)."""
+"""Locations and the straight-line estimate (docs/rules.md R-S2, R-RT1, N-43, N-50)."""
 
 from decimal import Decimal
 

@@ -28,7 +28,7 @@ type Notice = { tone: 'green' | 'red' | 'amber'; text: string }
  * server's agent turns is taken, and a turn may last that long. */
 const BUSY_TRIES = 15
 // A green notice ("Reserved") may fade; a red or amber one is the only explanation of
-// what failed, so it stays until the next send or tap, or until it is closed (B#35).
+// what failed, so it stays until the next send or tap, or until it is closed.
 const GREEN_NOTICE_MS = 6000
 
 /** How a send ended. `kept`: the API stored the message, whatever came after. */
@@ -53,10 +53,10 @@ function locationLabel(location: Schemas['LocationSummary']): string | null {
 
 /** CS-9: the assistant. It needs a confirmed email (R-AU5).
  *
- * The assistant has a page of its own, opened from [Ask DawaLink] (the owner, 2026-11-18,
- * BLD-D42: no panel beside the other pages). On it the client also finds their earlier
- * chats (D9: kept 30 days): a list beside the conversation on a computer, behind a
- * button on a phone. An earlier chat is read, never continued. */
+ * The assistant has a page of its own, opened from [Ask DawaLink], never a panel beside
+ * the other pages. On it the client also finds their earlier chats (kept 30 days): a list
+ * beside the conversation on a computer, behind a button on a phone. An earlier chat is
+ * read, never continued. */
 export function AssistantPage() {
   const { me } = useSession()
   const wide = useWide()
@@ -203,7 +203,7 @@ function ChatList({
  * One conversation: its messages, the box to write in, and the cards' taps.
  *
  * - A reply arrives **whole**, after the server's checks; while the agent works, a
- *   progress line shows its step (docs/11 §6, rule 1).
+ *   progress line shows its step (docs/ui_design.md §6, rule 1).
  * - The page asks for new messages every few seconds while it is visible, so what the
  *   worker posts later (a pharmacy marked a box not available) appears by itself.
  * - The agent's text is shown as plain text: React never treats it as HTML.
@@ -276,13 +276,13 @@ export function Conversation({
   // The answer's stream dropped after the message was kept: its reply comes by polling.
   const [dropped, setDropped] = useState(false)
   // A message the API refused before keeping it, with its ID: sent again unchanged, it
-  // carries the same ID, so the API never keeps it twice (A#12, docs/06 §6.6).
+  // carries the same ID, so the API never keeps it twice (docs/api.md §6.6).
   const unsent = useRef<{ text: string; id: string } | null>(null)
   const end = useRef<HTMLDivElement>(null)
 
   const messages = page.data?.messages ?? []
   const last = messages[messages.length - 1]
-  // Said in the chat too (docs/11 §4): a client who asks the assistant to keep looking at
+  // Said in the chat too (docs/ui_design.md §4): a client who asks the assistant to keep looking at
   // night, or while paused, should know before asking. The hour is the app's own
   // (`server_now`), never this device's: the demo clock moves it.
   const { me } = useSession()
@@ -295,9 +295,9 @@ export function Conversation({
     awaitingAfter === null ||
     messages.some((message) => message.author === 'agent' && message.seq > awaitingAfter)
   const working = pending !== null || Boolean(page.data?.busy) || !answered
-  // DawaLink's team has this chat (the owner, 2026-11-22): what the client writes goes to
-  // the team, and the assistant answers again when the team closes the case. Nothing here
-  // says the assistant is working, and its quick replies are not offered.
+  // DawaLink's team has this chat: what the client writes goes to the team, and the
+  // assistant answers again when the team closes the case. Nothing here says the assistant
+  // is working, and its quick replies are not offered.
   const withTeam = Boolean(page.data?.with_team) && !earlier
   // The box to write in: never under an earlier chat or a closed request.
   const writable = thread ? thread.canWrite : !earlier && !page.data?.archived
@@ -323,7 +323,7 @@ export function Conversation({
 
   /** A refused message. Kept by the API (the refusal came inside the answer's stream):
    * it is in the thread, and is not put back in the box, or a resend would store it
-   * twice. Not kept: it goes back in the box, and keeps its ID for a resend (A#12). */
+   * twice. Not kept: it goes back in the box, and keeps its ID for a resend. */
   function refused(failure: Failure, text: string, messageId: string, kept: boolean) {
     if (!kept) {
       unsent.current = { text, id: messageId }
@@ -367,7 +367,7 @@ export function Conversation({
       return
     }
     // The same ID on every retry, and on a resend of a message the API refused before
-    // keeping it: the server stores a message once (docs/06 §6.6).
+    // keeping it: the server stores a message once (docs/api.md §6.6).
     const messageId = unsent.current?.text === text ? unsent.current.id : newKey()
     unsent.current = null
     const newest = page.data?.last_seq ?? 0
@@ -389,7 +389,7 @@ export function Conversation({
         }
         if (sent.outcome === 'dropped') {
           // The turn goes on without the stream: "Working on it…" until its reply is
-          // polled in (docs/09 FX-16). Not an error: nothing failed for the client.
+          // polled in (docs/failure_matrix.md FX-16). Not an error: nothing failed for the client.
           setDropped(true)
           setAwaitingAfter(newest)
           break
@@ -437,11 +437,11 @@ export function Conversation({
           queryClient.invalidateQueries({ queryKey: [key] }),
         ),
       )
-      // [Start sourcing]: the request has a page of its own, with its thread (BLD-D30).
+      // [Start sourcing]: the request has a page of its own, with its thread.
       if (done.request_id && !thread) navigate(`/requests/${done.request_id}`)
     } catch (error) {
       const failure = error instanceof ApiFailure ? { code: error.code, details: error.details } : { code: 'INTERNAL_ERROR' }
-      // [Start sourcing] at night: when requests open again, by the server's clock (B#37).
+      // [Start sourcing] at night: when requests open again, by the server's clock.
       setNotice({ tone: 'red', text: failureMessage(failure, { now: page.data?.server_now }) })
     } finally {
       await page.refetch()
@@ -462,7 +462,7 @@ export function Conversation({
   }
 
   // The reservations still waiting, for the chat's "Reserved" cards: one that is no
-  // longer waiting links to its ticket in plain words (A#36). Asked only when a chat
+  // longer waiting links to its ticket in plain words. Asked only when a chat
   // shows such a card; the same list as Home's, so it is shared.
   const showsReserved = messages.some((message) => message.cards.some((card) => card.type === 'reserved'))
   const active = useQuery({
@@ -471,7 +471,7 @@ export function Conversation({
     enabled: showsReserved,
   })
   const waiting = active.data ? new Set(active.data.items.map((reservation) => reservation.id)) : null
-  // The same for a box held for the client (B#15): its card points to the offer only
+  // The same for a box held for the client: its card points to the offer only
   // while the offer still waits for a tap. The list Home shows, so it is shared.
   const showsOffer = messages.some((message) => message.cards.some((card) => card.type === 'offer'))
   const openOffers = useQuery({
@@ -551,7 +551,7 @@ export function Conversation({
         )}
       </div>
 
-      {/* The scroller. Only the list of messages in it is read out as it grows (B#11):
+      {/* The scroller. Only the list of messages in it is read out as it grows:
           not the banners, the cards' forms or the quick replies. */}
       <div className="chat__messages">
         {paused && me?.client?.paused_until && page.data && (
@@ -616,7 +616,7 @@ export function Conversation({
         {/* What the page itself says while and after a send: read out as it changes. */}
         <div className="chat__status" role="status">
           {/* After a send the assistant refused: at the end of the chat, where the client
-              looks, never above a long history (A#12). It stays until a send works. */}
+              looks, never above a long history. It stays until a send works. */}
           {degraded && (
             <Banner tone="amber" alert>
               {strings.banner.degraded}
@@ -642,7 +642,7 @@ export function Conversation({
         </div>
 
         {/* They only write an answer for the client: what reserves is a card's button,
-            so they look like words to say, not like buttons that do something (B#8). */}
+            so they look like words to say, not like buttons that do something. */}
         {!working && !earlier && !withTeam && last?.author === 'agent' && last.quick_replies.length > 0 && (
           <div className="chat__replies">
             <span id={`replies-${conversationId}`} className="hint">
@@ -720,7 +720,7 @@ export function Conversation({
 }
 
 /**
- * Who speaks, for a screen reader only: the bubbles differ by side and colour alone (B#9).
+ * Who speaks, for a screen reader only: the bubbles differ by side and colour alone.
  * Its own `dir` keeps it out of the bubble's `dir="auto"`, which would otherwise take this
  * English word for the direction of an Arabic message.
  */
@@ -761,7 +761,7 @@ function MessageView({
       )}
       {message.text && (
         // dir="auto": Arabic runs right to left, Arabizi and English left to right. The
-        // language is on the words alone, so "You:" keeps the page's voice (B#10).
+        // language is on the words alone, so "You:" keeps the page's voice.
         <p className={`bubble ${mine ? 'bubble--mine' : 'bubble--theirs'}`} dir="auto">
           <Speaker author={message.author} />
           <span lang={langOf(message.text)}>{message.text}</span>

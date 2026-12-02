@@ -1,4 +1,4 @@
-"""Early release: asking pharmacies to release stock they hold privately (docs/04 SM-6, R-E).
+"""Early release: asking pharmacies to release stock they hold privately (docs/rules.md SM-6, R-E).
 
 The agent starts it, for one claim. Up to three open pharmacies nearby are asked at once
 and have two hours to answer. A pharmacy that accepts makes an **offer**: the client still
@@ -101,8 +101,8 @@ def _candidates(
     """Boxes of the medicine that pharmacies near the client keep off their listings, as
     the selection rule sees them (R-E2).
 
-    Two kinds of box may be asked for (the owner, 2026-11-19, BLD-D44):
-    - one in the early-release zone, 181 to 270 days left (N-3), as always;
+    Two kinds of box may be asked for:
+    - one in the early-release zone, 181 to 270 days left (N-3);
     - one inside the published window that the pharmacy's own rule holds back (N-54).
       A box the pharmacy paused is never asked for: it took that one off on purpose.
 
@@ -167,7 +167,7 @@ def _held_boxes(
     last the client's days, wherever the pharmacy is: `(the catalog rows looked for, the
     boxes with their pharmacies, those pharmacies' hours)`."""
     # Every catalog row that carries the medicine's name (another box size is the same
-    # medicine, Q38); never another brand (R-C10).
+    # medicine); never another brand (R-C10).
     wanted = sorted(catalog.same_brand(tx, product.id), key=str)
     found = tx.session.execute(
         select(InventoryItem, Pharmacy)
@@ -394,7 +394,7 @@ def accept_ask(
     """
     seen = _own_open_ask(tx, pharmacy_id, ask_id)
     request = tx.session.get_one(EarlyReleaseRequest, seen.er_request_id)
-    # The global lock order: the client, the item, the claim, then the ask (docs/05 §6).
+    # The global lock order: the client, the item, the claim, then the ask (docs/database.md §6).
     client = tx.session.execute(
         select(ClientProfile).where(ClientProfile.user_id == request.client_id).with_for_update()
     ).scalar_one()
@@ -403,8 +403,8 @@ def accept_ask(
     ask = _lock_ask(tx, ask_id)
 
     # Already offered to this client: by another pharmacy's release, or **this very box**,
-    # which its pharmacy listed while the ask was open, so that matching offered it
-    # (BLD-D44). Either way the pharmacy is thanked, and nothing is held twice.
+    # which its pharmacy listed while the ask was open, so that matching offered it.
+    # Either way the pharmacy is thanked, and nothing is held twice.
     already_offered = tx.session.execute(
         select(Order.id).where(
             Order.claim_id == claim.id,

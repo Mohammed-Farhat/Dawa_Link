@@ -1,10 +1,11 @@
-"""The P-set: baskets with their best plans (docs/08 §2.5): python -m dawalink.evals.plan_set
+"""The P-set: baskets with their best plans (eval/history/README.md §2.5): python -m
+dawalink.evals.plan_set
 
 Each case is a basket, the boxes that could serve it, the trips between the places, and
 the best plans in each of the four orders a client can ask for. The best plans were found
 by trying everything (`plan_oracle.py`) when the file was built, and are stored in it, so
 this check runs the planner only: it is one of the checks made before every commit
-(docs/08 §7), and it costs nothing.
+(eval/history/README.md §7), and it costs nothing.
 
 Nothing here comes from the catalog: medicines are `m1`, `m2`, and prices are invented.
 The trips are those of the simulated world's road table (`eval/history/world/travel.json`).
@@ -22,7 +23,7 @@ from dawalink.evals.datasets import DATASETS, CaseBase, DatasetError, Strict, re
 
 PLANS_FILE = DATASETS / "plans.jsonl"
 
-# The four orders of docs/04 R-RQ5. "nearest" is also the order when the client said nothing.
+# The four orders of docs/rules.md R-RQ5. "nearest" is also the order when the client said nothing.
 Order = Literal["nearest", "fewest_trips", "cheapest", "walkable"]
 ORDERS: tuple[Order, ...] = ("nearest", "fewest_trips", "cheapest", "walkable")
 CLIENT = "client"

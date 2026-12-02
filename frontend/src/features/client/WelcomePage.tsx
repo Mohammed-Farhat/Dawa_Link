@@ -8,7 +8,7 @@ import { strings } from '../../strings/en'
 
 const s = strings.welcome
 
-/** CS-1: the public landing. No stock is shown before login (decision log D1).
+/** CS-1: the public landing. No stock is shown before login.
  * On a phone the picture is above the words; on a computer they stand side by side. */
 export function WelcomePage() {
   // Said once, after the client deleted their account (R-AU10): read on arrival, and

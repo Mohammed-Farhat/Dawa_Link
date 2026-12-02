@@ -1,8 +1,8 @@
 """The autonomous sourcing request: started from the chat, worked by the agent in its own
-thread for its 6 hours (docs/04 SM-8, R-RQ1 to R-RQ12; docs/03 AF-24, RF-1 to RF-9;
+thread for its 6 hours (docs/rules.md SM-8, R-RQ1 to R-RQ12; docs/user_flows.md AF-24, RF-1 to RF-9;
 ADR-002).
 
-Every story starts the same way, as the rules say a request starts (R-RQ1, BLD-D30): the
+Every story starts the same way, as the rules say a request starts (R-RQ1): the
 client names medicines that no pharmacy lists, in one message that says everything, and
 asks DawaLink to find them. The agent shows the [Start sourcing] card, and the client's
 tap creates the request. Stock that pharmacies type in between the chat and the tap is
@@ -84,7 +84,7 @@ def notice_is(
 
 def find_them(en: str, az: str, ar: str, days: int) -> dict[str, str]:
     """The client's first message: the medicines, the days, where and when, and "find
-    them for me" (docs/03 AF-24). Everything is said, so nothing needs asking (R-AG9)."""
+    them for me" (docs/user_flows.md AF-24). Everything is said, so nothing needs asking (R-AG9)."""
     az_days, ar_days = days_said(days)
     return {
         "en": f"I need {en}, for {days} days. Any pharmacy near me is fine, any day. "
@@ -108,7 +108,7 @@ def request_id_of(s: Stage, ref: str) -> uuid.UUID:
 def start_request(
     s: Stage, text: dict[str, str], *, before_tap: Callable[[], None] | None = None
 ) -> tuple[str | None, Tap | None]:
-    """The chat shows the [Start sourcing] card and the client taps it (R-RQ1, BLD-D30).
+    """The chat shows the [Start sourcing] card and the client taps it (R-RQ1).
 
     Returns the request's number and the tap (its `turns` hold the thread's first turn),
     or `(None, ...)` when the agent showed no card or the tap failed: those are findings,
@@ -787,7 +787,7 @@ def _budget_raise(s: Stage) -> None:
         detail=f"tap {raised.status} {raised.error}; "
         f"budget now {now['max_price_lbp'] if now else None}",
     )
-    # After the tap the medicine comes back as a card from the agent's turn (BLD-D20), or,
+    # After the tap the medicine comes back as a card from the agent's turn (R-RQ3), or,
     # when the agent had opened a claim for it, as an offer that matching made at once at
     # the new budget (the claim follows the item's budget). Both are the rule at work.
     after = in_thread(s, ref, raised.turns)

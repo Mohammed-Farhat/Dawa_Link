@@ -1,7 +1,7 @@
 // After a new release, a tab opened before it may ask for a part of the website that is
 // no longer there (the pharmacy's portal, the map): the import fails. Reloading the page
 // once fetches the new release. Never twice in a row: if the reload didn't help, the
-// error goes on to the error boundary, which says so and offers the button (A#4).
+// error goes on to the error boundary, which says so and offers the button.
 
 const RELOADED_AT = 'dawalink.reloadedAt'
 

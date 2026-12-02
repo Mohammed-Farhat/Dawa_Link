@@ -1,4 +1,4 @@
-// Every word the website shows lives in this file (docs/11 §8), so the wording stays
+// Every word the website shows lives in this file (docs/ui_design.md §8), so the wording stays
 // consistent and an Arabic interface later is a translation, not a rewrite.
 
 export const strings = {
@@ -28,7 +28,7 @@ export const strings = {
     reloadTitle: 'This page needs reloading',
     reloadBody: 'DawaLink was updated, or a part of this page could not load.',
     reload: 'Reload the page',
-    // The browser tab's name of a page that shows no heading (B#19).
+    // The browser tab's name of a page that shows no heading.
     reservationTitle: 'Your reservation',
   },
   // The pager under a long list (components/Pager.tsx). `label` is the default name of
@@ -84,7 +84,7 @@ export const strings = {
     exampleProduct: 'Example · 30 tablets',
     examplePrice: '436,000 LBP',
     exampleSaving: 'Save 145,750',
-    // The ticket's own word for R-… (B wording table): "order number".
+    // The ticket's own word for R-…: "order number".
     exampleTicket: 'ORDER NUMBER',
     exampleRef: 'R-7K3Q2F',
     exampleWalk: '9 min walk · open until 23:00',
@@ -114,7 +114,7 @@ export const strings = {
   signUp: {
     title: 'Create your account',
     firstName: 'First name',
-    // The label says it, not a grey placeholder that disappears when typing (B#30).
+    // The label says it, not a grey placeholder that disappears when typing.
     middleName: 'Middle name (optional)',
     optional: 'Optional',
     lastName: 'Last name',
@@ -132,12 +132,12 @@ export const strings = {
     partProblem: 'Please write this name, with letters only.',
     birthProblem: 'Please choose your date of birth: a day in the past.',
     // A client's phone is any 6 to 15 digits (routes/accounts.py, PHONE_SHAPE), not only a
-    // Lebanese number like a pharmacy's (B#4).
+    // Lebanese number like a pharmacy's.
     phoneProblem: 'Enter a phone number (6 to 15 digits), or leave it empty.',
     // There are no separate terms: what the box accepts is the notice above it.
     terms: 'I have read and accept the privacy notice above',
     // What the assistant is given is in backend/src/dawalink/agent/context.py: keep the
-    // two true together (B#16).
+    // two true together.
     termsNote:
       'DawaLink shows where a medicine is available and reserves it for you. It gives no medical advice: your pharmacist or doctor does. We keep your name, date of birth, email, phone, where you live (an area, or a place on the map) and your last searches to run your account, and never share them with a pharmacy. The assistant never gets your name, email, phone, date of birth or your place on the map: it gets the name of your home area, what you write to it, your settings, and the state of your account and of your reservations, requests and "Notify me" alerts on DawaLink.',
     submit: 'Create account',
@@ -149,7 +149,7 @@ export const strings = {
     title: 'Check your email',
     body: (email: string) => `We sent a link to ${email}. Open it to confirm your email, then log in.`,
     local: 'Testing on this computer? The email is in the local mailbox at http://localhost:8025.',
-    // The way forward if nothing arrives (docs/03 CS-4, B#33): the button is on Home.
+    // The way forward if nothing arrives (docs/user_flows.md CS-4): the button is on Home.
     noEmail: 'No email after a few minutes? Check your spam folder, or log in and press "Send the link again".',
     logIn: 'Go to log in',
   },
@@ -262,9 +262,9 @@ export const strings = {
     oneMoment: 'One moment…',
     quickReplies: 'Quick replies',
     // Above the quick replies: they only write an answer for the client, they reserve
-    // nothing (B#8).
+    // nothing.
     quickRepliesIntro: 'Or answer with one tap:',
-    // Who speaks, said to a screen reader before each message (B#9).
+    // Who speaks, said to a screen reader before each message.
     speaker: {
       client: 'You:',
       agent: 'DawaLink assistant:',
@@ -273,7 +273,7 @@ export const strings = {
     } as Record<string, string>,
     // The name of the list of messages, for a screen reader.
     messagesLabel: 'Messages',
-    // The answer's stream dropped after the message was kept (A#12): the reply still comes.
+    // The answer's stream dropped after the message was kept: the reply still comes.
     replyComing: 'The connection dropped, but your message was sent. The reply will appear here.',
     newChatFailed: "We couldn't start a new chat. Please try again.",
     recommended: 'Recommended for you',
@@ -283,12 +283,12 @@ export const strings = {
     used: 'Done',
     reserved: 'Reserved',
     expired: 'This option expired. Ask for fresh options.',
-    // In an earlier chat nothing can be asked (B#32).
+    // In an earlier chat nothing can be asked.
     expiredEarlier: 'This option expired.',
     call: 'Call the pharmacy',
     askPharmacistFirst: 'Ask the pharmacist before you go.',
     anotherBrand: 'Another brand',
-    // What a card shows of its boxes, as search shows a box (B#5).
+    // What a card shows of its boxes, as search shows a box.
     card: {
       atTheCounter: 'At the counter',
       price: 'Price',
@@ -302,7 +302,7 @@ export const strings = {
     },
     tooLong: (max: number) => `A message has ${max.toLocaleString('en')} characters at most.`,
     team: 'DawaLink team',
-    // Above the box while DawaLink's team has the chat (the owner, 2026-11-22).
+    // Above the box while DawaLink's team has the chat.
     withTeam: 'You are writing to the DawaLink team. The assistant answers again when they close the case.',
     report: {
       open: 'Report this answer',
@@ -345,7 +345,7 @@ export const strings = {
     system: {
       reserved: (ref: string) => `Reserved: ${ref}`,
       reservedHint: 'Show this number at the counter.',
-      // The reservation is no longer waiting: the ticket says how it ended (A#36).
+      // The reservation is no longer waiting: the ticket says how it ended.
       seeReservation: 'See the reservation',
       picked_up: (ref: string) => `Picked up: ${ref}`,
       not_available: (ref: string) => `Not available: the pharmacy didn't have ${ref}`,
@@ -359,7 +359,7 @@ export const strings = {
       // The team stopped answering and the client wrote again (N-55).
       assistant_back: 'The assistant answers you here again.',
       offer: 'A pharmacy has it for you.',
-      // A box held for the client (B#15): what, until when, and where to accept it.
+      // A box held for the client: what, until when, and where to accept it.
       offerHeld: (product: string, until: string) =>
         `${product} is held for you until ${until}. Accept it before then.`,
       // Once it is no longer open: accepted, declined or over. True in each case.
@@ -379,8 +379,8 @@ export const strings = {
   search: {
     title: 'Find a medicine',
     maxPrice: 'Max price (LBP)',
-    // One language in the sheet: "notify me" (docs/11 §8, B#38). My medicines keeps
-    // "Watching until…" and [Stop watching] (docs/03 CS-11).
+    // One language in the sheet: "notify me" (docs/ui_design.md §8). My medicines keeps
+    // "Watching until…" and [Stop watching] (docs/user_flows.md CS-11).
     notify: {
       button: 'Notify me if it appears',
       what: "We'll tell you if it appears in the next 6 hours. If a pharmacy lists it, the first person who asked gets it held for 2 hours.",
@@ -391,7 +391,7 @@ export const strings = {
       already: 'You already asked to be notified about this medicine.',
       tooMany: 'You already asked to be notified about 5 medicines, the most at a time.',
     },
-    // What a screen reader hears when the results change: a summary, never every row (A#13).
+    // What a screen reader hears when the results change: a summary, never every row.
     summary: (count: number, typed: string) =>
       count === 0
         ? `Nothing in stock for "${typed}"`
@@ -487,7 +487,7 @@ export const strings = {
     total: 'At the counter',
     submit: (count: number) => (count === 1 ? 'Reserve 1 pack' : `Reserve ${count} packs`),
     noDay: "This box can't be picked up in time to last your days of use.",
-    // The sheet's own words for two refusals (A#40, B#14). The chat's cards keep the
+    // The sheet's own words for two refusals. The chat's cards keep the
     // general ones of `errors`.
     priceChanged: (price: string) => `The price changed to ${price}. Reserve at the new price?`,
     tooManyPacks:
@@ -505,12 +505,12 @@ export const strings = {
     steps: ['Searching', 'Found', 'Reserved'],
     asked: (count: number) =>
       count === 1 ? 'Asked 1 pharmacy for stock that is not listed yet' : `Asked ${count} pharmacies for stock that is not listed yet`,
-    // "Watching" is the word of [Notify me] (docs/03 CS-11): an item of a request waits.
+    // "Watching" is the word of [Notify me] (docs/user_flows.md CS-11): an item of a request waits.
     watching: 'Waiting for new stock',
-    // It may have ended since: the reservation, not a ticket to show (A#36).
+    // It may have ended since: the reservation, not a ticket to show.
     showTicket: (ref: string) => `Reservation ${ref}`,
     cancel: 'Cancel this request',
-    // The thing is a "request" everywhere (B wording table); searching is what it does.
+    // The thing is a "request" everywhere; searching is what it does.
     cancelTitle: 'Cancel this request?',
     cancelBody: 'DawaLink stops searching. What is already reserved stays reserved.',
     cancelConfirm: 'Yes, cancel the request',
@@ -526,7 +526,7 @@ export const strings = {
       `Request ${ref} · ${secured} of ${wanted} reserved`,
     open: 'See the request',
     thread: 'What DawaLink is doing',
-    // An item with an offer waiting for the client's tap (amber, B#17).
+    // An item with an offer waiting for the client's tap (amber).
     offerWaiting: 'An offer is waiting for you: see it below',
   },
   offers: {
@@ -562,7 +562,7 @@ export const strings = {
     keep: 'Keep it',
     notFound: "We couldn't find this reservation.",
     expiresOn: (date: string) => `Box expires ${date}`,
-    // A reservation that is no longer waiting: its ticket names what happened (A#36).
+    // A reservation that is no longer waiting: its ticket names what happened.
     ended: {
       PICKED_UP: 'Picked up',
       NOT_AVAILABLE: 'Not available',
@@ -571,14 +571,14 @@ export const strings = {
       CANCELLED_BY_SYSTEM: 'Cancelled',
     } as Record<string, string>,
     total: 'Total',
-    // "Expired" is a box's date only (B#13): a reservation nobody came for is a missed pickup.
+    // "Expired" is a box's date only: a reservation nobody came for is a missed pickup.
     missedPickup: "Missed pickup: it wasn't picked up in time",
   },
   medicines: {
     title: 'My medicines',
     active: 'Active',
     history: 'History',
-    // The words of Home's ticket for the same link (B wording table).
+    // The words of Home's ticket for the same link.
     showTicket: 'Show at the counter',
     details: 'See the details',
     nothingActive: 'Nothing reserved right now.',
@@ -1431,7 +1431,7 @@ export const strings = {
       noteHint: 'What was done, for the team. The client does not see it.',
       closed: 'Closed.',
       resolvedNote: (note: string) => `Closed: ${note}`,
-      // The marks of a case on the list (the owner, 2026-11-22).
+      // The marks of a case on the list.
       newAsk: 'New ask since your reply',
       clientWrote: (when: string) => `The client wrote at ${when}`,
       // Where the chat of a later ask, or of a reply, starts on the case's page.
@@ -1450,7 +1450,7 @@ export const strings = {
       asked: 'The client wrote',
       answered: 'The assistant answered',
       comment: (comment: string) => `The client's comment: ${comment}`,
-      // The label alone: the comment beside it keeps its own language (B#10).
+      // The label alone: the comment beside it keeps its own language.
       commentLabel: "The client's comment:",
       confirm: 'Real problem',
       dismiss: 'Not a problem',
@@ -1744,7 +1744,7 @@ export const strings = {
     },
   },
   // A limit worded from what the API says about it (strings/failure.ts): how long to wait,
-  // or when requests open again (A#34, B#36, B#37).
+  // or when requests open again.
   limits: {
     tryInMinutes: (minutes: number) =>
       minutes === 1 ? 'Please try again in about a minute.' : `Please try again in about ${minutes} minutes.`,
@@ -1764,7 +1764,7 @@ export const strings = {
     // What the person typed stays in the form.
     busy: 'DawaLink is busy. Please try again in a moment.',
   },
-  // What the website says for each error code (docs/11 §7). Never the server's sentence.
+  // What the website says for each error code (docs/ui_design.md §7). Never the server's sentence.
   errors: {
     UNREACHABLE: "Can't reach DawaLink. Check your connection and try again.",
     INTERNAL_ERROR: 'Something went wrong on our side. Please try again.',
@@ -1787,13 +1787,13 @@ export const strings = {
     NOT_ENOUGH_STOCK: 'Someone reserved this a moment ago.',
     PRICE_CHANGED: 'The price changed. Ask for fresh options.',
     LIMIT_OPEN_ORDERS: 'You have 5 open reservations, the maximum.',
-    // True whatever the client holds now: what they reserved before counts too (B#14).
+    // True whatever the client holds now: what they reserved before counts too.
     LIMIT_GROUP_UNITS: 'You can hold 3 packs of the same medicine at a time, counting what you already reserved.',
     GROUP_ITEM_FAILED: 'One medicine on this card was just taken. Nothing was reserved.',
     RESERVATION_NOT_ACTIVE: 'This reservation is no longer active.',
     DOES_NOT_FIT: 'This box expires before your days of use end.',
     PICKUP_DAY_INVALID: "The pharmacy can't hold it for that day.",
-    // Said when the API gave no time: true before 08:00 as well as after 20:00 (B#37).
+    // Said when the API gave no time: true before 08:00 as well as after 20:00.
     // With its `opens_at`, strings/failure.ts says the day and the hour.
     OUTSIDE_REQUEST_HOURS: 'DawaLink starts new searches between 08:00 and 20:00. Please come back then.',
     LIMIT_OPEN_REQUESTS: 'You already have 2 open requests, the maximum.',
@@ -1813,7 +1813,7 @@ export const strings = {
     PHONE_TAKEN: 'A pharmacy with this phone number is already registered.',
     OFFER_NOT_OPEN: 'This offer is no longer open.',
     NOT_CONTESTABLE: "This reservation can't be contested any more.",
-    // "Notify me", the client's word for a watch (docs/11 §8, B#38).
+    // "Notify me", the client's word for a watch (docs/ui_design.md §8).
     LIMIT_WATCHES: 'You already asked to be notified about 5 medicines: that is the most.',
     WATCH_EXISTS: 'You already asked to be notified about this medicine.',
     PRODUCT_NOT_ALLOWED: "This medicine isn't available on DawaLink.",

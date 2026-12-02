@@ -1,4 +1,4 @@
-"""The P-set: 50 baskets with their best plans (docs/08 §2.5).
+"""The P-set: 50 baskets with their best plans (eval/history/README.md §2.5).
 
 Three things are checked: the planner gives the expected plans for every basket; a planner
 with a known mistake fails the set; and the answer key itself is right on baskets small

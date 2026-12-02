@@ -1,4 +1,5 @@
-"""Suite E8, scenarios (docs/08): whole situations between a client, DawaLink's agent,
+"""Suite E8, scenarios (eval/history/README.md): whole situations between a client, DawaLink's
+agent,
 pharmacies and an admin, played through the API in three languages.
 
 Each scenario is a small Python function that drives a `Stage` (`stage.py`): the client

@@ -1,12 +1,13 @@
 """Runs simulated days: python -m dawalink.sim.run --contender search --seeds 1-5
 
 One run is one contender on one seed: a fresh database, the seed's world, the day played
-through the real services, and the results (docs/08 §6). The search baseline and the no-AI
+through the real services, and the results (eval/history/README.md §6). The search baseline and the
+no-AI
 policy cost nothing.
 
 The agent is the only contender that costs money, and only when asked for by name:
 `--contender agent --model claude-haiku-5-5 --max-usd 0.50`. `--max-usd` is a hard stop: it
-becomes the app's own daily spend cap (docs/04 N-46), so when the day has cost that much
+becomes the app's own daily spend cap (docs/rules.md N-46), so when the day has cost that much
 the agent stops taking turns, as it would in the app. A run with `--save`, and every run of
 the agent, leaves its evidence in `eval/history/` (`sim/save.py`).
 """
@@ -47,7 +48,7 @@ from dawalink.sim.params import Params
 CONTENDERS: dict[str, Callable[[], Contender]] = {
     "search": SearchBaseline,
     "rules": lambda: WithRequests("rules", RulesModel()),
-    # The same rules behind one question, as the product now asks first (BLD-D28).
+    # The same rules behind one question: the policy asks first.
     "rules_asking": lambda: WithRequests("rules_asking", RulesModel(asks_first=True)),
 }
 AGENT = "agent"
@@ -61,8 +62,8 @@ def the_agent(
     folder: Path,
     without: str | None = None,
 ) -> Contender:
-    """The agent of `07` on a Claude model, with a hard stop on what the day may cost.
-    `without` takes one ability away (docs/08 E3, `contenders/ablations.py`)."""
+    """The agent of `docs/agent.md` on a Claude model, with a hard stop on what the day may cost.
+    `without` takes one ability away (eval/history/README.md E3, `contenders/ablations.py`)."""
     if settings.app_env == "test":
         raise ConfigError("A test must not build a real model. Use a scripted one.")
     if settings.anthropic_api_key is None:

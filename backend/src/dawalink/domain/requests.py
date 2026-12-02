@@ -1,4 +1,4 @@
-"""Sourcing requests and their items (docs/04 SM-8).
+"""Sourcing requests and their items (docs/rules.md SM-8).
 
 The agent works a request, but only a client's tap creates or cancels one (INV-11).
 """

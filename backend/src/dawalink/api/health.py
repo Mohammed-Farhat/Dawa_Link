@@ -1,4 +1,4 @@
-"""GET /health (docs/06 §6.1)."""
+"""GET /health (docs/api.md §6.1)."""
 
 import asyncio
 import threading
@@ -23,7 +23,7 @@ class Health(BaseModel):
 
 
 class DatabasePing:
-    """Asks the database "are you there?" on a thread of its own (A#6).
+    """Asks the database "are you there?" on a thread of its own.
 
     Not on the event loop, where a slow answer would hold up every request; and not on
     the threads the other endpoints share, which a burst of requests may all be using.
@@ -55,7 +55,7 @@ class DatabasePing:
 
 # Runs on the event loop and reads the app's state directly: a dependency written as a
 # plain function would wait for one of the threads the other endpoints share, which is
-# what this check must never do (A#6). A database slower than HEALTH_DB_WAIT_S is "down".
+# what this check must never do. A database slower than HEALTH_DB_WAIT_S is "down".
 # (Not in the docstring below: that one is the endpoint's description in the OpenAPI file.)
 @router.get("/health")
 async def health(request: Request) -> Health:

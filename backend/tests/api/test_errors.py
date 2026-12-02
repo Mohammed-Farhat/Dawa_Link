@@ -1,4 +1,4 @@
-"""The one error format (docs/06 §3.1), shown through small test-only routes."""
+"""The one error format (docs/api.md §3.1), shown through small test-only routes."""
 
 import pytest
 from fastapi import FastAPI, HTTPException

@@ -1,4 +1,5 @@
-"""A sign-up whose network address isn't known (docs/04 R-AU5, R-AU8; docs/10 TH-41).
+"""A sign-up whose network address isn't known (docs/rules.md R-AU5, R-AU8; docs/threat_model.md
+TH-41).
 
 In AWS the visitor's address is the one CloudFront states. If that header goes missing,
 every visitor would seem to be the load balancer, and the limit per address would stop all

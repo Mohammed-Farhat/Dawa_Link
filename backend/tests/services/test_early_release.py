@@ -1,4 +1,4 @@
-"""Early release: asking pharmacies to release private stock (docs/04 SM-6, R-E, O8)."""
+"""Early release: asking pharmacies to release private stock (docs/rules.md SM-6, R-E, O8)."""
 
 import uuid
 from dataclasses import dataclass, field
@@ -135,7 +135,7 @@ class TestAsking:
             assert world.notifications(town.owners[pharmacy]) == ["PN-7"]
 
     def test_a_pharmacy_is_never_asked_about_another_brand(self, town: Town, world: World) -> None:
-        """R-C10 (BLD-D17)."""
+        """R-C10."""
         other_brand = world.make.product(equivalence_key=KEY, public_price_lbp=1_000_000)
         holder = world.make.pharmacy(lat=33.897, lon=35.483)
         world.make.item(pharmacy_id=holder, product_id=other_brand, days_left=200, qty_on_hand=4)
@@ -189,7 +189,7 @@ class TestAsking:
         assert set(town.asks()) == set(in_zone)
 
     def test_a_box_the_pharmacys_own_rule_holds_back_is_asked_for(self, town: Town) -> None:
-        """The owner, 2026-11-19 (BLD-D44). A pharmacy that lists at 30 days holds a box
+        """A pharmacy that lists at 30 days holds a box
         with 90 days left: clients don't see it, and the agent may ask for it. With the
         rule every pharmacy starts with, the same box is listed, and nobody is asked."""
         held_back = town.pharmacy_holding(days_left=90, auto_list_days=30)
@@ -294,9 +294,9 @@ class TestAsking:
         assert town.ask() == Asked(None, 0)
 
     def test_an_ask_is_dated_by_the_apps_clock(self, town: Town) -> None:
-        """R-E3, R-T11. Found in build step 6: the daily cap compared the app's day with the
-        database's own time, so on the demo clock or in a simulation it counted nothing,
-        or counted every day together."""
+        """R-E3, R-T11: a daily cap that compared the app's day with the database's own
+        time would count nothing on the demo clock or in a simulation, or count every day
+        together."""
         pharmacy = town.pharmacy_holding()
 
         town.ask()
@@ -423,7 +423,7 @@ class TestAHeldBackBoxFromAskToReservation:
     def test_the_pharmacy_names_its_price_and_the_client_reserves(
         self, town: Town, world: World
     ) -> None:
-        """BLD-D44, the owner's choice: the pharmacy types the price, never above the
+        """The pharmacy types the price, never above the
         public price. The box itself stays off the listings."""
         pharmacy = town.pharmacy_holding(days_left=90, auto_list_days=30)
         town.ask()
@@ -452,7 +452,7 @@ class TestAnAskWhoseBoxIsListedMeanwhile:
     def test_the_listed_box_is_offered_once_and_the_ask_is_thanked(
         self, town: Town, world: World
     ) -> None:
-        """BLD-D44: the pharmacy is asked for its one held-back pack, then lists it itself
+        """The pharmacy is asked for its one held-back pack, then lists it itself
         before answering. The sweep offers the pack to the waiting client. When the
         pharmacy then presses [Accept], nothing is held twice."""
         pharmacy = town.pharmacy_holding(days_left=90, auto_list_days=30)
@@ -618,7 +618,7 @@ class TestTheSameNameInAnotherBoxSize:
     def test_a_private_box_under_the_other_row_of_the_name_is_asked_for(
         self, town: Town, world: World
     ) -> None:
-        """R-C10, the owner's Q38: another box size of the same name is the same medicine."""
+        """R-C10: another box size of the same name is the same medicine."""
         name = world.one(
             "SELECT moph_name, search_name FROM products WHERE id = :p", p=town.product
         )

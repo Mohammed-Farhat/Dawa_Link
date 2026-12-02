@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 // On a computer (wider than 992 px) the client's portal is a desktop layout: a top bar
-// and pages that use the window's width (docs/11 §3.1, decision log BLD-D40, BLD-D42).
+// and pages that use the window's width (docs/ui_design.md §3.1).
 
 const WIDE = '(min-width: 992px)'
 

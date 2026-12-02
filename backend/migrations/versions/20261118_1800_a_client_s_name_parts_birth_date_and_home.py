@@ -1,9 +1,8 @@
 """a client's name parts, birth date and home
 
-The client's profile holds more (the owner, 2026-11-18, decision log BLD-D40): the name
-in parts, a birth date, a home town from our own list of places, and a home place the
-client puts on a map and can move. The home place is rounded like every location we
-keep (about 100 m).
+The client's profile holds more: the name in parts, a birth date, a home town from our own
+list of places, and a home place the client puts on a map and can move. The home place is
+rounded like every location we keep (about 100 m).
 
 Existing clients get their one name split at its first space. Going back drops the
 columns: what they held is lost.

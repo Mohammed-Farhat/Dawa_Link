@@ -1,4 +1,4 @@
-"""Turns OpenStreetMap's list of Lebanon's places into areas a client can name (docs/04 R-S2).
+"""Turns OpenStreetMap's list of Lebanon's places into areas a client can name (docs/rules.md R-S2).
 
 Our own hand-written list (`data/areas.csv`) knows the districts and the well-known
 neighbourhoods, with the ways people spell them. OpenStreetMap adds every town and village

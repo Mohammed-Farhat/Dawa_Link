@@ -1,5 +1,5 @@
-""" "Forgot my password": a link by email, then a new password (docs/04 R-AU9, R-AU7;
-docs/10 TH-1 to TH-3, TH-53).
+""" "Forgot my password": a link by email, then a new password (docs/rules.md R-AU9, R-AU7;
+docs/threat_model.md TH-1 to TH-3, TH-53).
 
 Every answer to an ask is the same, whoever's email it is; a link goes only to an account
 that could log in today; it works once, for 30 minutes of real time; only the newest

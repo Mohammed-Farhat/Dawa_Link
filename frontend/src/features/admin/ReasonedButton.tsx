@@ -18,8 +18,7 @@ type Props = {
 
 /**
  * A button whose action needs a reason for the audit log. Pressing it opens the question
- * where the button is: a reason box somewhere else on the page left the button grey with
- * nothing beside it to say why (the owner's findings, 2026-11-19).
+ * where the button is, never in a box elsewhere on the page.
  */
 export function ReasonedButton({ label, confirm, tone = 'grey', disabled = false, onConfirm }: Props) {
   const [asking, setAsking] = useState(false)

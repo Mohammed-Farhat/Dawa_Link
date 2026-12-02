@@ -1,4 +1,4 @@
-"""Setup for the agent's tests (docs/07 §11).
+"""Setup for the agent's tests (docs/agent.md §11).
 
 A `Scene` is one client with a chat, one pharmacy nearby and a few medicines. The model
 is always the scripted one: a test writes what the model "says", and checks what the

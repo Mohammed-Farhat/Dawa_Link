@@ -1,4 +1,4 @@
-"""Logs are JSON lines, including what libraries such as uvicorn write (docs/02 §1)."""
+"""Logs are JSON lines, including what libraries such as uvicorn write (docs/architecture.md §1)."""
 
 import json
 import logging
@@ -62,7 +62,7 @@ def test_an_ordinary_error_is_logged_with_its_message_and_where_it_happened(
 def test_an_error_that_repeats_what_it_was_given_is_logged_by_its_kind_only(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """docs/09 FS-13: a schema's error quotes the value it refused."""
+    """docs/failure_matrix.md FS-13: a schema's error quotes the value it refused."""
     configure_logging("INFO")
 
     class Contact(BaseModel):

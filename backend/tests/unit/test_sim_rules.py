@@ -1,4 +1,4 @@
-"""B1, the policy with no AI (docs/08 E2): what its rules decide from a prompt.
+"""B1, the policy with no AI (eval/history/README.md E2): what its rules decide from a prompt.
 
 The prompts here are written by hand, in the shape `agent/context.py` gives them. The
 engine tests (`tests/services/test_sim_engine.py`) run the same rules on real prompts.
@@ -267,7 +267,8 @@ class TestSourcing:
         )
 
     def test_a_medicine_that_waits_with_no_ask_running_is_asked_about_again(self) -> None:
-        """After "no pharmacy released stock", the same steps run again (docs/08 E2)."""
+        """After "no pharmacy released stock", the same steps run again (eval/history/README.md
+        E2)."""
         text = block(
             item(1, "WAITING", claim="claim-1"),
             item(2, "WAITING", claim="claim-2", asked=2),
@@ -480,7 +481,8 @@ def offering(*names: str, what_now: str = SUBMITTED) -> Prompt:
 
 
 class TestTheAgentWithOneAbilityLess:
-    """docs/08 E3: the same agent, with one tool hidden or one kind of turn left unanswered."""
+    """eval/history/README.md E3: the same agent, with one tool hidden or one kind of turn left
+    unanswered."""
 
     TOOLS = ("plan_basket", "propose_plan", "find_options", "request_early_release", "reply")
 
@@ -526,7 +528,7 @@ QUESTION = rules.TEXTS["ask_first"][0]
 
 
 class TestThePolicyThatAsksFirst:
-    """`rules_asking` (decision log BLD-D28): the same rules behind one question."""
+    """`rules_asking`: the same rules behind one question."""
 
     def test_a_new_request_gets_the_question_and_nothing_else(self) -> None:
         name, arguments = decide_asking(block(item(1)))

@@ -1,4 +1,5 @@
-"""What a simulated day achieved, read from the database when it is over (docs/08 E2).
+"""What a simulated day achieved, read from the database when it is over (eval/history/README.md
+E2).
 
 The same code measures every contender, from the same tables: a reservation counts
 whoever made it happen.

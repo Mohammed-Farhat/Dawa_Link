@@ -14,7 +14,7 @@ import { OfferCard } from './requests/OfferCard'
 
 const s = strings.home
 
-/** "Confirm your email", with [Send the link again] (docs/11 §4, Banner). */
+/** "Confirm your email", with [Send the link again] (docs/ui_design.md §4, Banner). */
 export function UnverifiedBanner({ text }: { text?: string }) {
   const b = strings.banner
   const [state, setState] = useState<'idle' | 'sent' | Failure>('idle')
@@ -24,7 +24,7 @@ export function UnverifiedBanner({ text }: { text?: string }) {
       await unwrap(api.POST('/api/v1/auth/verify-email/resend'))
       setState('sent')
     } catch (error) {
-      // The day's limit of emails is said as the day's, not as "wait a minute" (B#36).
+      // The day's limit of emails is said as the day's, not as "wait a minute".
       setState(
         error instanceof ApiFailure ? { code: error.code, details: error.details } : { code: 'INTERNAL_ERROR' },
       )
@@ -47,17 +47,16 @@ export function UnverifiedBanner({ text }: { text?: string }) {
 }
 
 /**
- * CS-5: Home is what needs the client now (the owner, 2026-11-18, BLD-D42): the
- * reservations to pick up, with their deadline; the offers waiting for a tap; the open
- * requests with their progress; what DawaLink watches for. Searching and asking have
- * their own entries in the menu, so Home has no search box.
+ * CS-5: Home is what needs the client now: the reservations to pick up, with their
+ * deadline; the offers waiting for a tap; the open requests with their progress; what
+ * DawaLink watches for. Searching and asking have their own entries in the menu, so Home
+ * has no search box.
  */
 export function HomePage() {
   const { me } = useSession()
   const active = useReservations('active')
-  // Every reservation still to pick up, the nearest deadline first. Each one is the
-  // same ticket (the owner, 2026-11-18, BLD-D43): until then only the first had its
-  // order number and its button, and the others looked like something else.
+  // Every reservation still to pick up, the nearest deadline first, each one the same
+  // ticket with its order number and its button.
   const reservations = [...(active.data?.items ?? [])].sort((a, b) =>
     (a.deadline ?? '').localeCompare(b.deadline ?? ''),
   )
@@ -95,7 +94,7 @@ export function HomePage() {
         <Banner tone="amber">{strings.banner.paused(dayAndClock(client.paused_until, now))}</Banner>
       )}
 
-      {/* The tickets' shapes while the reservations load: nothing jumps when they come (B#43). */}
+      {/* The tickets' shapes while the reservations load: nothing jumps when they come. */}
       {active.isPending && <Placeholder count={2} height={150} />}
       <div className="cols cols--cards">
         {reservations.map((order) => (
@@ -119,7 +118,7 @@ export function HomePage() {
           </section>
         ))}
 
-        {/* What needs the client's tap comes before everything else (docs/11 §1). */}
+        {/* What needs the client's tap comes before everything else (docs/ui_design.md §1). */}
         {verified &&
           (offers.data?.items ?? []).map((offer) => (
             <OfferCard key={offer.id} offer={offer} now={offers.data?.server_now ?? now} />

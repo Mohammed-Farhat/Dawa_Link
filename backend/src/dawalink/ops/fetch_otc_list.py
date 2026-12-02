@@ -1,10 +1,10 @@
 """Downloads the Ministry's no-prescription list: python -m dawalink.ops.fetch_otc_list
 
 The Ministry of Public Health's "National OTC Medicines List" (first edition, 2018) is a PDF.
-This saves it under backend/data/moph/, which is never committed (decision log O5), and
+This saves it under backend/data/moph/, outside git like the Ministry's other files, and
 writes the products it names (code, registration number and the row's words before the
 code) to `otc_list.csv` beside it. Run `build_catalog` afterwards: it marks the catalog's
-products the list names (docs/04 R-C7). A file already there is not fetched again; pass
+products the list names (docs/rules.md R-C7). A file already there is not fetched again; pass
 `--pdf` to read a copy.
 """
 

@@ -1,4 +1,4 @@
-"""Reservations as a client sees them (docs/06 §5.3)."""
+"""Reservations as a client sees them (docs/api.md §5.3)."""
 
 import uuid
 from datetime import date, datetime
@@ -40,7 +40,7 @@ class Reservation(Out):
     # An expired reservation the client may still contest (R-N3).
     contestable: bool
     # The app clock when this was written: "today" and "tomorrow" are counted from it,
-    # so the demo clock works on every screen (docs/06 §1).
+    # so the demo clock works on every screen (docs/api.md §1).
     server_now: datetime
 
 

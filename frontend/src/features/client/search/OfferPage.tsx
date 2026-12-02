@@ -171,7 +171,7 @@ const GONE_HERE = new Set(['NOT_ENOUGH_STOCK', 'LISTING_NOT_AVAILABLE'])
 
 /**
  * What the reserve sheet says when the server refused. Two refusals have the sheet's own
- * words (docs/11 §7): the general ones are written for the chat's cards, where "ask for
+ * words (docs/ui_design.md §7): the general ones are written for the chat's cards, where "ask for
  * fresh options" makes sense and the limit's words hide that what is held counts too.
  */
 function refusalWords(failed: ApiFailure, listing: Listing): string {
@@ -202,13 +202,13 @@ function ReserveSheet({ listing, now, canReserve }: { listing: Listing; now: str
   const [sending, setSending] = useState(false)
   const [failed, setFailed] = useState<ApiFailure | null>(null)
   // One key per tap: kept for a retry while the outcome is unknown, so nothing is
-  // reserved twice; replaced only after an answer that proves nothing was (A#28).
+  // reserved twice; replaced only after an answer that proves nothing was.
   const key = useTapKey()
 
   const days = listing.pickup_days_allowed
   const day = choices.pickupDay && days.includes(choices.pickupDay) ? choices.pickupDay : days[0]
   const most = Math.min(MOST_PACKS, listing.available)
-  // The total in dollars too, as every other price (docs/11 §8).
+  // The total in dollars too, as every other price (docs/ui_design.md §8).
   const totalUsd = aboutUsd({
     lbp: listing.price.lbp * qty,
     usd_approx: listing.price.usd_approx == null ? null : listing.price.usd_approx * qty,

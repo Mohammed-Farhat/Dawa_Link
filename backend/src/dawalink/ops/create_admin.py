@@ -1,4 +1,4 @@
-"""Creates an admin account: the only way one exists (docs/04 R-AU6, decision A-D1).
+"""Creates an admin account: the only way one exists (docs/rules.md R-AU6, decision A-D1).
 
     uv run --env-file ../.env python -m dawalink.ops.create_admin \
         --email you@example.org --name "Your Name"

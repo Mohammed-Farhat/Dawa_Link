@@ -1,4 +1,5 @@
-"""The contract every endpoint keeps, whatever it is for (docs/06 §9; docs/09 FI-7).
+"""The contract every endpoint keeps, whatever it is for (docs/api.md §9; docs/failure_matrix.md
+FI-7).
 
 `test_every_route.py` walks the routes for "who may call". These walks are about what is
 sent: a body of the wrong shape is refused with `422 VALIDATION_ERROR`, an ID that is not
@@ -46,7 +47,7 @@ def callers(api: Api) -> dict[str, Headers]:
 
 def owner_of(path: str, logins: dict[str, Headers]) -> Headers:
     """The login whose endpoint this is, by where it lives, with the key a creating tap
-    carries (docs/06 §1): an endpoint that asks for one would stop there otherwise."""
+    carries (docs/api.md §1): an endpoint that asks for one would stop there otherwise."""
     role = (
         "pharmacist"
         if path.startswith(PHARMACY_PATHS)
@@ -140,7 +141,7 @@ def test_an_id_that_is_not_an_id_is_refused_before_anything_is_looked_up(api: Ap
 
 
 def test_reading_an_id_nobody_has_is_not_found(api: Api) -> None:
-    """Also what someone else's object answers (docs/06 §2.2): the two can't be told apart."""
+    """Also what someone else's object answers (docs/api.md §2.2): the two can't be told apart."""
     http = api.http(assistant=False)
     logins = callers(api)
 
@@ -180,7 +181,7 @@ def test_every_list_refuses_a_page_size_out_of_range(api: Api) -> None:
 
 
 def test_an_endpoint_that_changes_something_refuses_another_websites_page(api: Api) -> None:
-    """docs/06 §2.1: a browser on another website sends that website's `Origin`."""
+    """docs/api.md §2.1: a browser on another website sends that website's `Origin`."""
     http = api.http(assistant=False)
     logins = callers(api)
     public = {(method, with_id(path, "{id}")) for method, path in PUBLIC}
@@ -208,13 +209,13 @@ def test_an_endpoint_that_changes_something_refuses_another_websites_page(api: A
 # is a decision: say why.
 NEVER_OVER_HTTP = {
     # Only the agent asks a pharmacy for an early release: the limit is a tool's answer to
-    # the model (docs/06 §3.2). Tested in tests/services/test_early_release.py.
+    # the model (docs/api.md §3.2). Tested in tests/services/test_early_release.py.
     "LIMIT_EARLY_RELEASE",
 }
 
 
 def test_every_error_code_is_caused_by_a_test_through_the_api() -> None:
-    """docs/06 §9: each code of the catalog has a test that triggers it, over HTTP.
+    """docs/api.md §9: each code of the catalog has a test that triggers it, over HTTP.
 
     The check is plain: a code counts when a test of the API names it (`tests/api/`, and
     `tests/failure/` for what the API answers when something it needs is down). A code
@@ -236,7 +237,7 @@ def test_every_error_code_is_caused_by_a_test_through_the_api() -> None:
 
 
 def test_a_zero_byte_is_refused_in_an_address_and_in_a_body(api: Api) -> None:
-    """PostgreSQL can't store one in a text: it used to come back as a server error."""
+    """PostgreSQL can't store one in a text: it must not come back as a server error."""
     http = api.http(assistant=False)
     logins = callers(api)
 
@@ -260,7 +261,7 @@ def test_a_zero_byte_is_refused_in_an_address_and_in_a_body(api: Api) -> None:
 
 
 def test_a_body_that_is_not_even_text_is_refused(api: Api) -> None:
-    """Bytes that are not UTF-8: the framework's own refusal used to end as a server error."""
+    """Bytes that are not UTF-8: the framework's own refusal must not end as a server error."""
     http = api.http(assistant=False)
 
     answer = http.post(
@@ -272,7 +273,7 @@ def test_a_body_that_is_not_even_text_is_refused(api: Api) -> None:
 
 
 def test_a_list_refuses_a_place_to_go_on_from_that_no_table_could_have(api: Api) -> None:
-    """A number the database can't hold used to come back as its own error."""
+    """A number the database can't hold must not come back as its own error."""
     http = api.http(assistant=False)
     logins = callers(api)
 
@@ -308,7 +309,8 @@ MADE_TO_BREAK_A_QUERY = (
 
 @pytest.mark.rows_by_hand
 def test_text_made_to_break_a_query_is_only_text(api: Api) -> None:
-    """docs/09 FS-9, docs/10 TH-39. Every search box of the API, as its owner, over rows
+    """docs/failure_matrix.md FS-9, docs/threat_model.md TH-39. Every search box of the API, as its
+    owner, over rows
     that an ordinary search does find: the text finds nothing (it names nothing), nothing
     fails, and every table is still there."""
     http = api.http(assistant=False)
@@ -373,7 +375,8 @@ ELSEWHERE = ("/api/v1/pharmacy/inventory/uploads/",)
 
 @pytest.mark.rows_by_hand
 def test_someone_elses_object_does_not_exist_on_any_endpoint(api: Api, scene: Scene) -> None:  # noqa: F811
-    """docs/10 TH-8, docs/06 §2.2. One client and one pharmacy own a thing of every kind;
+    """docs/threat_model.md TH-8, docs/api.md §2.2. One client and one pharmacy own a thing of every
+    kind;
     another client and another pharmacist call every endpoint that takes an ID with those
     real IDs. Each answer is "not found", the same as for an ID nobody has, and nothing
     has changed afterwards."""

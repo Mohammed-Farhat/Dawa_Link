@@ -1,4 +1,4 @@
-"""What a turn is given to read (docs/07 §3.1 `load_context`, §6).
+"""What a turn is given to read (docs/agent.md §3.1 `load_context`, §6).
 
 Nothing comes from the model's own memory: every turn loads the case state, the last
 messages, the client's facts and the clock fresh from our tables, and writes them into
@@ -138,7 +138,7 @@ def _order_facts(tx: Tx, order_id: Any) -> str:
 
 
 def _event_line(tx: Tx, body: dict[str, Any]) -> str:
-    """One decision event, as a sentence of facts (docs/06 §8)."""
+    """One decision event, as a sentence of facts (docs/api.md §8)."""
     kind = body.get("type")
     if kind == Decision.NOT_AVAILABLE and body.get("order_id"):
         return (
@@ -253,9 +253,9 @@ def _transcript(
             cards = _agent_cards(tx, known, message.cards or [])
             lines.append(f"{head} you: {message.text_redacted or ''}{cards}")
         elif message.author == "admin":
-            # Typed by a person from DawaLink and stored as typed (the owner, Q46): this
-            # is where the client's own details and every phone, email or coordinate are
-            # removed from it, before the model.
+            # Typed by a person from DawaLink and stored as typed: this is where the
+            # client's own details and every phone, email or coordinate are removed from
+            # it, before the model.
             said = redact(message.text_redacted or "", identity).text
             lines.append(f"{head} DawaLink team: {said}")
         elif message.seq in to_team:
@@ -351,8 +351,8 @@ def _location_line(tx: Tx, conversation: Conversation, *, has_home_area: bool) -
 
 def _person_line(tx: Tx, client_id: uuid.UUID, conversation_id: uuid.UUID) -> str:
     """Where the client's ask for a person stands, read from the escalations table: never
-    from the agent's own memory, which kept saying "a person has it" after the case was
-    closed (the owner's finding, 2026-11-22)."""
+    from the agent's own memory, which may still say "a person has it" after the case is
+    closed."""
     ask = escalations.person_ask(tx, client_id, conversation_id)
     when = f" ({display.when(ask.at)})" if ask.at else ""
     if ask.state is AskState.ASKED:
@@ -375,7 +375,7 @@ def _person_line(tx: Tx, client_id: uuid.UUID, conversation_id: uuid.UUID) -> st
 
 def _watch_lines(tx: Tx, client_id: uuid.UUID) -> list[str]:
     """The client's running watches, with the ID an ask to pharmacies needs. Without them
-    a later turn could not ask for a watch it started itself (seen on 2026-11-22)."""
+    a later turn could not ask for a watch it started itself."""
     rows = tx.session.execute(
         select(Claim, Product)
         .join(Product, Product.id == Claim.product_id)
@@ -417,8 +417,8 @@ def _hours_line(tx: Tx, request: SourcingRequest | None) -> str:
 
     Outside request hours a chat starts no watch and no request. A request that is still
     open is another matter: it was started in time, and the agent may go on waiting for
-    its medicines and asking pharmacies until it ends (R-W1, BLD-D6). Told only "closed",
-    the model stopped working on a request at 20:00.
+    its medicines and asking pharmacies until it ends (R-W1). Told only "closed", the model
+    stops working on a request at 20:00.
     """
     hours = f"Request hours ({REQUEST_HOURS_START:%H:%M}-{REQUEST_HOURS_END:%H:%M}): "
     if in_request_hours(tx.now):

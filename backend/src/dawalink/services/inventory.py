@@ -1,4 +1,4 @@
-"""A pharmacy's stock: manual edits and file uploads (docs/04 SM-3, SM-4, R-U1 to R-U5).
+"""A pharmacy's stock: manual edits and file uploads (docs/rules.md SM-3, SM-4, R-U1 to R-U5).
 
 Two rules run through everything here:
 - **reserved units are protected** (R-U3): no edit or upload can take a box away from a
@@ -51,7 +51,7 @@ MAX_ERRORS_KEPT = 500
 REQUIRED_COLUMNS = ("product", "batch", "expiry", "quantity")
 # `code` is the Ministry's own number for a product. It is only needed for a medicine
 # whose name and strength the Ministry lists several times (other packs, other makers):
-# the file of rows that weren't read gives the code of each choice (the owner, Q44).
+# the file of rows that weren't read gives the code of each choice.
 ALLOWED_COLUMNS = (*REQUIRED_COLUMNS, "strength", "code")
 COLUMNS_SENTENCE = (
     "the columns must be: product, strength, batch, expiry, quantity, and code if you use it"
@@ -61,7 +61,7 @@ TEMPLATE_CSV = (
     "product,strength,batch,expiry,quantity,code\r\n"
     "Example medicine,500mg,A123,2027-03,12,\r\n"
     # Months only: a spreadsheet leaves "2027-03" alone and rewrites a full date in the
-    # computer's own style ("6/30/2027"), tried with Excel on 2026-11-16.
+    # computer's own style ("6/30/2027"), as Excel does.
     "Another example,,B77,2027-06,4,\r\n"
 )
 # How many choices a refused row lists.
@@ -433,8 +433,8 @@ class _CloseNames:
     """The "did you mean" of an unknown name, asked once per name in one upload.
 
     A fuzzy search costs about 50 ms on the real catalog, and a file in the pharmacy's
-    own names may have thousands of them (BLD-D44, Q65): asked for every row, a large
-    file took minutes, past the API's time limit.
+    own names may have thousands of them: asked for every row, a large file would take
+    minutes, past the API's time limit.
     """
 
     def __init__(self, tx: Tx) -> None:
@@ -760,7 +760,8 @@ def discard_upload(tx: Tx, pharmacy_id: uuid.UUID, upload_id: uuid.UUID) -> None
 
 
 def _safe_cell(value: Any) -> str:
-    """A cell that a spreadsheet won't run as a formula (docs/09 FS-10): what the pharmacy
+    """A cell that a spreadsheet won't run as a formula (docs/failure_matrix.md FS-10): what the
+    pharmacy
     typed in its file comes back in this one."""
     text = str(value)
     return "'" + text if text.startswith(("=", "+", "-", "@", "\t", "\r")) else text

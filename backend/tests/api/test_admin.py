@@ -1,4 +1,4 @@
-"""The admin's console over HTTP (docs/06 §6.10; docs/03 AS-2 to AS-11; slice 7f).
+"""The admin's console over HTTP (docs/api.md §6.10; docs/user_flows.md AS-2 to AS-11).
 
 What these tests hold on to:
 - an approval is of what the admin saw, and only of a registration whose email is confirmed;
@@ -217,8 +217,8 @@ class TestTheApprovalQueue:
 
 
 class TestAPharmacyThatMoved:
-    """The owner, 2026-11-16 (Q45): an approved pharmacy changes its own address and pin.
-    It counts at once; the admin is shown a pin to look at, and confirms it."""
+    """An approved pharmacy changes its own address and pin. It counts at once; the admin
+    is shown a pin to look at, and confirms it."""
 
     def test_the_admin_sees_a_pin_to_check_and_confirms_it(
         self, api: Api, admin: dict[str, str]
@@ -340,8 +340,7 @@ class TestAnAdminCorrectsDetails:
     def test_the_admin_sees_that_a_pharmacy_changed_its_own_phone(
         self, api: Api, admin: dict[str, str]
     ) -> None:
-        """The owner, Q42: the pharmacy changes its number itself, and the admin can see
-        that it did."""
+        """The pharmacy changes its number itself, and the admin can see that it did."""
         http = api.http()
         pharmacy = known_pharmacy(api)
 
@@ -439,8 +438,8 @@ class TestEscalations:
         assert (replied.status_code, replied.json()["escalation"]["state"]) == (200, "IN_PROGRESS")
         last = case.messages()[-1]
         assert last["author"] == "admin"
-        # The client reads it exactly as the admin wrote it (the owner, Q46): a person
-        # may have to give a phone number. The agent's view of it is another matter:
+        # The client reads it exactly as the admin wrote it: a person may have to give a
+        # phone number. The agent's view of it is another matter:
         # `tests/agent/test_privacy.py`.
         assert last["text"] == (
             "Hello Rana Khoury, for an emergency call 140 or go to a hospital. "
@@ -568,7 +567,7 @@ class TestEscalations:
             "RESOLVED",
             None,
         )
-        # What the page no longer carries: the tracing tool's IDs.
+        # What the page does not carry: the tracing tool's IDs.
         assert "trace_ids" not in shown
         assert too_long.status_code == 422
 

@@ -1,10 +1,11 @@
-"""Refusals of the catalog (docs/06 §3.2) as the website receives them: the limits, a card
+"""Refusals of the catalog (docs/api.md §3.2) as the website receives them: the limits, a card
 that expired, a plan card whose items are gone, the assistant's daily budget, a pickup
 after the deadline.
 
 The rules themselves are tested where they live (`tests/services/`, `tests/agent/`).
 Here each one is caused through the API, so that its HTTP status and its code are what
-docs/06 promises (§9: every code has a test that triggers it; docs/09 FA-19, FA-22, FR-9).
+docs/api.md promises (§9: every code has a test that triggers it; docs/failure_matrix.md FA-19,
+FA-22, FR-9).
 """
 
 import uuid

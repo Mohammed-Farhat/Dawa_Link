@@ -1,8 +1,8 @@
 import type { Schemas } from '../../api/client'
 import { strings } from '../../strings/en'
 
-// The audit log in words (AS-11; the owner, 2026-11-23, BLD-D51). Every
-// stored code stays as it is; only what is shown is translated. The API never sends the
+// The audit log in words (AS-11). Every stored code stays as it is; only what is shown
+// is translated. The API never sends the
 // value of a field that changed (`services/audit.py`): only its name, a move between two
 // of the app's own states, counts, and a code from one of the app's own lists.
 

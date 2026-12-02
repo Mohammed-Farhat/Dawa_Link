@@ -1,4 +1,5 @@
-"""The runner of suite E1 (docs/08 E1): a case goes in as a new chat, and comes out as a
+"""The runner of suite E1 (eval/history/README.md E1): a case goes in as a new chat, and comes out
+as a
 scored row with its trace saved. Played here with a stand-in model: no paid service."""
 
 import uuid
@@ -106,8 +107,8 @@ def test_cases_are_answered_scored_and_saved(scene: Scene, tmp_path: Path) -> No
 
 
 def test_a_question_before_the_search_gets_the_clients_answer(scene: Scene, tmp_path: Path) -> None:
-    """Decision log BLD-D28: the agent asks first, the case's client answers once from the
-    case's labels, and both turns are scored as one answer."""
+    """The agent asks first, the case's client answers once from the case's labels, and
+    both turns are scored as one answer."""
     clear = case(
         3,
         items=[{"match": {"name": "concor", "strength": "5mg"}}],
@@ -142,8 +143,8 @@ def test_a_question_before_the_search_gets_the_clients_answer(scene: Scene, tmp_
 
 
 def test_a_client_who_leaves_one_thing_out_is_asked_for_it(scene: Scene, tmp_path: Path) -> None:
-    """Decision log BLD-D29: one case in four answers all but one thing first. The agent
-    must ask for the rest before it searches; then the client says it."""
+    """One case in four answers all but one thing first. The agent must ask for the rest
+    before it searches; then the client says it."""
     clear = case(
         4,
         items=[{"match": {"name": "concor", "strength": "5mg"}}],

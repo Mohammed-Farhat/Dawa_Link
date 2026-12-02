@@ -1,4 +1,5 @@
-"""A simulated client's real situation, and what it makes of a pharmacy (docs/08 §2.3, E2).
+"""A simulated client's real situation, and what it makes of a pharmacy (eval/history/README.md
+§2.3, E2).
 
 Each client has a hidden situation: a car or not, and the hours they are free. A contender
 only knows what the client told it. The evaluation knows everything, and uses this module

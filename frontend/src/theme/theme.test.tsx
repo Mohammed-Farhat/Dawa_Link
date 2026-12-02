@@ -6,8 +6,8 @@ import { renderApp } from '../test/render'
 import { contrast } from '../test/contrast'
 import { cssVariablesResolver, theme } from './theme'
 
-describe("The component library's defaults (docs/11 §9)", () => {
-  it("gives a dialog's close button a name and the 44 px of a finger (B#41)", async () => {
+describe("The component library's defaults (docs/ui_design.md §9)", () => {
+  it("gives a dialog's close button a name and the 44 px of a finger", async () => {
     renderApp(
       <Modal opened onClose={() => {}} title="A sheet">
         Inside
@@ -18,14 +18,14 @@ describe("The component library's defaults (docs/11 §9)", () => {
     expect(close.style.getPropertyValue('--cb-size')).toBe('var(--cb-size-xl)')
   })
 
-  it('lets the keyboard reach the eye that shows a password (B#42)', () => {
+  it('lets the keyboard reach the eye that shows a password', () => {
     renderApp(<PasswordInput label="Password" />)
     const eye = document.querySelector<HTMLElement>('.mantine-PasswordInput-visibilityToggle')
     expect(eye).not.toBeNull()
     expect(eye).not.toHaveAttribute('tabindex', '-1')
   })
 
-  it("still marks its fields where global.css draws their edges and the one focus ring (B#18, B#45)", async () => {
+  it("still marks its fields where global.css draws their edges and the one focus ring", async () => {
     renderApp(
       <>
         <TextInput label="Name" />
@@ -48,7 +48,7 @@ describe("The component library's defaults (docs/11 §9)", () => {
     expect(await screen.findByRole('button', { name: 'Close' })).toHaveClass('mantine-focus-auto')
   })
 
-  it("writes hints and placeholders in greys that reach 4.5:1 on white (B#18)", () => {
+  it("writes hints and placeholders in greys that reach 4.5:1 on white", () => {
     const light = cssVariablesResolver(theme as never).light
     expect(contrast(light['--mantine-color-dimmed']!, '#ffffff')).toBeGreaterThanOrEqual(4.5)
     expect(contrast(light['--mantine-color-placeholder']!, '#ffffff')).toBeGreaterThanOrEqual(4.5)

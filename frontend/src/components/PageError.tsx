@@ -12,8 +12,7 @@ type Props = {
 
 /**
  * Around every page: a part of the website that fails to load (after a new release) or
- * to show leaves a plain page that says so, with a button to reload, never a white
- * screen (A#4).
+ * to show leaves a plain page that says so, with a button to reload, never a white screen.
  */
 export class PageError extends Component<Props, { failed: boolean; at: string }> {
   state = { failed: false, at: this.props.at }

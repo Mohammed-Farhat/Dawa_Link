@@ -1,4 +1,5 @@
-"""Orders: one quantity from one pharmacy, from offer or reservation to its end (docs/05 §3.4).
+"""Orders: one quantity from one pharmacy, from offer or reservation to its end (docs/database.md
+§3.4).
 
 The `orders_guard` trigger (in the migration) freezes a finished order, its price snapshot
 and its deadline (INV-4, INV-5, INV-15).
@@ -35,7 +36,7 @@ from dawalink.domain.orders import OrderSource, OrderState
 from dawalink.domain.vocabulary import CloseReason
 
 OPEN = "state IN ('OFFERED', 'RESERVED')"
-# The alphabet of order and request numbers: no 0/O and no 1/I (docs/05 §1).
+# The alphabet of order and request numbers: no 0/O and no 1/I (docs/database.md §1).
 REF_CHARACTERS = "[2-9A-HJ-NP-Z]{6}"
 
 
@@ -79,7 +80,7 @@ class Order(Base):
         Index(
             "ix_orders_offer_due", "offer_expires_at", postgresql_where=text("state = 'OFFERED'")
         ),
-        # Reservations with a reminder still to send (docs/04 N-8).
+        # Reservations with a reminder still to send (docs/rules.md N-8).
         Index(
             "ix_orders_reminder_due",
             "next_reminder_at",
@@ -97,7 +98,7 @@ class Order(Base):
     pharmacy_id: Mapped[uuid.UUID] = mapped_column(Uuid, references("pharmacies.id"))
     inventory_item_id: Mapped[uuid.UUID] = mapped_column(Uuid, references("inventory_items.id"))
     product_id: Mapped[uuid.UUID] = mapped_column(Uuid, references("products.id"))
-    # Copied at creation, for the limit per medicine group (docs/04 R-L2).
+    # Copied at creation, for the limit per medicine group (docs/rules.md R-L2).
     equivalence_key: Mapped[str | None] = mapped_column(Text)
     source: Mapped[str] = mapped_column(Text)
     claim_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, references("claims.id"))
@@ -105,7 +106,7 @@ class Order(Base):
     early_release_ask_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid, references("early_release_asks.id")
     )
-    # Shared by the orders of one group reserve (docs/04 R-RQ6).
+    # Shared by the orders of one group reserve (docs/rules.md R-RQ6).
     group_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     state: Mapped[str] = mapped_column(Text)
     qty_requested: Mapped[int] = mapped_column(Integer)

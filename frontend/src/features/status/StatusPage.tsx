@@ -9,7 +9,7 @@ type PartState = 'running' | 'checking' | 'down'
 
 function PartRow({ name, state, detail }: { name: string; state: PartState; detail?: string }) {
   const label = { running: s.running, checking: s.checking, down: s.notReachable }[state]
-  // Text on its own tint: the pairs docs/11 §2.1 checks for contrast.
+  // Text on its own tint: the pairs docs/ui_design.md §2.1 checks for contrast.
   const [background, text] = {
     running: ['green.0', 'green.7'],
     checking: ['ink.1', 'ink.7'],

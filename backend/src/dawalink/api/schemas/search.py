@@ -1,4 +1,4 @@
-"""The catalog, search results and reserving from them (docs/06 §5.3, §6.2, §6.3)."""
+"""The catalog, search results and reserving from them (docs/api.md §5.3, §6.2, §6.3)."""
 
 import uuid
 from datetime import date, datetime
@@ -39,7 +39,7 @@ class Products(Out):
 
 
 class Listing(Out):
-    """One visible box a client can reserve (docs/04 SM-3)."""
+    """One visible box a client can reserve (docs/rules.md SM-3)."""
 
     id: uuid.UUID
     product: ProductSummary

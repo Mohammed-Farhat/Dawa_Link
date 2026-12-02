@@ -1,4 +1,4 @@
-"""What the services need (build step 4).
+"""What the services need.
 
 - `orders.reminder_sent_at`: so the clock check sends each pickup reminder once, and finds
   the reservations still to remind with one indexed query.

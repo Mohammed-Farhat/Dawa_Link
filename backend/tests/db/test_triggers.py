@@ -1,4 +1,5 @@
-"""The three triggers that guard what must never break (docs/05 §4; INV-4, INV-5, INV-15)."""
+"""The three triggers that guard what must never break (docs/database.md §4; INV-4, INV-5,
+INV-15)."""
 
 from collections.abc import Callable
 from datetime import timedelta
@@ -147,7 +148,7 @@ def audit_event(db: Connection) -> int:
 
 
 class TestAuditLog:
-    """Append-only for everyone, the tables' owner included (docs/05 §3.8)."""
+    """Append-only for everyone, the tables' owner included (docs/database.md §3.8)."""
 
     def test_an_event_can_be_added_and_read(self, db: Connection) -> None:
         event = audit_event(db)

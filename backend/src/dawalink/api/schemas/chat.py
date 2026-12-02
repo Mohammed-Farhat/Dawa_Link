@@ -1,4 +1,4 @@
-"""Conversations, messages and cards (docs/06 §5.5, §6.6, §6.7)."""
+"""Conversations, messages and cards (docs/api.md §5.5, §6.6, §6.7)."""
 
 import uuid
 from datetime import date, datetime
@@ -17,7 +17,7 @@ class CardLine(Out):
 
 class CardBox(Out):
     """What a reserve, plan or "another brand" card shows of its boxes, as search shows a
-    box (B#5). Written by code when the card was made; the model never reads it."""
+    box. Written by code when the card was made; the model never reads it."""
 
     # At the counter, for every pack on the card, and what that saves.
     price: Money

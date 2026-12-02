@@ -1,4 +1,4 @@
-"""How a stock file's strength is compared with the catalog's (docs/04 R-C9, R-U5).
+"""How a stock file's strength is compared with the catalog's (docs/rules.md R-C9, R-U5).
 
 A strength keeps its decimal point: 2.5 mg is never 25 mg. Capitals, spaces and the other
 signs still don't matter, a comma written as the decimal point is read as one, and a

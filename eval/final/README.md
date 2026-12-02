@@ -28,6 +28,9 @@ evaluation is and why is in [the technical report](../../docs/report/technical_r
 | `rerun_openrouter` | Twelve cases in English played again on 2026-12-02 through OpenRouter, to check that a rerun works with a reader's key | Claude Haiku 5.5 |
 | `pilot1` to `pilot4_reviewed` | 57 trial conversations before the cases were frozen. Not results. | |
 
+- **What a run cost** is in its `run.json` (`usd`, and `usd_by_part` for the agent, the played client and the judge). [`ledger.json`](ledger.json) holds one line per start of a run and adds up every paid run.
+- **A play cut by the network** was played again; the cut plays are kept beside the run, in `stopped_by_the_network.jsonl`, and are not counted.
+
 ## Read one conversation
 
 Inside `backend/` (it needs only `uv sync`; no database, no key):

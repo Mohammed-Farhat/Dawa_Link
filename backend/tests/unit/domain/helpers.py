@@ -5,7 +5,7 @@ from datetime import date, datetime, time
 from dawalink.domain.clock import at_beirut
 from dawalink.domain.opening_hours import WeeklyHours
 
-# The date the examples in docs/04 use: a Tuesday.
+# The date the examples in docs/rules.md use: a Tuesday.
 TODAY = date(2026, 10, 20)
 
 

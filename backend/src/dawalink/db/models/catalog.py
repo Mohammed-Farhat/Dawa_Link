@@ -1,4 +1,5 @@
-"""The medicine catalog, imported from the Ministry's lists (docs/05 §3.2, docs/04 §2)."""
+"""The medicine catalog, imported from the Ministry's lists (docs/database.md §3.2, docs/rules.md
+§2)."""
 
 import uuid
 from datetime import date
@@ -22,7 +23,7 @@ class CatalogImport(Base):
     id: Mapped[UuidKey]
     file_name: Mapped[str] = mapped_column(Text)
     source_date: Mapped[date] = mapped_column(Date)
-    # The rate the Ministry used for this list; the default display rate (docs/04 R-C3).
+    # The rate the Ministry used for this list; the default display rate (docs/rules.md R-C3).
     lbp_per_usd: Mapped[Decimal] = mapped_column(Numeric(12, 2))
     rows_total: Mapped[int] = mapped_column(Integer)
     rows_imported: Mapped[int] = mapped_column(Integer)
@@ -30,7 +31,7 @@ class CatalogImport(Base):
 
 
 class Product(Base):
-    """One medicine on the Ministry's price list (docs/04 R-C2)."""
+    """One medicine on the Ministry's price list (docs/rules.md R-C2)."""
 
     __tablename__ = "products"
     __table_args__ = (
@@ -50,7 +51,7 @@ class Product(Base):
     id: Mapped[UuidKey]
     # The Ministry's own code for this product: what a new import matches on.
     moph_code: Mapped[int] = mapped_column(Integer, unique=True)
-    # The last import that contained this product (docs/04 R-C1).
+    # The last import that contained this product (docs/rules.md R-C1).
     import_id: Mapped[uuid.UUID] = mapped_column(Uuid, references("catalog_imports.id"), index=True)
     registration_number: Mapped[str | None] = mapped_column(Text)
     moph_name: Mapped[str] = mapped_column(Text)
@@ -63,16 +64,16 @@ class Product(Base):
     # The pack as the Ministry writes it: "30", "100ml", "1Vial*2ml".
     presentation_text: Mapped[str | None] = mapped_column(Text)
     manufacturer: Mapped[str | None] = mapped_column(Text)
-    # `tablet`, `capsule`, `tablet_mr`, ...: what "the same form" means (docs/04 R-C5).
+    # `tablet`, `capsule`, `tablet_mr`, ...: what "the same form" means (docs/rules.md R-C5).
     form_group: Mapped[str | None] = mapped_column(Text)
     atc_code: Mapped[str | None] = mapped_column(Text)
     public_price_lbp: Mapped[int] = mapped_column(BigInteger)
     units_per_pack: Mapped[int] = mapped_column(Integer, server_default=sql("1"))
-    # Only shows the "bring your prescription" notice (docs/04 R-C7, R-P1).
+    # Only shows the "bring your prescription" notice (docs/rules.md R-C7, R-P1).
     prescription_required: Mapped[bool] = mapped_column(Boolean, server_default=sql("true"))
-    # Controlled medicines never appear anywhere on DawaLink (docs/04 R-C6).
+    # Controlled medicines never appear anywhere on DawaLink (docs/rules.md R-C6).
     controlled: Mapped[bool] = mapped_column(Boolean, server_default=sql("false"))
-    # Same key = same ingredients, strengths and form. Null = no equivalents (docs/04 R-C5).
+    # Same key = same ingredients, strengths and form. Null = no equivalents (docs/rules.md R-C5).
     equivalence_key: Mapped[str | None] = mapped_column(Text)
 
 
@@ -98,7 +99,7 @@ class ProductIngredient(Base):
 
 
 class PricingTier(Base):
-    """The system discount for a range of days left before expiry (docs/04 N-4)."""
+    """The system discount for a range of days left before expiry (docs/rules.md N-4)."""
 
     __tablename__ = "pricing_tiers"
     __table_args__ = (

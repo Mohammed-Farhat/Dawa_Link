@@ -1,5 +1,6 @@
-"""A pharmacy registers, waits, is corrected, and changes its settings (docs/04 SM-1,
-R-AU7; docs/03 PS-1, PS-2, PS-10; docs/06 §6.1, §6.9; docs/10 TH-59, TM-D2, TM-D7)."""
+"""A pharmacy registers, waits, is corrected, and changes its settings (docs/rules.md SM-1,
+R-AU7; docs/user_flows.md PS-1, PS-2, PS-10; docs/api.md §6.1, §6.9; docs/threat_model.md TH-59,
+TM-D2, TM-D7)."""
 
 import copy
 import uuid
@@ -316,7 +317,7 @@ class TestSettings:
         assert api.world.audit_actions(pharmacy)[-1] == "pharmacy.settings"
 
     def test_an_approved_pharmacy_changes_its_own_phone_number(self, api: Api) -> None:
-        """The owner, 2026-11-16 (Q42): an admin can't know that a pharmacy got a new
+        """An admin can't know that a pharmacy got a new
         number. The change is checked like the first number, and the admin can see that
         it happened: the audit event names the field, never the number."""
         http = api.http()
@@ -339,7 +340,7 @@ class TestSettings:
         assert "70555123" not in str([tuple(event) for event in events])
 
     def test_an_approved_pharmacy_moves_its_own_address_and_pin(self, api: Api) -> None:
-        """The owner, 2026-11-16 (Q45). The new place counts at once: clients see it,
+        """The new place counts at once: clients see it,
         the pharmacy stays listed, and the road times counted to the old pin are dropped.
         The pin waits for an admin's look, which gates nothing."""
         http = api.http()

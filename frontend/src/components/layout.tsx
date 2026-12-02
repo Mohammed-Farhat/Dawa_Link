@@ -9,7 +9,7 @@ import { useWide } from './wide'
 const n = strings.nav
 
 /** The floating menu of the client's portal on a phone: Home · Search · Medicines · Ask ·
- * Me (docs/11 §3.1; Search since BLD-D42, when Home lost its search box). */
+ * Me (docs/ui_design.md §3.1). */
 export function NavBar() {
   const tabs = [
     { to: '/', label: n.home, icon: <HomeIcon /> },
@@ -32,8 +32,8 @@ export function NavBar() {
 
 /**
  * The bar at the top of a computer's screen: the pages on the left; on the right the way
- * to the assistant, which has a page of its own, and the account's menu with [Log out]
- * (decision log BLD-D40; the assistant beside every page was removed by BLD-D42).
+ * to the assistant, which has a page of its own, never a panel beside another page, and
+ * the account's menu with [Log out].
  */
 function TopBar() {
   const { me, logout } = useSession()
@@ -72,7 +72,7 @@ function TopBar() {
 /**
  * The account's menu of the top bar: the profile, the notifications, [Log out].
  *
- * A small menu of our own, so that the start-up script stays light (docs/11 §10). It
+ * A small menu of our own, so that the start-up script stays light (docs/ui_design.md §10). It
  * opens with a click, Enter or the space bar; Escape or a click elsewhere closes it and
  * the arrows move through it.
  */
@@ -170,7 +170,7 @@ export function Shell({ children }: { children: ReactNode }) {
  * `narrow`: a page that is one card or one form, kept to a readable width.
  *
  * Its main area is where "Skip to content" goes, and its h1 names the browser's tab and
- * takes the focus after a move from another page (`components/arrival.ts`, B#19, B#34).
+ * takes the focus after a move from another page (`components/arrival.ts`).
  */
 export function Screen({
   children,
@@ -203,7 +203,7 @@ export function Screen({
 
 type Tone = 'grey' | 'amber' | 'green' | 'red'
 
-/** A line at the top of a screen: paused, night, unverified, degraded (docs/11 §4). */
+/** A line at the top of a screen: paused, night, unverified, degraded (docs/ui_design.md §4). */
 export function Banner({
   tone,
   children,

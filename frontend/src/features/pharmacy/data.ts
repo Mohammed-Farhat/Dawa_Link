@@ -41,7 +41,7 @@ export function usePharmacyReservations(view: 'active' | 'history', offset: numb
   })
 }
 
-/** The most reservations Today shows at once: the API's own most (docs/04 N-31). More
+/** The most reservations Today shows at once: the API's own most (docs/rules.md N-31). More
  * are said as "N more on Reservations". */
 export const TODAY_ROWS = 50
 
@@ -94,7 +94,7 @@ export function useAnsweredAsks(enabled: boolean) {
   })
 }
 
-// --- The stock (docs/03 PS-6, PS-7) -------------------------------------------------------
+// --- The stock (docs/user_flows.md PS-6, PS-7) -------------------------------------------------------
 
 export type Zone = 'NEAR_EXPIRY' | 'EARLY_RELEASE' | 'PRIVATE' | 'EXPIRED'
 
@@ -163,7 +163,7 @@ export function sendStockFile(file: File): Promise<Schemas['StockUpload']> {
 
 /**
  * Saves a file the API answers with. A plain link can't do it: the login travels in a
- * header that only our own calls carry (docs/06 §2.1).
+ * header that only our own calls carry (docs/api.md §2.1).
  */
 export async function saveFile(
   path: '/api/v1/pharmacy/inventory/template' | '/api/v1/pharmacy/inventory/uploads/{upload_id}/errors.csv',

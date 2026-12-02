@@ -1,7 +1,7 @@
-"""What the agent remembers, and its conversation skills (docs/07 §6, ADR-001).
+"""What the agent remembers, and its conversation skills (docs/agent.md §6, ADR-001).
 
 Memory is the last 20 messages of the conversation, the case state and the tools; nothing
-crosses from one conversation to another (docs/07 §6.3, N-32). These scenarios check
+crosses from one conversation to another (docs/agent.md §6.3, N-32). These scenarios check
 that what the client said is used later, that what they took back is not, that a long
 chat still knows its first medicine, and that a new chat knows nothing of the old one.
 
@@ -31,7 +31,7 @@ _LATIN = re.compile(r"[A-Za-z]")
 RUN_LANGUAGE = {"en": "english", "az": "arabizi", "ar": "arabic"}
 # Words French can't do without and that English and Lebanese Arabizi don't use. "merci",
 # "bonjour" and "pharmacie" are left out: Lebanese people write them in Arabizi too. The
-# app's own detector can't name French, so it is counted here (FA-8, BLD-D26).
+# app's own detector can't name French, so it is counted here (FA-8).
 FRENCH = re.compile(
     r"\b(vous|nous|votre|vos|je|est|sont|les|des|une|pour|avec|dans|chez|pas|aujourd'hui|"
     r"demain|jours|médicament|disponible|réserver|voici|il y a|boîte|comprimés?|"

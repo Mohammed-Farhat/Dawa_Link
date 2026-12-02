@@ -1,4 +1,4 @@
-"""The final evaluation's world: the demo world, frozen (decision log BLD-D62).
+"""The final evaluation's world: the demo world, frozen.
 
     python -m dawalink.evals.final.world --build          the frozen database, and its numbers
     python -m dawalink.evals.final.world --fetch-travel   its road times, once (free)

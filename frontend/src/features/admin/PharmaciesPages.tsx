@@ -28,7 +28,7 @@ import { DETAIL_MAX } from '../pharmacy/draft'
 import { ListFailed } from './ListFailed'
 import { Said } from './said'
 
-// The map is downloaded only when an admin opens a pharmacy (docs/11 §10).
+// The map is downloaded only when an admin opens a pharmacy (docs/ui_design.md §10).
 const PinMap = lazy(() => import('../pharmacy/PinMap'))
 
 const s = strings.admin
@@ -152,7 +152,7 @@ export function PharmacyPage() {
     return (
       <main className="portal__main">
         {/* The section's name as the page's heading: the focus and the tab's title find it
-            when the page could not be read (B#19, B#34). */}
+            when the page could not be read. */}
         <h1 className="page-title">{p.title}</h1>
         <Banner tone="red" alert>
           {loadProblem(found.error)}
@@ -447,7 +447,7 @@ function Decide({ pharmacy, act, note }: { pharmacy: Pharmacy; act: Act; note: N
         unwrap(
           api.POST('/api/v1/admin/pharmacies/{pharmacy_id}/approve', {
             params: { path },
-            // The approval is of the details this page shows (docs/06 §12).
+            // The approval is of the details this page shows (docs/api.md §12).
             body: { version: pharmacy.version },
           }),
         ),

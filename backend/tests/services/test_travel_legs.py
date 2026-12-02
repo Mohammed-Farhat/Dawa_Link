@@ -1,4 +1,4 @@
-"""The legs of a route with several pharmacies (docs/04 R-RT2)."""
+"""The legs of a route with several pharmacies (docs/rules.md R-RT2)."""
 
 from dawalink.domain.planning import CLIENT
 from dawalink.services import travel
@@ -21,8 +21,8 @@ class TestLegs:
         }
 
     def test_a_client_next_to_a_pharmacy_still_has_their_own_legs(self, world: World) -> None:
-        """Found by the simulation: the client and a pharmacy in the same 100 m square, and
-        the planner crashed because the client's legs were the pharmacy's."""
+        """The client and a pharmacy in the same 100 m square: the client's legs must not
+        be taken for the pharmacy's, or the planner crashes."""
         here = world.make.pharmacy(lat=33.896, lon=35.483)
         north = world.make.pharmacy(lat=33.905, lon=35.483)
 

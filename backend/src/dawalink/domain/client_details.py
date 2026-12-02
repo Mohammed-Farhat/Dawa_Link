@@ -1,4 +1,4 @@
-"""The shape of what a client says about themselves (docs/04 SM-2, decision log BLD-D40).
+"""The shape of what a client says about themselves (docs/rules.md SM-2).
 
 Plain rules, no database: a name's part, and a birth date. Nothing here decides anything
 about a client; DawaLink has no rule that reads an age.

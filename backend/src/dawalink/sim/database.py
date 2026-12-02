@@ -1,4 +1,4 @@
-"""A database of its own for every simulation run (docs/08 §2.3).
+"""A database of its own for every simulation run (eval/history/README.md §2.3).
 
 The app's database holds development chats, and its worker runs agent turns on a paid
 model. A simulation must never touch it. So:
@@ -26,7 +26,7 @@ TEMPLATE = f"{PREFIX}_template"
 
 @dataclass(frozen=True)
 class Addresses:
-    """The four logins' addresses for one database (docs/05 §7)."""
+    """The four logins' addresses for one database (docs/database.md §7)."""
 
     admin: str
     migrator: str
@@ -82,8 +82,8 @@ def ensure_template(settings: Settings, *, catalog_folder: Path = DEFAULT_FOLDER
     try:
         if _exists(admin, TEMPLATE):
             # A template made before the newest migration would give every run tables
-            # the code no longer matches (found 2026-11-18, with the sixth migration).
-            # Bringing it up to date is nothing to do when it already is.
+            # the code doesn't match. Bringing it up to date is nothing to do when it
+            # already is.
             run_migrations(template.migrator)
             grant_privileges(template.migrator)
             return template

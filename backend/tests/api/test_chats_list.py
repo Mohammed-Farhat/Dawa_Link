@@ -1,4 +1,4 @@
-"""A client's earlier chats (decision log D9, BLD-D40): listed, read, never continued."""
+"""A client's earlier chats: listed, read, never continued."""
 
 import json
 import uuid
@@ -98,7 +98,7 @@ def test_the_list_holds_only_the_callers_own_chats_and_no_request_thread(api: Ap
 
 
 def test_a_card_of_an_earlier_chat_is_read_and_cant_be_tapped(api: Api) -> None:
-    """D9, BLD-D40: an earlier chat is read, never continued. A card that was still good
+    """An earlier chat is read, never continued. A card that was still good
     when the client pressed [New chat] is shown as expired, and its tap reserves nothing."""
     make = api.world.make
     client = api.client()

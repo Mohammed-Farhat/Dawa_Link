@@ -1,4 +1,4 @@
-"""Matching: who gets available stock that several clients wait for (docs/04 R-PRI, ADR-003).
+"""Matching: who gets available stock that several clients wait for (docs/rules.md R-PRI, ADR-003).
 
 **First come, first served.** The claim that started waiting first chooses first; ties are
 broken by the claim's ID, so the same claims, stock and open cards always give the same
@@ -12,7 +12,7 @@ could be offered, so it moves nobody ahead of anybody.
 
 Matching takes an advisory lock per medicine group and then client and item locks, so it
 never starts inside a transaction that already holds such locks. Services call `defer`,
-and the matching runs right after their commit (docs/05 §6).
+and the matching runs right after their commit (docs/database.md §6).
 """
 
 import uuid
@@ -101,7 +101,7 @@ def _may_be_offered(
     if location is None:
         return [], {}
     # The medicine the claim is for, under every catalog row that carries its name: another
-    # box size is the same medicine (Q38). Never another brand: only a pharmacist can say
+    # box size is the same medicine. Never another brand: only a pharmacist can say
     # it suits the client (R-C10).
     the_medicine = catalog.same_brand(tx, claim.product_id)
     usable = [
@@ -193,7 +193,7 @@ def run_for_group(tx: Tx, group: str) -> int:
     if not candidates:
         return 0
 
-    # The global lock order: clients first, then items (docs/05 §6).
+    # The global lock order: clients first, then items (docs/database.md §6).
     tx.session.execute(
         select(ClientProfile.user_id)
         .where(ClientProfile.user_id.in_({claim.client_id for claim in waiting}))

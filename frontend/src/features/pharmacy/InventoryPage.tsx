@@ -410,7 +410,7 @@ function StockRow({ item }: { item: Item }) {
               type="text"
               inputMode="numeric"
               aria-label={s.quantityOf(item.product.name, item.batch)}
-              // As the add form: never more than the API takes (A#35).
+              // As the add form: never more than the API takes.
               maxLength={QUANTITY_DIGITS}
               value={value}
               onChange={(event) => setTyped(event.currentTarget.value.replace(/\D/g, ''))}

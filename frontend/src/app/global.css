@@ -1,4 +1,4 @@
-/* The look of DawaLink (docs/11 §2, the v2 design canvas).
+/* The look of DawaLink (docs/ui_design.md §2, the v2 design canvas).
    One meaning per color: blue = act or searching, green = ready or fits,
    amber = your tap is needed, red = failed, yellow = what you save. */
 
@@ -9,7 +9,7 @@
   --ink-raised: #262946;
   --ink-on-dark: #d6d9ee;
   --field: #8a8ea6;
-  /* One field everywhere (B#18): the library's boxes and ours. */
+  /* One field everywhere: the library's boxes and ours. */
   --field-height: 46px;
   --field-radius: 14px;
   --line: #e4e6f0;
@@ -41,7 +41,7 @@ body {
   outline-offset: 2px;
 }
 /* The component library's text boxes remove the outline and only change the colour of
-   their border. The ring is the same on everything that takes the focus (docs/11 §9), so
+   their border. The ring is the same on everything that takes the focus (docs/ui_design.md §9), so
    it is put back here; the class is written twice to win over the library's own rule. */
 .mantine-Input-input.mantine-Input-input:focus-visible,
 .mantine-PasswordInput-input.mantine-PasswordInput-input:focus-within {
@@ -49,15 +49,15 @@ body {
   outline-offset: 2px;
 }
 /* Its buttons (a dialog's ×, the eye of a password, a checkbox) draw their own ring in
-   the action blue: they get the one ring too (B#42, B#45). */
+   the action blue: they get the one ring too. */
 .mantine-focus-auto:focus-visible,
 .mantine-focus-always:focus {
   outline: 2px solid var(--green);
   outline-offset: 2px;
 }
 
-/* --- Fields (docs/11 §2.1, B#18) -----------------------------------------------------------
-   The library's grey edge was 1.5:1 on white: a field's edge is the field colour (3.2:1).
+/* --- Fields (docs/ui_design.md §2.1) ----------------------------------------------------------------
+   The library's own grey edge is 1.5:1 on white: here a field's edge is the field colour (3.2:1).
    Its error rule is more specific than this one, so a field in error stays red. Height
    and radius are the same as the boxes made by hand (.quantity-input, .time-input,
    .text-area). The order-number box of the counter and the chat's box keep the canvas's
@@ -73,7 +73,7 @@ body {
 .mantine-Checkbox-input:not(:checked, [data-indeterminate], [data-error]) {
   border-color: var(--field);
 }
-/* A choice of the browser's own, one per line, 44 px tall for a finger (B#41). */
+/* A choice of the browser's own, one per line, 44 px tall for a finger. */
 .radio-row {
   min-height: 44px;
   display: flex;
@@ -312,7 +312,7 @@ body {
   background: var(--line);
   color: var(--ink-soft);
 }
-/* What you save: one size everywhere (B#40), and a bigger one on the ticket. */
+/* What you save: one size everywhere, and a bigger one on the ticket. */
 .saving {
   align-self: flex-start;
   padding: 4px 10px;
@@ -327,7 +327,7 @@ body {
   padding: 4px 12px;
 }
 
-/* A list that is loading: its cards' shapes, still (docs/11 §7, B#43). */
+/* A list that is loading: its cards' shapes, still (docs/ui_design.md §7). */
 .placeholder {
   display: flex;
   flex-direction: column;
@@ -372,7 +372,7 @@ body {
   min-width: 180px;
 }
 
-/* --- The floating menu (docs/11 §3.1) ------------------------------------------------- */
+/* --- The floating menu (docs/ui_design.md §3.1) ------------------------------------------------- */
 
 .nav {
   position: fixed;
@@ -599,7 +599,7 @@ body {
   gap: 14px;
 }
 
-/* --- The assistant (docs/11 §6) ------------------------------------------------------ */
+/* --- The assistant (docs/ui_design.md §6) ------------------------------------------------------ */
 
 .chat {
   box-sizing: border-box;
@@ -778,7 +778,7 @@ body {
   cursor: pointer;
 }
 
-/* The chat's parts inside its scroller (B#11): the messages, which are read out as they
+/* The chat's parts inside its scroller: the messages, which are read out as they
    arrive; what the page says after a send; the quick replies under their line. */
 .chat__log,
 .chat__status,
@@ -797,13 +797,13 @@ body {
   gap: 6px;
 }
 /* A quick reply writes words for the client and does nothing else: it looks like a
-   phrase to say, never like a card's button (B#8). */
+   phrase to say, never like a card's button. */
 .chip--reply {
   border-color: var(--field);
   color: var(--ink);
 }
 
-/* --- Cards (docs/11 §4) -------------------------------------------------------------- */
+/* --- Cards (docs/ui_design.md §4) -------------------------------------------------------------- */
 
 .card {
   border-radius: 24px;
@@ -911,7 +911,7 @@ body {
   gap: 6px;
 }
 
-/* --- The pickup ticket (docs/11 §4, the Ticket board) -------------------------------- */
+/* --- The pickup ticket (docs/ui_design.md §4, the Ticket board) -------------------------------- */
 
 .ticket-screen {
   box-sizing: border-box;
@@ -1049,7 +1049,7 @@ body {
   align-items: flex-start;
   gap: 8px;
 }
-/* A selected choice is the action blue in every picker (B#46), as a chip is. Real tabs
+/* A selected choice is the action blue in every picker, as a chip is. Real tabs
    (role=tablist) are drawn as the Medicines board draws them: a white segment on a grey
    track. A row of pills one of which is chosen (role=radiogroup) has no track. */
 .tabs {
@@ -1101,7 +1101,7 @@ body {
   margin: 0;
 }
 
-/* --- Search (docs/11 §5, the Search results board) ------------------------------------ */
+/* --- Search (docs/ui_design.md §5, the Search results board) ------------------------------------ */
 
 .search-pill {
   height: 60px;
@@ -1221,7 +1221,7 @@ body {
   white-space: nowrap;
 }
 
-/* --- The pharmacy's portal (docs/11 §3.2, the Counter board) -------------------------- */
+/* --- The pharmacy's portal (docs/ui_design.md §3.2, the Counter board) -------------------------- */
 
 .portal {
   min-height: 100dvh;
@@ -1420,7 +1420,7 @@ body {
   }
 }
 
-/* --- A request's page (docs/11 §5, the Request tracker board) ---------------------------- */
+/* --- A request's page (docs/ui_design.md §5, the Request tracker board) ---------------------------- */
 
 .tile--blue {
   background: var(--blue-tint);
@@ -1457,7 +1457,7 @@ body {
   flex-wrap: wrap;
 }
 
-/* --- The pharmacy's forms and stock (docs/03 PS-1, PS-6, PS-7) ----------------------- */
+/* --- The pharmacy's forms and stock (docs/user_flows.md PS-1, PS-6, PS-7) ----------------------- */
 
 .screen--form {
   max-width: 640px;
@@ -1539,7 +1539,7 @@ body {
   background: transparent;
   border: 0;
 }
-/* The map's zoom buttons are 44 px for a finger (docs/11 §9, B#41). Written more precisely
+/* The map's zoom buttons are 44 px for a finger (docs/ui_design.md §9). Written more precisely
    than the map's own style, which is downloaded with the map, after this file. */
 .map.leaflet-container .leaflet-bar a {
   width: 44px;
@@ -1611,7 +1611,7 @@ body {
     min-width: 132px;
   }
 }
-/* A stock file's preview (docs/11 §5): four counts before [Apply]; "Set to 0" in red. */
+/* A stock file's preview (docs/ui_design.md §5): four counts before [Apply]; "Set to 0" in red. */
 .upload-tiles {
   margin: 0;
   display: grid;
@@ -1648,7 +1648,7 @@ body {
   }
 }
 
-/* --- The admin's console (docs/11 §3.3): a navy bar, the same panels ------------------- */
+/* --- The admin's console (docs/ui_design.md §3.3): a navy bar, the same panels ------------------- */
 .bar--admin {
   background: var(--ink);
   border-bottom: 0;
@@ -1683,8 +1683,8 @@ body {
   }
 }
 /* On a computer the pharmacy's and the admin's bar stays at the top while the page
-   scrolls, as the client's top bar does (the owner, 2026-11-23: "when I scroll it is
-   gone"). Under the menus (30), the library's sheets and popovers (200, 300) and the skip
+   scrolls, as the client's top bar does, so it is never scrolled out of reach. Under the
+   menus (30), the library's sheets and popovers (200, 300) and the skip
    link (1000); over the page, the stock table's pinned column (1) included. On a phone it
    scrolls away: it takes two to four lines there.
    `scroll-padding-top` keeps what a link, "Skip to content" or the keyboard brings into
@@ -1744,7 +1744,7 @@ body {
   flex-direction: column;
   gap: 6px;
 }
-/* The one 2 px green ring (B#45), a little out from the row. */
+/* The one 2 px green ring, a little out from the row. */
 .row-link:focus-visible {
   outline-offset: 4px;
   border-radius: 12px;
@@ -1814,7 +1814,7 @@ body {
   min-width: 240px;
   vertical-align: top;
 }
-/* --- The thumbs-down under a reply of the assistant (docs/11 §6) ------------------------ */
+/* --- The thumbs-down under a reply of the assistant (docs/ui_design.md §6) ------------------------ */
 .bubble-label {
   align-self: flex-start;
   font-size: 13px;
@@ -2002,7 +2002,7 @@ body {
 .chat-list__item[aria-current='true'] {
   background: var(--blue-tint);
 }
-/* A hint on the blue tint is darker, to stay above 4.5:1 (B#18). */
+/* A hint on the blue tint is darker, to stay above 4.5:1. */
 .chat-list__item[aria-current='true'] .hint {
   color: var(--ink-soft);
 }
@@ -2065,7 +2065,7 @@ body {
   align-items: end;
 }
 
-/* --- The client's portal on a computer (docs/11 §3.1, decision log BLD-D40) ---------------- */
+/* --- The client's portal on a computer (docs/ui_design.md §3.1) ------------------------------------- */
 .wide {
   min-height: 100dvh;
 }
@@ -2499,8 +2499,8 @@ form.search-pill:focus-within {
 }
 
 /* What is marked hidden is hidden, whatever its own display rule says. Without this a
-   form with `display: flex` stayed on the screen (found 2026-11-18: the box to write in
-   under an earlier chat, and under a closed request). */
+   form with `display: flex` stays on the screen (the box to write in under an earlier
+   chat, and under a closed request). */
 [hidden] {
   display: none !important;
 }
@@ -2544,7 +2544,7 @@ form.search-pill:focus-within {
 }
 
 /* A long unbroken word, such as a name typed in Search, wraps where it must instead of
-   widening the page past a phone's screen (B#29). */
+   widening the page past a phone's screen. */
 .empty,
 .medicine-group__name,
 .card__title,
@@ -2559,7 +2559,7 @@ form.search-pill:focus-within {
   min-width: 0;
 }
 
-/* The ticket's header is the page's heading (A#39), with the look the line had. */
+/* The ticket's header is the page's heading, with the look of a plain line. */
 .ticket-screen__title {
   margin: 0;
   font-size: 15px;
@@ -2567,7 +2567,7 @@ form.search-pill:focus-within {
   color: var(--ink-on-dark);
   text-align: center;
 }
-/* A reservation that is no longer waiting: what happened, said first (A#36). */
+/* A reservation that is no longer waiting: what happened, said first. */
 .ticket-screen__title--ended {
   font-size: 20px;
   font-weight: 600;
@@ -2576,7 +2576,7 @@ form.search-pill:focus-within {
 
 /* --- The pager under a long list (components/Pager.tsx) --------------------------------
    [Previous] 1 2 … 7 [Next], and "Page 2 of 7 · 134 in all" under it. Every button is
-   44 px for a finger; the page shown is blue, as every chosen choice is (B#46). */
+   44 px for a finger; the page shown is blue, as every chosen choice is. */
 .pager {
   display: flex;
   flex-direction: column;

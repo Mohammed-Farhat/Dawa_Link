@@ -1,4 +1,4 @@
-"""The action tools: the few things the agent may do without a tap (docs/07 §4.4, R-RQ4).
+"""The action tools: the few things the agent may do without a tap (docs/agent.md §4.4, R-RQ4).
 
 Each is bounded by a rule in code: request hours, limits, three pharmacies at most, one
 follow-up at a time, an area from our own list. None of them reserves, accepts, cancels
@@ -235,8 +235,7 @@ def request_early_release(turn: Turn, tx: Tx, args: RequestEarlyRelease) -> Aske
     )
     if asked.pharmacies_asked == 0 or asked.request_id is None:
         # All the model may know (R-E8): nobody could be asked right now. The sentence is
-        # ours, so that the reply never invents a reason or claims an ask (seen on a real
-        # run, 2026-11-22: "no pharmacy is open to that", then "no request was sent").
+        # ours, so that the reply never invents a reason or claims an ask.
         return Asked(asked=0, reason="no_candidates", note=NOBODY_ASKED)
     answer_by = tx.session.execute(
         select(func.max(EarlyReleaseAsk.respond_by)).where(

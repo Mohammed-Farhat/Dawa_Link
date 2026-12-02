@@ -1,7 +1,7 @@
 import type { Schemas } from '../api/client'
 
 // One colour per state of a reservation, the same for the client, the pharmacy and the
-// admin (B#21; docs/11 §2.1: one meaning per colour, and a word always goes with it).
+// admin (docs/ui_design.md §2.1: one meaning per colour, and a word always goes with it).
 
 /** Every state a reservation can be in, as any of the three portals reads it. */
 export type ReservationState = Schemas['ClientReservation']['state']

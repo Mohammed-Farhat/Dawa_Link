@@ -1,5 +1,5 @@
 """Tiny hand-made days played through the engine, with the search baseline and with the
-policy that has no AI (docs/08 E2).
+policy that has no AI (eval/history/README.md E2).
 
 Three pharmacies and a few clients in Beirut, an invented medicine, and the real services
 underneath. Each test is one situation a simulated day is made of.
@@ -184,7 +184,8 @@ class TestASimulatedDay:
     def test_a_box_that_was_already_gone_is_searched_for_once_more_and_no_more(
         self, town: Town
     ) -> None:
-        """B0 searches once more after "not available" (docs/08 E2). Here every box is gone."""
+        """B0 searches once more after "not available" (eval/history/README.md E2). Here every box
+        is gone."""
         town.stock(1, units=1)
         town.stock(2, units=1)
 
@@ -376,7 +377,7 @@ class TestTheNoAiPolicy:
     def test_another_brand_is_shown_at_the_last_hour_and_reserved_when_the_client_asks(
         self, town: Town
     ) -> None:
-        """R-C10 (BLD-D17), played to the end: nothing of the medicine itself, another brand
+        """R-C10, played to the end: nothing of the medicine itself, another brand
         nearby. The client is shown it, asks for it in their own message, and only then
         gets a card to reserve it."""
         brand = town.another_brand()
@@ -437,7 +438,8 @@ class OnlyLooking:
 
 
 class TestTheAgentsSeat:
-    """A (docs/08 E2): the same contender as the no-AI policy, with a model in the seat."""
+    """A (eval/history/README.md E2): the same contender as the no-AI policy, with a model in the
+    seat."""
 
     def test_any_model_can_sit_there_and_the_day_is_saved(self, town: Town, tmp_path: Path) -> None:
         town.stock(1)
@@ -519,7 +521,7 @@ class AsksFirst:
 
 
 class TestTheNoAiPolicyThatAsksFirst:
-    """`rules_asking` (decision log BLD-D28): one fixed question, then B1's rules."""
+    """`rules_asking`: one fixed question, then B1's rules."""
 
     def test_it_asks_waits_for_the_answer_and_then_plans(self, town: Town) -> None:
         town.stock(1)
@@ -539,8 +541,7 @@ class TestTheNoAiPolicyThatAsksFirst:
 
 
 class TestAClientAnswersAQuestion:
-    """Decision log BLD-D27 (the owner, 2026-11-15): a client who is asked something about
-    their request answers it."""
+    """A client who is asked something about their request answers it."""
 
     def test_asked_about_the_car_and_the_day_the_client_says_the_truth(self, town: Town) -> None:
         town.stock(1)
@@ -561,8 +562,8 @@ class TestAClientAnswersAQuestion:
         assert len(written) <= sim_client.MAX_ANSWERS
 
     def test_an_answer_comes_within_minutes_and_a_tap_takes_longer(self, town: Town) -> None:
-        """The owner, 2026-11-15 (build plan Q35): someone who was just asked something in
-        a chat answers within 1 to 3 minutes; tapping a card keeps its 5 to 30."""
+        """Someone who was just asked something in a chat answers within 1 to 3 minutes;
+        tapping a card keeps its 5 to 30."""
         town.stock(1)
         sim, _ = town.play(town.need(1), params=DAY)
 

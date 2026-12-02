@@ -1,5 +1,5 @@
-"""Registration, logins and the checks every endpoint makes (docs/04 R-AU, SM-2;
-docs/06 §2, §6.1; docs/10 TH-1 to TH-9)."""
+"""Registration, logins and the checks every endpoint makes (docs/rules.md R-AU, SM-2;
+docs/api.md §2, §6.1; docs/threat_model.md TH-1 to TH-9)."""
 
 import re
 import threading
@@ -80,8 +80,7 @@ class TestRegistration:
         confirmed = http.post("/api/v1/auth/verify-email", json={"token": link_token(body)})
 
         assert confirmed.status_code == 204
-        # The link logs nobody in (the owner, 2026-11-22): the person logs in with the
-        # password.
+        # The link logs nobody in: the person logs in with the password.
         me = http.get("/api/v1/auth/me", headers=logged_in(http, PASSWORD)).json()
         assert (me["email_verified"], me["client"]["status"]) == (True, "ACTIVE")
         assert me["full_name"] == "Nour Khoury"
@@ -103,7 +102,7 @@ class TestRegistration:
 
     @pytest.mark.parametrize("first", ["stranger", "owner"])
     def test_a_confirmation_link_never_hands_over_an_account(self, api: Api, first: str) -> None:
-        """The takeover the link once allowed (the owner, 2026-11-22). Two people sign up
+        """A link that logged its user in would hand an account over. Two people sign up
         with one address, in either order; the second sign-up replaces the first, and the
         owner follows the newest link, which is in their mailbox.
 
@@ -132,7 +131,7 @@ class TestRegistration:
         assert live_sessions(api) == 0
         assert not logs_in(owner, first_password)
         # The last signer's password logs in. When that was the stranger, this is what is
-        # left of the risk (docs/10): the owner takes the account back by the mailbox.
+        # left of the risk (docs/threat_model.md): the owner takes the account back by the mailbox.
         last_signer = logged_in(stranger, last_password)
 
         assert owner.post("/api/v1/auth/password/forgot", json={"email": NEW["email"]}).is_success
@@ -302,7 +301,8 @@ class TestRegistration:
         assert (sixth.status_code, code_of(sixth)) == (429, "SIGNUP_LIMIT")
 
     def test_the_limit_never_tells_whether_an_email_was_known(self, api: Api) -> None:
-        """docs/10 TH-3: four new sign-ups, one with someone's email, then one more. The
+        """docs/threat_model.md TH-3: four new sign-ups, one with someone's email, then one more.
+        The
         sixth is refused whether that email had an account or not; counting only the
         accounts made would have let it through when it had."""
         http = api.http()
@@ -319,7 +319,7 @@ class TestRegistration:
         assert (sixth.status_code, code_of(sixth)) == (429, "SIGNUP_LIMIT")
 
     def test_a_phone_is_a_phone_at_sign_up_too(self, api: Api) -> None:
-        """docs/10 TH-63: the field is read by DawaLink's team, so it holds a number or
+        """docs/threat_model.md TH-63: the field is read by DawaLink's team, so it holds a number or
         nothing, as in the profile."""
         http = api.http()
 
@@ -432,7 +432,7 @@ class TestRegistration:
         ) == (None,)
 
     def test_a_new_password_ends_the_links_too(self, api: Api) -> None:
-        """docs/10 TH-2: "every other login ends", and the links end with them."""
+        """docs/threat_model.md TH-2: "every other login ends", and the links end with them."""
         http = api.http()
         client = api.client("UNVERIFIED", email="rami@example.com")
         headers = api.token(client)
@@ -472,7 +472,7 @@ class TestRegistration:
         assert len(api.emails()) == 1
 
     def test_and_only_so_many_times_a_day(self, api: Api) -> None:
-        """N-47, docs/10 TH-53: nobody can make DawaLink send one address email after
+        """N-47, docs/threat_model.md TH-53: nobody can make DawaLink send one address email after
         email. The first email is the sign-up's own; five more may be asked for."""
         http = api.http()
         client = api.client("UNVERIFIED")
@@ -551,7 +551,8 @@ class TestLogin:
         assert "login.locked" in api.world.audit_actions(client)
 
     def test_an_email_nobody_has_locks_exactly_like_a_real_one(self, api: Api) -> None:
-        """docs/10 TH-3: otherwise five wrong passwords would say who has an account."""
+        """docs/threat_model.md TH-3: otherwise five wrong passwords would say who has an
+        account."""
         http = api.http()
         api.client(email="rami@example.com")
 
@@ -580,7 +581,7 @@ class TestLogin:
         assert someone_else.status_code == 401
 
     def test_thirty_failed_tries_from_one_network_stop_every_login_from_it(self, api: Api) -> None:
-        """N-52 (the owner, Q48): an account's own lock stops guessing that account; this
+        """N-52: an account's own lock stops guessing that account; this
         stops one visitor from trying a few passwords on each of many accounts."""
         http = api.http()
         api.client(email="rami@example.com")
@@ -714,7 +715,7 @@ class TestAdminSecondFactor:
         right = http.post("/api/v1/auth/login", json=login | {"totp_code": totp.now()})
         replayed = http.post("/api/v1/auth/login", json=login | {"totp_code": totp.now()})
 
-        # A missing or wrong code looks exactly like a wrong password (docs/06 §2.1).
+        # A missing or wrong code looks exactly like a wrong password (docs/api.md §2.1).
         assert code_of(without) == code_of(wrong) == "INVALID_CREDENTIALS"
         assert right.status_code == 200
         assert right.json()["me"]["role"] == "admin"
@@ -884,7 +885,7 @@ class TestProfileAndPassword:
 
 class TestPasswordHashing:
     """R-AU1: argon2id with OWASP's minimum, and only a few hashes at once, so a burst of
-    logins or sign-ups can't outgrow the API's memory (docs/12 §6)."""
+    logins or sign-ups can't outgrow the API's memory (docs/configuration.md §6)."""
 
     def test_a_password_is_hashed_with_our_parameters(self, api: Api) -> None:
         api.http().post("/api/v1/auth/register/client", json=NEW)
@@ -916,7 +917,8 @@ class TestPasswordHashing:
     def test_with_every_slot_taken_a_login_is_asked_to_try_again(
         self, api: Api, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """docs/09 FX-12's answer, and nothing counted: not the account, not the network."""
+        """docs/failure_matrix.md FX-12's answer, and nothing counted: not the account, not the
+        network."""
         monkeypatch.setattr(auth, "_slot_wait_s", 0.05)
         http = api.http()
         client = api.client(email="rami@example.com")

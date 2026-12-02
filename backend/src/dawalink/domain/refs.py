@@ -1,4 +1,4 @@
-"""Order and request numbers such as `R-7K3Q2F` (docs/05 §1, docs/10 TM-D4).
+"""Order and request numbers such as `R-7K3Q2F` (docs/database.md §1, docs/threat_model.md TM-D4).
 
 They're random, so nobody can guess someone else's, and their alphabet has no look-alike
 characters (no 0/O, no 1/I), so they're easy to read out at a pharmacy counter.

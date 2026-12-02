@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
-// Simple line icons, drawn here so the website loads no icon library (docs/11 §10).
-// An icon always stands next to a word, or its button has an aria-label (docs/11 §2.2).
+// Simple line icons, drawn here so the website loads no icon library (docs/ui_design.md §10).
+// An icon always stands next to a word, or its button has an aria-label (docs/ui_design.md §2.2).
 
 function Icon({ children, small }: { children: ReactNode; small?: boolean }) {
   return (

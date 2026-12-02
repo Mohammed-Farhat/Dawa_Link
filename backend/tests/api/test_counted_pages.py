@@ -1,6 +1,6 @@
 """Numbered pages on the pharmacy's lists and the client's: each answer says how many rows
 its choices match (`total`), the same on every page, so that the website can draw
-"Page 2 of 2 · 26 in all" (docs/06 §1; the owner, 2026-11-23).
+"Page 2 of 2 · 26 in all" (docs/api.md §1).
 
 The lists: the pharmacy's stock (Inventory and Listings) and its reservations, the
 client's reservations, and the notifications of both.

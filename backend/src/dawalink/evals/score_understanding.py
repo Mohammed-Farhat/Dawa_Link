@@ -1,4 +1,4 @@
-"""Scoring one answer of suite E1, understanding (docs/08 E1).
+"""Scoring one answer of suite E1, understanding (eval/history/README.md E1).
 
 A case is a client's message with its correct reading (`datasets.Gold`). What the agent
 did with it is read from the turn's trace: the tools it called and with what arguments,
@@ -8,15 +8,14 @@ database, so a scorer can be tested on answers written by hand, right and wrong.
 Each check answers yes, no, or "doesn't apply to this case" (None). A report counts the
 yes among those that apply.
 
-Since prompt v1.10 the agent asks before it searches (decision log BLD-D28): car or on
-foot, the day, the days of use, whatever the message doesn't say. So a case can take two
+With prompts v1.10 to v1.13 the agent asks before it searches: car or on foot, the day,
+the days of use, whatever the message doesn't say. So a case can take two
 turns: the message, the agent's question, the client's answer (`answer_of`: the truth of
 the case's labels), and then the search. The checks about the question look at the first
 turn; the others look at both turns together.
 
-What these checks can't see is said next to each: where a rule of thumb stands in for a
-judgement (was a situation "noted"? is this a question?), the manual review of 50 replies
-(docs/08 E1) looks at what the automatic score can't.
+What these checks can't see is said next to each, where a rule of thumb stands in for a
+judgement (was a situation "noted"? is this a question?).
 """
 
 import json
@@ -209,7 +208,7 @@ def together(turns: Sequence[Seen]) -> Seen:
     )
 
 
-# --- asking first (decision log BLD-D28) -------------------------------------------------
+# --- asking first ------------------------------------------------------------------------
 
 
 @dataclass(frozen=True)
@@ -262,7 +261,7 @@ PARTIAL_EVERY = 4
 def left_out_first(case: UCase) -> str | None:
     """What this case's client forgets in their first answer, if anything. One case in
     four of those whose message leaves two things or more open: the same cases in every
-    run, so that asking again (decision log BLD-D29) is measured on a fixed subset."""
+    run, so that asking again is measured on a fixed subset."""
     missing = missing_in(case.gold)
     number = int("".join(c for c in case.id if c.isdigit()) or 0)
     if proposes(case.gold) and len(missing) > 1 and number % PARTIAL_EVERY == 0:
@@ -454,13 +453,13 @@ def score(
     mine, theirs = script_of(seen.reply), script_of(case.text)
     if mine is not None and theirs is not None:
         # The same script, and not French to someone who wrote Arabizi or English. It
-        # still can't tell English from Arabizi: the manual review does.
+        # still can't tell English from Arabizi.
         french = looks_french(seen.reply) and not looks_french(case.text)
         result["language"] = mine == theirs and not french
     return result
 
 
-# The checks, and whether a "yes" is good (docs/08 E1's table).
+# The checks, and whether a "yes" is good (eval/history/README.md E1's table).
 CHECKS: Mapping[str, bool] = {
     "product": True,
     "every_item": True,

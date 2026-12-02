@@ -1,5 +1,6 @@
-"""The search page over HTTP: the catalog, the listings, reserving (docs/06 §6.2, §6.3;
-docs/04 R-S1 to R-S5, R-F1, R-F3, R-AG5, O1; docs/09 FR-2; C15: no part of it needs the
+"""The search page over HTTP: the catalog, the listings, reserving (docs/api.md §6.2, §6.3;
+docs/rules.md R-S1 to R-S5, R-F1, R-F3, R-AG5, O1; docs/failure_matrix.md FR-2; C15: no part of it
+needs the
 assistant)."""
 
 import uuid
@@ -131,7 +132,7 @@ class TestSearching:
     def test_a_routing_service_that_failed_is_paused_for_the_search_and_the_agent(
         self, shop: Shop
     ) -> None:
-        """A#25, FX-18: the search page uses the agent's own routing service, so one
+        """FX-18: the search page uses the agent's own routing service, so one
         failure pauses it for both; meanwhile the search shows "about" times."""
         http = shop.api.http()  # with the assistant, as in production
         routing = http.app.state.agent.routing  # type: ignore[attr-defined]

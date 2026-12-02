@@ -1,4 +1,4 @@
-"""The read tools: search, options, plans, status (docs/07 §4.2).
+"""The read tools: search, options, plans, status (docs/agent.md §4.2).
 
 They return what a client may see, written for the model: names, areas, travel minutes,
 prices and dates already formatted. Never an address, a coordinate, private stock, or an
@@ -151,9 +151,9 @@ def districts_of(tx: Tx, wanted: list[AreaIn] | None) -> frozenset[str] | None:
     """The districts the client asked to look in, from the names they wrote (R-S2).
 
     Each name is looked up in our own list, exactly as `set_area` does: a name that isn't
-    listed, or that stands for places in several districts, is asked about, never guessed
-    (BLD-D14, BLD-D15). A town or a neighbourhood counts as its district: "Hamra" looks in
-    Beirut. The model gets names back, never a point (INV-24).
+    listed, or that stands for places in several districts, is asked about, never guessed.
+    A town or a neighbourhood counts as its district: "Hamra" looks in Beirut. The model
+    gets names back, never a point (INV-24).
     """
     if not wanted:
         return None
@@ -201,9 +201,9 @@ class SearchCatalogOut(Output):
     note: str | None = None
 
 
-# Seen in the scenario evaluation (2026-11-24): the search hid the medicine, the model
-# read "nothing found" and offered "other brands" of it in its own words. Now it is told
-# what is true and where it ends. Never the product's name, and never why.
+# A search that only hides the medicine reads as "nothing found", and the model then
+# offers "other brands" of it in its own words. So it is told what is true and where it
+# ends. Never the product's name, and never why.
 NOT_SOLD_HERE = (
     "DawaLink doesn't carry this medicine: no pharmacy can list it here, and that won't "
     "change. Tell the client so in one sentence, and that their pharmacy or doctor can "
@@ -356,8 +356,9 @@ def _the_brand(turn: Turn, tx: Tx, product_id: uuid.UUID) -> set[uuid.UUID]:
     brand they named (another box size, another importer).
 
     The Ministry lists some brands several times, and a client who names the brand means
-    any of its boxes (`09` FA-43). The same in a chat and in a request: plans, claims and
-    asks look for the medicine under every row of its name too (`04` R-C10).
+    any of its boxes (`docs/failure_matrix.md` FA-43). The same in a chat and in a request: plans,
+    claims and
+    asks look for the medicine under every row of its name too (`docs/rules.md` R-C10).
     """
     return catalog.same_brand(tx, product_id)
 
@@ -541,7 +542,7 @@ def _lines(turn: Turn, tx: Tx, args: PlanBasket) -> list[BasketLine]:
         ]
         items_of_request = dict(rows)
         # The model may name the medicine by any catalog row of its name (another box
-        # size): each of them stands for the item (Q38). The item's own row comes first.
+        # size): each of them stands for the item. The item's own row comes first.
         for product_id, item_id in rows:
             for row in catalog.same_brand(tx, product_id):
                 items_of_request.setdefault(row, item_id)
@@ -811,7 +812,7 @@ def own_request(tx: Tx, turn: Turn, request_id: uuid.UUID) -> SourcingRequest:
 
 
 def request_status(tx: Tx, request: SourcingRequest) -> RequestStatusOut:
-    """One shape for the tool and for the context of a sourcing turn (docs/07 §3.1)."""
+    """One shape for the tool and for the context of a sourcing turn (docs/agent.md §3.1)."""
     items = tx.session.execute(
         select(RequestItem, Product.moph_name)
         .join(Product, Product.id == RequestItem.product_id)

@@ -1,7 +1,7 @@
 import type { Schemas } from './api/client'
 import { strings } from './strings/en'
 
-// How numbers and times are written everywhere (docs/11 §8): LBP first with the USD
+// How numbers and times are written everywhere (docs/ui_design.md §8): LBP first with the USD
 // amount beside it, 24-hour Beirut time with a day word, Western digits.
 
 const BEIRUT = 'Asia/Beirut'
@@ -67,7 +67,7 @@ export function dayAndClock(moment: string | Date, now: string | Date): string {
 
 /** A moment inside a sentence: "16:00" today, "tomorrow 01:30", or "Fri 20 Nov 10:00",
  * counted from `now` (the server's clock: the demo clock may be ahead of the device's).
- * A watch started at 19:30 ends at 01:30 the next day, which "until 01:30" hid (B#39). */
+ * A watch started at 19:30 ends at 01:30 the next day, which "until 01:30" would hide. */
 export function clockInSentence(moment: string | Date, now: string | Date): string {
   const words = dayAndClock(moment, now)
   if (words.startsWith(`${c.today} `)) return words.slice(c.today.length + 1)
@@ -78,15 +78,15 @@ export function clockInSentence(moment: string | Date, now: string | Date): stri
 }
 
 /** The same, with today said too: "today 23:30", "tomorrow 01:30", "Fri 20 Nov 10:00".
- * For a watch's end: its six hours often cross midnight, and "until 23:30" left the
- * reader to work out which day it meant (B#39). */
+ * For a watch's end: its six hours often cross midnight, and "until 23:30" would leave the
+ * reader to work out which day it meant. */
 export function dayClockInSentence(moment: string | Date, now: string | Date): string {
   const words = dayAndClock(moment, now)
   if (words.startsWith(`${c.today} `)) return `${c.todayInSentence} ${words.slice(c.today.length + 1)}`
   return clockInSentence(moment, now)
 }
 
-/** "45 min", "2 h", "1 h 20 min": a length of time, never "80 min" (A#37). */
+/** "45 min", "2 h", "1 h 20 min": a length of time, never "80 min". */
 export function duration(minutes: number): string {
   const whole = Math.max(0, Math.round(minutes))
   return c.duration(Math.floor(whole / 60), whole % 60)
@@ -97,8 +97,8 @@ export const LONGEST_WALK_SHOWN_MIN = 60
 
 /**
  * "4 min by car · 21 min on foot": how far a pharmacy is, in the words and the order of
- * the assistant's cards (A#37). The walk is left out above an hour ("1294 min on foot"
- * helped nobody) and a long time is written in hours: the cards don't do these two yet,
+ * the assistant's cards. The walk is left out above an hour ("1294 min on foot" helps
+ * nobody) and a long time is written in hours: the cards don't do these two yet,
  * and this function is exported for them.
  */
 export function tripWords(carMin: number, walkMin: number): string {
@@ -109,7 +109,7 @@ export function tripWords(carMin: number, walkMin: number): string {
 }
 
 /** A reservation's state in a sentence. The server's words, except a missed pickup, which
- * is never called "Expired": that word is for a box's date, shown beside it (B#13). */
+ * is never called "Expired": that word is for a box's date, shown beside it. */
 export function reservationWords(reservation: Schemas['Reservation']): string {
   if (reservation.state === 'EXPIRED_NO_SHOW') return strings.ticket.missedPickup
   return reservation.status_text
@@ -135,9 +135,9 @@ export function beirutHour(moment: Date = new Date()): number {
 }
 
 /**
- * Where Google Maps shows the way to a pharmacy (the owner, 2026-11-18, BLD-D43).
+ * Where Google Maps shows the way to a pharmacy.
  *
- * **Only the pharmacy's pin is in the link: never where the client is** (docs/11 §11).
+ * **Only the pharmacy's pin is in the link: never where the client is** (docs/ui_design.md §11).
  * Google Maps fills "from" itself with the device's own location, if the client lets it:
  * that is between the client's device and Google, and nothing of it passes through
  * DawaLink. On a phone the link opens the Maps app.
@@ -167,7 +167,7 @@ const LATIN_LETTER = /[A-Za-z]/g
 
 /**
  * `'ar'` for text a person or the model wrote in Arabic letters, so a screen reader reads
- * it with an Arabic voice (B#10); `undefined` otherwise, so the page's English is kept.
+ * it with an Arabic voice; `undefined` otherwise, so the page's English is kept.
  * Arabizi is Latin letters, and stays English. Put it next to `dir="auto"`, on the element
  * that holds only the written text: never on a label in English beside it.
  */

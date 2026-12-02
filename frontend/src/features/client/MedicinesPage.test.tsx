@@ -47,7 +47,7 @@ function medicinesApi(more: Record<string, unknown> = {}) {
   })
 }
 
-describe('Watches on Home (B#39)', () => {
+describe('Watches on Home', () => {
   it('says the day a watch ends when it is not today, by the server clock', async () => {
     medicinesApi({
       'GET /api/v1/watches': { items: [{ ...WATCH, ends_at: '2026-11-16T23:30:00Z' }], server_now: NOW },
@@ -61,7 +61,7 @@ describe('Watches on Home (B#39)', () => {
 })
 
 describe('My medicines', () => {
-  it("shows a watch's offer in amber: the client's tap is needed (B#17)", async () => {
+  it("shows a watch's offer in amber: the client's tap is needed", async () => {
     medicinesApi({ 'GET /api/v1/watches': { items: [{ ...WATCH, state: 'OFFER_PENDING' }], server_now: NOW } })
     renderApp(<AppRoutes />, { path: '/medicines' })
 
@@ -69,7 +69,7 @@ describe('My medicines', () => {
     expect(within(watching).getByText(m.watchOffer)).toHaveClass('status-pill--amber')
   })
 
-  it('says the day a watch ends when it is not today (B#39)', async () => {
+  it('says the day a watch ends when it is not today', async () => {
     // Started at 19:30: it ends at 01:30 the next day, by the server's clock.
     medicinesApi({
       'GET /api/v1/watches': { items: [{ ...WATCH, ends_at: '2026-11-16T23:30:00Z' }], server_now: NOW },
@@ -79,7 +79,7 @@ describe('My medicines', () => {
     expect(await screen.findByText(m.watchUntil('tomorrow 01:30', 'Beirut'))).toBeInTheDocument()
   })
 
-  it('says "today" for a watch that ends today, so the day is never guessed (B#39)', async () => {
+  it('says "today" for a watch that ends today, so the day is never guessed', async () => {
     medicinesApi()
     renderApp(<AppRoutes />, { path: '/medicines' })
 
@@ -102,7 +102,7 @@ describe('My medicines', () => {
     expect(within(panel).queryByRole('link')).not.toBeInTheDocument()
   })
 
-  it('says so when [Stop watching] failed, keeps the row, and never sends twice at once (A#41)', async () => {
+  it('says so when [Stop watching] failed, keeps the row, and never sends twice at once', async () => {
     const api = medicinesApi({ [`POST /api/v1/watches/${WATCH.id}/cancel`]: refusal(503, 'SERVICE_UNAVAILABLE') })
     renderApp(<AppRoutes />, { path: '/medicines' })
     const user = userEvent.setup()
@@ -116,7 +116,7 @@ describe('My medicines', () => {
     await waitFor(() => expect(stop).toBeEnabled())
   })
 
-  it('calls a reservation nobody came for a missed pickup, never "Expired" (B#13)', async () => {
+  it('calls a reservation nobody came for a missed pickup, never "Expired"', async () => {
     const missed = { ...RESERVATION, state: 'EXPIRED_NO_SHOW', status_text: "Expired: it wasn't picked up in time" }
     medicinesApi({ 'GET /api/v1/reservations': { ...none, items: [missed] } })
     const { container } = renderApp(<AppRoutes />, { path: '/medicines' })
@@ -142,7 +142,7 @@ describe('My medicines', () => {
   })
 })
 
-describe('A list that is loading (B#43)', () => {
+describe('A list that is loading', () => {
   it("shows its cards' grey shapes, and says it is loading", async () => {
     medicinesApi({ 'GET /api/v1/reservations': () => new Promise(() => {}) })
     const { container } = renderApp(<AppRoutes />, { path: '/medicines' })

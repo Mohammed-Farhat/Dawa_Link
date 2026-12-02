@@ -1,4 +1,5 @@
-"""The runner of suite E7 (docs/08 E7): a played client and the agent talk until cards
+"""The runner of suite E7 (eval/history/README.md E7): a played client and the agent talk until
+cards
 appear. Both are stand-ins here: no paid service."""
 
 import uuid

@@ -43,7 +43,7 @@ describe('The pickup ticket', () => {
     // Its spoken name starts with its visible word, and says that it opens a new tab.
     const link = await screen.findByRole('link', { name: `${s.directions} ${strings.common.opensNewTab}` })
 
-    // Google Maps, with the pharmacy as the destination and nothing else (BLD-D43):
+    // Google Maps, with the pharmacy as the destination and nothing else:
     // the map fills "from" itself, on the client's own device.
     expect(link).toHaveAttribute('href', directionsUrl(RESERVATION.pharmacy.pin))
     expect(link).toHaveAttribute(
@@ -77,7 +77,7 @@ describe('The pickup ticket', () => {
     expect(screen.queryByRole('button', { name: s.cancel })).not.toBeInTheDocument()
   })
 
-  it('names what the page is in its heading (A#39)', async () => {
+  it('names what the page is in its heading', async () => {
     loggedIn()
     pretendApi({ 'GET /api/v1/auth/me': CLIENT, [`GET /api/v1${PATH}`]: RESERVATION })
     renderApp(<AppRoutes />, { path: PATH })
@@ -86,9 +86,9 @@ describe('The pickup ticket', () => {
     expect(screen.getByText(s.pay)).toBeInTheDocument()
   })
 
-  it('says first that a reservation is no longer waiting, with no "show this at the counter" (A#36)', async () => {
+  it('says first that a reservation is no longer waiting, with no "show this at the counter"', async () => {
     loggedIn()
-    // The server's older words: the page calls it a missed pickup all the same (B#13).
+    // The server's older words: the page calls it a missed pickup all the same.
     const missed = {
       ...RESERVATION,
       state: 'EXPIRED_NO_SHOW',

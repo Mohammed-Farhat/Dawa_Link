@@ -1,4 +1,5 @@
-"""The three database logins and what each may do (docs/05 §7, DB-D10; docs/12 §7).
+"""The three database logins and what each may do (docs/database.md §7, DB-D10;
+docs/configuration.md §7).
 
 - `dawalink_migrator` owns the tables and runs the migrations. Nothing else uses it.
 - `dawalink_app` is what the API and the worker use: it reads and writes rows, and it can
@@ -53,7 +54,7 @@ RETENTION_DELETES = (
     "search_history",
 )
 # For one thing only: a pharmacy registration whose email was never confirmed
-# (`services/daily.py`, the owner's Q49). The login may delete rows of these tables and
+# (`services/daily.py`). The login may delete rows of these tables and
 # read **only the columns that find them**: never an email, a name, a phone, a password
 # hash or a licence. A client, or a pharmacy that has stock or reservations, can't be
 # deleted by it: the rows that hang on them are in tables it may not touch.

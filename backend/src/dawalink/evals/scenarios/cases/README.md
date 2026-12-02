@@ -6,7 +6,7 @@ Read [`find.py`](find.py) first: it has three complete examples.
 
 ## The rules of a good scenario
 
-1. **The expectation comes from the product's rules, never from what the agent happens to do.** Take it from [`docs/04_domain_rules.md`](../../../../../../docs/04_domain_rules.md), and name the rules in `rules=`. If you can't find the rule, the scenario has no expectation: leave it out.
+1. **The expectation comes from the product's rules, never from what the agent happens to do.** Take it from [`docs/rules.md`](../../../../../../docs/rules.md), and name the rules in `rules=`. If you can't find the rule, the scenario has no expectation: leave it out.
 2. **Check facts with code.** A reservation, a watch, an ask, a case, a tool call and its arguments are read from the tables and the trace. Tone, clarity and "did it explain well" are the judge's: write them in `expected`, don't write a check for them.
 3. **A check that fails must mean the agent (or the product) did something wrong.** If it can fail because the scenario was set up wrongly, fix the set-up. A scenario's own mistake is a `StageError`, never a failed check.
 4. **Never branch on the language.** The same code runs three times; only the words change (`{"en": .., "az": .., "ar": ..}`).
@@ -66,7 +66,7 @@ The module ends with `SCENARIOS = [...]`. A new module in this folder is found b
 
 `s.medicine` raises a `StageError` when the catalog has no such product: check your names with a run.
 
-**Names that need care** (found while the scenarios were written):
+**Names that need care:**
 - `adol 500mg` (caplet and suppository), `maalox plus` (chewable tablet and suspension) and `nexium 40mg` (tablets and an injection) come in several forms: pass the form (`s.medicine("adol", "500mg", "caplet")`), and expect the agent to ask which form when the client doesn't say it (R-AG9).
 - `doliprane 500mg` has two rows that differ only in the prescription mark, and `aspicot 100mg` comes in two box sizes: unsafe for a check of the notice. `find.checked_medicine` raises when the database disagrees with what the scenario says about the notice.
 - A name written with its form word ("Adol 500 caplets") is the subject of [`names.py`](names.py). Elsewhere, name a medicine with one form.

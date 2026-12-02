@@ -17,8 +17,8 @@ import {
   RESERVATION,
 } from '../../test/render'
 
-// The client's long lists in numbered pages of 25, the page in the address (the owner,
-// 2026-11-23): the History of My medicines, and the notifications of both portals.
+// The client's long lists in numbered pages of 25, the page in the address: the History of
+// My medicines, and the notifications of both portals.
 
 const NOW = CONFIG.server_now
 const p = strings.pager

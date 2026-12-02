@@ -1,11 +1,10 @@
 """a client deletes their account
 
-The owner, 2026-11-20: "Delete my account" (it was postponed, decision log D4). A client
-deletes their own account from their profile (docs/04 R-AU10). The user row stays,
-emptied of everything personal, because reservations, the books and the audit log point
-at it; the profile says DELETED and when. What the app's login may not delete (the
-chats, the notifications, the emails) is erased by the clean-up soon after, and
-`emptied_at` says when it was.
+"Delete my account": a client deletes their own account from their profile (docs/rules.md
+R-AU10). The user row stays, emptied of everything personal, because reservations, the
+books and the audit log point at it; the profile says DELETED and when. What the app's
+login may not delete (the chats, the notifications, the emails) is erased by the clean-up
+soon after, and `emptied_at` says when it was.
 
 An email queued for a deleted account is never sent: it becomes DROPPED, a state of its
 own, so it is neither a lie ("sent") nor an alert ("dead").

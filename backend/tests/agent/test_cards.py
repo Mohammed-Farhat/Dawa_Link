@@ -1,7 +1,8 @@
-"""Cards: what a reply may show, and what a tap does (docs/04 R-AG7, INV-21; docs/06 §6.7).
+"""Cards: what a reply may show, and what a tap does (docs/rules.md R-AG7, INV-21; docs/api.md
+§6.7).
 
 Also the output guard, on whole turns: one chance to fix a reply, then our own words
-(docs/07 §7.2, AG-D9; docs/09 FA-5 to FA-8, FA-22, FA-23).
+(docs/agent.md §7.2, AG-D9; docs/failure_matrix.md FA-5 to FA-8, FA-22, FA-23).
 """
 
 import json
@@ -268,7 +269,7 @@ class TestWhatAReplyMayShow:
         assert scene.run(result).guardrails == ["pii"]
 
     def test_a_number_to_dial_is_fixed_by_the_model_when_it_is_told(self, scene: Scene) -> None:
-        """FA-60, the owner's rule of 2026-11-30: never a number for emergency services."""
+        """FA-60: never a number for emergency services."""
         result = scene.turn(
             reply("If this is a medical emergency, call the Red Cross on 140 now."),
             reply("If this is a medical emergency, contact a doctor or emergency services now."),
@@ -302,8 +303,8 @@ class TestWhatAReplyMayShow:
         assert "140" not in str([m.text_redacted for m in scene.messages()])
 
     def test_after_not_sold_here_a_reply_carries_no_quick_replies(self, scene: Scene) -> None:
-        """FA-59. Seen in the replay of 2026-11-30: beside "we don't carry it", quick
-        replies named other medicines. One tap away, they read as "take this instead"."""
+        """FA-59: beside "we don't carry it", quick replies that name other medicines are
+        one tap away from reading as "take this instead"."""
         scene.world.make.product(moph_name="ZANAXOL", search_name="zanaxol", controlled=True)
 
         result = scene.turn(
@@ -421,7 +422,7 @@ class TestWhatAReplyMayShow:
         assert scene.run(result).guardrails == ["recommended"]
 
     def test_a_reply_the_models_own_safety_declined(self, scene: Scene) -> None:
-        """docs/07 §10: a refusal is about this message, not the provider being down."""
+        """docs/agent.md §10: a refusal is about this message, not the provider being down."""
         result = scene.turn(LLMRefused("declined"))
 
         assert (result.status, result.outcome) == (Status.DONE, "guardrail_blocked")

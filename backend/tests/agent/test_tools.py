@@ -1,8 +1,8 @@
-"""The 19 tools, called one by one as a model would call them (docs/07 §4, §11).
+"""The 19 tools, called one by one as a model would call them (docs/agent.md §4, §11).
 
 Each test sends JSON arguments and reads the JSON result: exactly what crosses the line
 between the model and our code. Rules covered: INV-8, INV-11, INV-21, INV-24; R-AG6 to
-R-AG8; R-F1, R-F3; R-S2; R-W1; R-E8; N-39; docs/09 FA-13, FA-21, FA-26, FA-27, FA-31.
+R-AG8; R-F1, R-F3; R-S2; R-W1; R-E8; N-39; docs/failure_matrix.md FA-13, FA-21, FA-26, FA-27, FA-31.
 """
 
 import re
@@ -36,13 +36,13 @@ def keys_in(value: Any) -> set[str]:
 
 class TestTheToolList:
     def test_there_are_19_tools_and_reply(self) -> None:
-        """AG-D2, BLD-D14, BLD-D17: 6 that read, 7 that make cards, 6 that act."""
+        """AG-D2: 6 that read, 7 that make cards, 6 that act."""
         assert len(ALL) == 19
         assert len({tool.name for tool in ALL}) == 19
         assert REPLY_SPEC.name == "reply"
 
     def test_each_mode_has_its_own_tools(self) -> None:
-        """docs/07 §2."""
+        """docs/agent.md §2."""
         assistant, sourcing = set(for_mode(AgentMode.ASSISTANT)), set(for_mode(AgentMode.SOURCING))
 
         assert assistant - sourcing == {"prepare_request_summary", "create_watch", "set_area"}
@@ -226,7 +226,7 @@ class TestSearching:
         assert found["no_match"]["latest_expiry"] == (TODAY + 5 * DAY).isoformat()
 
     def test_a_later_pickup_day_leaves_fewer_days(self, scene: Scene) -> None:
-        """R-F6, BLD-D2: the box lasts 7 days from today, not from tomorrow."""
+        """R-F6: the box lasts 7 days from today, not from tomorrow."""
         scene.stock(days_left=6)
 
         today = scene.tool("find_options", product_ids=[scene.augmentin], days_of_use=7)
@@ -262,7 +262,7 @@ class TestSearching:
 
 
 class TestNamingAnArea:
-    """ "I'm in Hamra" instead of sharing a location (R-S2, BLD-D14)."""
+    """ "I'm in Hamra" instead of sharing a location (R-S2)."""
 
     @pytest.fixture
     def nowhere(self, scene: Scene) -> uuid.UUID:
@@ -338,7 +338,7 @@ class TestNamingAnArea:
     def test_the_district_can_be_written_any_listed_way(
         self, scene: Scene, nowhere: uuid.UUID
     ) -> None:
-        """BLD-D15: with the map's villages, many names are in several districts."""
+        """With the map's villages, many names are in several districts."""
         with scene.world.as_owner():
             scene.world.session.execute(
                 text(
@@ -518,7 +518,7 @@ class TestProposing:
     def test_a_card_the_tap_would_refuse_is_not_made(
         self, scene: Scene, arguments: dict[str, Any], code: str
     ) -> None:
-        """docs/07 §4.3, FA-26: the same checks as the tap, without a lock."""
+        """docs/agent.md §4.3, FA-26: the same checks as the tap, without a lock."""
         box = scene.stock(units=2, days_left=30)
 
         made = scene.tool(
@@ -865,8 +865,8 @@ class TestActingInAChat:
         self, scene: Scene
     ) -> None:
         """R-F1: the client first said nothing about the days (1), then "for 5 days". The
-        watch that was running offered a box that lasts 1 day (seen on the owner's own chat,
-        2026-11-23). A later call with the tool's default of 1 day shortens nothing."""
+        running watch must not keep offering a box that lasts 1 day. A later call with the
+        tool's default of 1 day shortens nothing."""
         scene.tool("create_watch", product_id=scene.augmentin)
 
         longer = scene.tool("create_watch", product_id=scene.augmentin, days_of_use=5)

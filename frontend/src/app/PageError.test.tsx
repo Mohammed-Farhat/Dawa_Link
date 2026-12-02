@@ -12,7 +12,7 @@ vi.mock('../features/admin/AdminPortal', () => {
   throw new TypeError('Failed to fetch dynamically imported module')
 })
 
-describe('A part of the website that fails to load (A#4)', () => {
+describe('A part of the website that fails to load', () => {
   it('says the page needs reloading, with the button, never a white page', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     loggedIn()

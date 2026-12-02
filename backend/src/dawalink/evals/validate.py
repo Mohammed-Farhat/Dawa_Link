@@ -1,11 +1,11 @@
 """Checks the development datasets: python -m dawalink.evals.validate
 
 For each file: every line is a well-formed case, no ID is used twice, the mix by language
-and by category is printed next to the plan's (docs/08 §2), and, with a catalog in the
-local database, every medicine a label names exists there.
+and by category is printed next to the planned mix (eval/history/README.md §2), and, with a
+catalog in the local database, every medicine a label names exists there.
 
-It reads `eval/history/datasets/` only. The held-out files are never opened by this command
-unless `--heldout` is given, which only the final run's session does.
+It reads `eval/history/datasets/`, or with `--heldout` the files of `eval/heldout/`; the
+repository holds none.
 """
 
 import argparse
@@ -21,7 +21,8 @@ from dawalink.evals import catalog_match
 from dawalink.evals.catalog_match import CatalogNames
 from dawalink.evals.datasets import DATASETS, HELDOUT, DatasetError, RCase, UCase, read
 
-# The whole sets of the plan (docs/08 §2.1, §2.2). A file holds its split's share of them.
+# The planned size of the whole sets, by category. A file holds a share of them; its own
+# counts are in eval/history/README.md §2.1, §2.2.
 U_PLAN = {
     "clear": 40,
     "days_pickup": 20,
@@ -97,7 +98,9 @@ def check(folder: Path, *, with_catalog: bool) -> list[str]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--no-catalog", action="store_true", help="skip the medicine names")
-    parser.add_argument("--heldout", action="store_true", help="the final run's session only")
+    parser.add_argument(
+        "--heldout", action="store_true", help="check eval/heldout/ (none in the repository)"
+    )
     arguments = parser.parse_args()
     if isinstance(sys.stdout, __import__("io").TextIOWrapper):
         sys.stdout.reconfigure(errors="replace")

@@ -7,8 +7,8 @@ import { strings } from '../strings/en'
 import { RESERVATION, renderApp } from '../test/render'
 import { reservationTone } from './reservationTone'
 
-// One meaning per colour (docs/11 §2.1, B#21): a reservation's state is the same colour
-// for the client, the pharmacy and the admin.
+// One meaning per colour (docs/ui_design.md §2.1): a reservation's state is the same colour for
+// the client, the pharmacy and the admin.
 
 const AT_THE_COUNTER = {
   id: RESERVATION.id,
@@ -29,7 +29,7 @@ const AT_THE_COUNTER = {
   closed_at: null,
 } satisfies Schemas['PharmacyReservation']
 
-describe('The colour of a reservation (B#21)', () => {
+describe('The colour of a reservation', () => {
   it('is green while it waits and once it is picked up, red when it failed, grey when cancelled', () => {
     expect(reservationTone('RESERVED')).toBe('green')
     expect(reservationTone('PICKED_UP')).toBe('green')

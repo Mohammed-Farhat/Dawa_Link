@@ -1,4 +1,4 @@
-"""What every tool shares (docs/07 §4.1).
+"""What every tool shares (docs/agent.md §4.1).
 
 - **Typed inputs.** A tool's arguments are a Pydantic model; anything else is refused with
   `INVALID_ARGUMENTS`, and the model can correct itself.
@@ -40,7 +40,8 @@ log = structlog.get_logger(__name__)
 
 
 class ToolError(StrEnum):
-    """Refusals that belong to the tools themselves, beside the services' codes (docs/06 §3.2)."""
+    """Refusals that belong to the tools themselves, beside the services' codes (docs/api.md
+    §3.2)."""
 
     UNKNOWN_TOOL = "UNKNOWN_TOOL"
     INVALID_ARGUMENTS = "INVALID_ARGUMENTS"
@@ -135,7 +136,7 @@ class Tool:
     arguments: type[Arguments]
     run: Callable[[Turn, Tx, Any], Output]
     modes: frozenset[AgentMode]
-    # What the chat shows while this tool runs ("Searching…"), if anything (docs/07 §3.2).
+    # What the chat shows while this tool runs ("Searching…"), if anything (docs/agent.md §3.2).
     progress: str | None = None
     # Work to do before the tool's transaction opens: asking the routing service.
     prepare: Callable[[Turn, Any], None] | None = None
@@ -189,7 +190,7 @@ def _problems(error: ValidationError) -> list[dict[str, str]]:
 def run_tool(
     turn: Turn, tools: dict[str, Tool], name: str, arguments: dict[str, Any]
 ) -> ToolOutcome:
-    """Runs one tool call and turns whatever happens into a result (docs/07 §4.1, §8)."""
+    """Runs one tool call and turns whatever happens into a result (docs/agent.md §4.1, §8)."""
     started = time.monotonic()
 
     def outcome(ok: bool, code: str | None, content: dict[str, Any]) -> ToolOutcome:

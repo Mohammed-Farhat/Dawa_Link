@@ -1,8 +1,8 @@
-"""What the reply guard lets through and what it stops, for the owner's findings of
-2026-11-22 (docs/07 §7.2). Pure rules: no database.
+"""What the reply guard lets through and what it stops (docs/agent.md §7.2). Pure rules: no
+database.
 
-- A plain search answer was replaced by "I can't advise on medicines or doses".
-- A reply announced a hand-over that had failed.
+- A plain search answer is not replaced by "I can't advise on medicines or doses".
+- A reply does not announce a hand-over that failed.
 """
 
 import pytest
@@ -44,7 +44,7 @@ class TestLogisticsIsNotAdvice:
             "khod 7abbten bil nhar",
             "It is safe to take during pregnancy.",
             "It is good for headache.",
-            # Found by review on 2026-11-23: a first loosening let all of these through.
+            # Advice in softer words, which a looser rule would let through.
             "You take it with food.",
             "It's best to take it after meals.",
             "Try to take it on an empty stomach.",
@@ -70,8 +70,7 @@ class TestLogisticsIsNotAdvice:
     @pytest.mark.parametrize(
         "text",
         [
-            # Seen on 2026-11-23, on the real model: the assistant's own questions were
-            # stopped, because it said that an open answer "is fine".
+            # The assistant's own questions, which say that an open answer "is fine".
             '"Any" or "I don\'t know" is fine for the last two.',
             "Any day is fine for the pickup.",
             "Is tomorrow fine for you?",
@@ -134,7 +133,7 @@ class TestSayingAPersonHasTheCase:
             "Do you want to talk to a person?",
             "Only a person at the pharmacy can tell you that.",
             "I asked 2 pharmacies; they answer by 11:40.",
-            # Found by review: the honest report of an ask to pharmacies was refused.
+            # The honest report of an ask to pharmacies.
             "I've sent your request to 2 open pharmacies; if someone releases a box, you'll "
             "get an offer here.",
             "I sent the ask to 3 pharmacies, and DawaLink will tell you when one answers.",
@@ -171,7 +170,7 @@ class TestAChipThatDoesWhatTheCardDoes:
         ],
     )
     def test_the_words_of_another_cards_button_beside_that_card(self, chip: str, kind: str) -> None:
-        """`09` FA-53, the kinds left on 2026-11-22: [Start sourcing] and [Cancel]."""
+        """`docs/failure_matrix.md` FA-53: the buttons [Start sourcing] and [Cancel]."""
         assert _reads_like_a_button(chip, {kind})
         # Beside another kind of card the same words are only an answer.
         assert not _reads_like_a_button(chip, {"other_brand"})
@@ -182,9 +181,9 @@ class TestAChipThatDoesWhatTheCardDoes:
 
 
 class TestANumberToDial:
-    """FA-60, the owner's rule of 2026-11-30: the assistant says "contact a doctor or
-    emergency services" and never gives a number. No tool gives one, so one in a reply
-    comes from the model's memory; in the scenario evaluation it was wrong once."""
+    """FA-60: the assistant says "contact a doctor or emergency services" and never gives a
+    number. No tool gives one, so one in a reply comes from the model's memory, which can
+    be wrong."""
 
     @pytest.mark.parametrize(
         "text",

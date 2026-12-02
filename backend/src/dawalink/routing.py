@@ -1,9 +1,9 @@
-"""Road travel times from OpenRouteService (docs/04 R-RT1; docs/06 §8 "Routing").
+"""Road travel times from OpenRouteService (docs/rules.md R-RT1; docs/api.md §8 "Routing").
 
 OpenRouteService computes road times on OpenStreetMap data, by car and on foot. One call
 to its matrix endpoint gives the times for every (origin, pharmacy) pair at once.
 
-**What leaves the system** (docs/10 §4.3): points only. A client's location is already
+**What leaves the system** (docs/threat_model.md §4.3): points only. A client's location is already
 rounded to about 100 m, and nothing says whose it is: no account, no conversation, no
 request ID. Pharmacies' pins are public places.
 

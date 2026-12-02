@@ -1,4 +1,4 @@
-"""Every state change writes exactly one audit event naming its actor (docs/04 INV-13).
+"""Every state change writes exactly one audit event naming its actor (docs/rules.md INV-13).
 
 `before` and `after` hold states, quantities and IDs only: never a name, an email, a phone
 number or a location.

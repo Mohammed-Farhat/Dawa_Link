@@ -1,4 +1,4 @@
-"""Early release: asking open pharmacies to release privately held stock (docs/04 SM-6)."""
+"""Early release: asking open pharmacies to release privately held stock (docs/rules.md SM-6)."""
 
 from collections.abc import Sequence
 from dataclasses import dataclass

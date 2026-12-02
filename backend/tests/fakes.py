@@ -1,4 +1,4 @@
-"""Stand-ins for the outside services, shared by the tests (docs/09 FM-D4)."""
+"""Stand-ins for the outside services, shared by the tests (docs/failure_matrix.md FM-D4)."""
 
 import uuid
 from collections.abc import Mapping

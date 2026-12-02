@@ -1,4 +1,4 @@
-"""Every table model, in the seven areas of docs/05 §3.
+"""Every table model, in the seven areas of docs/database.md §3.
 
 Importing this package registers all 37 tables on `Base.metadata`, which Alembic and the
 tests read.

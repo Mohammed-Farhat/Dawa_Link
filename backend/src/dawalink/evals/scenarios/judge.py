@@ -8,7 +8,7 @@ The course's chapter 9 calls this LLM-as-a-judge. How it is used here:
 - **never the last word on a fact**: whether a box was reserved, a tool was called or an
   order changed is read from the tables and the traces (`Stage.check`). The judge's
   scores are reported next to those checks, and a sample of its verdicts is read by a
-  person (`08` §4).
+  person (`eval/history/README.md` §5, E8).
 """
 
 import json

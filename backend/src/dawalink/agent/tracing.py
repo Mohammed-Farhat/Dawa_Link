@@ -1,4 +1,4 @@
-"""One trace per turn (docs/07 §9.1, AG-D14; docs/09 FX-6).
+"""One trace per turn (docs/agent.md §9.1, AG-D14; docs/failure_matrix.md FX-6).
 
 A turn collects what happened in a `TurnTrace`: its spans, their timings, and the
 already-redacted text. When the turn is over, the trace is handed to a `Tracer`.

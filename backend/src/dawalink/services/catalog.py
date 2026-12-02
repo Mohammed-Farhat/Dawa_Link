@@ -1,4 +1,4 @@
-"""Finding medicines in the catalog (docs/04 R-C5, R-C6; the agent's `search_catalog`).
+"""Finding medicines in the catalog (docs/rules.md R-C5, R-C6; the agent's `search_catalog`).
 
 Controlled medicines are never returned, by any path (INV-6).
 """
@@ -244,7 +244,7 @@ def find_by_name(tx: Tx, query: str, *, among: Sequence[uuid.UUID] | None = None
     """Every medicine a typed name stands for (CS-6).
 
     `among`: only these products are looked at. The search page itself asks
-    `find_in_stock`, which looks at the whole catalog first (review B#1); the last
+    `find_in_stock`, which looks at the whole catalog first; the last
     searches ask this one, to keep only a name the catalog knows.
 
     One or two letters are the start of a name's word ("p": Panadol, Plavix), never a
@@ -292,8 +292,8 @@ def find_in_stock(tx: Tx, query: str, stocked: Collection[uuid.UUID]) -> NameSea
     Concor), only that medicine is shown, and with none on a shelf the answer is empty:
     the page says that no pharmacy has it and offers the assistant. It is never "the
     closest name in stock", which would call a correct name a misspelling and lead the
-    client to another brand (B-Cor) with [Reserve] and no "ask the pharmacist first"
-    (review B#1). Another brand is shown only by the assistant (BLD-D17).
+    client to another brand (B-Cor) with [Reserve] and no "ask the pharmacist first".
+    Another brand is shown only by the assistant.
 
     Only when the catalog knows no medicine by the words is the closest name in stock
     offered, and said to be the closest ("pandol": the Panadols). Even then, never
@@ -363,7 +363,7 @@ def _best(rows: Sequence[Row[Any]]) -> Row[Any]:
 
 def _another_brand_of(meant: Sequence[Row[Any]]) -> Callable[[Row[Any]], bool]:
     """Whether a row is another brand of one of these medicines: the same equivalence key
-    under another name (R-C10). The same name is the same medicine, whoever makes it (Q38)."""
+    under another name (R-C10). The same name is the same medicine, whoever makes it."""
     keys = {row.equivalence_key for row in meant if row.equivalence_key is not None}
     names = {row.search_name for row in meant}
     return lambda row: row.equivalence_key in keys and row.search_name not in names
@@ -518,10 +518,9 @@ def same_brand(tx: Tx, product_id: uuid.UUID) -> set[uuid.UUID]:
     itself, and every row of the same medicine with the same name.
 
     The Ministry lists one name several times: another box size, another registration,
-    and for generics named after their ingredient, another maker. The owner's rule
-    (2026-11-15, R-C10): same name, same medicine. A client who writes the name
-    asked for no company, so every box that carries that name is theirs to reserve. A
-    different name is another brand (R-C10).
+    and for generics named after their ingredient, another maker. The rule (R-C10): same
+    name, same medicine. A client who writes the name asked for no company, so every box
+    that carries that name is theirs to reserve. A different name is another brand (R-C10).
     """
     product = tx.session.get_one(Product, product_id)
     if product.equivalence_key is None:

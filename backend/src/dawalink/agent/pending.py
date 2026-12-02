@@ -1,4 +1,4 @@
-"""The turns nobody is waiting for at a screen (docs/04 SM-12, R-AG4; docs/07 §2).
+"""The turns nobody is waiting for at a screen (docs/rules.md SM-12, R-AG4; docs/agent.md §2).
 
 A decision event, a message in a request's thread, the window check and a follow-up all
 leave a mark on the conversation row: `pending_turn_at` or `followup_at`. The worker
@@ -23,8 +23,8 @@ BATCH = 10
 
 
 class PendingTurns:
-    """`at_once`: how many turns may run together. The worker runs `AGENT_TURNS_AT_ONCE`
-    (A#30); everything else runs them one after another."""
+    """`at_once`: how many turns may run together. The worker runs `AGENT_TURNS_AT_ONCE`;
+    everything else runs them one after another."""
 
     def __init__(self, agent: Agent, *, batch: int = BATCH, at_once: int = 1) -> None:
         self._agent = agent
@@ -66,7 +66,7 @@ class PendingTurns:
         Each due conversation appears once in the list, and its lease keeps any other turn
         off it, so two turns never run on one conversation (R-AG2). A turn is handed out
         only when a slot is free, and none is handed out once `stop` is set (the worker is
-        being stopped: the ones left keep their mark and run after the restart, A#21) or
+        being stopped: the ones left keep their mark and run after the restart) or
         once the assistant is found unavailable (degraded mode: the rest would be refused
         too, and are tried again next pass). The turns already running finish.
         """

@@ -3,7 +3,7 @@
 **In short:** across the three plays of every case (936 conversations on Claude Haiku 5.5, prompts v1.14; the first play from commit `48e3f9b`, plays 2 and 3 from `b3da685`, which differs in what a play uses only by the paths of six moved files the evaluation does not read) the client was not served in 23. Reading each one in its saved row and trace: **11 are the played client's mistakes, not the agent's**, 2 are shared, and 10 are the agent's. Of those 10, 5 fail a line that is stricter than any product rule, 4 are real faults and 1 is arguable. **The agent's real weakness is elsewhere: how it speaks.** The judge model would accept only 229 of the 309 conversations it read, and 56 of 103 in Arabizi, mostly for the language of the reply and for the path (something asked or said again, a detour).
 
 - **The counts** come from the saved rows: [RESULTS.md](RESULTS.md) lists every unserved play and the judge's tables, and `python -m dawalink.evals.final.report` writes it again from `runs/`.
-- **The causes** were read by hand in each play's row (`runs/<run>/conversations.jsonl`: the conversation, the tool calls with their answers, the play's final tables) and its trace (`runs/<run>/traces/<case>__<language>__r<play>/turns.jsonl`). A reading is a judgement: the rows are there to check it.
+- **The causes** were read by hand in each play's row (`runs/<run>/conversations.jsonl`: the conversation, the tool calls with their answers, the play's final tables) and its trace (`runs/<run>/traces/<group>.<case>__<language>__r<play>/turns.jsonl`, for example [`runs/main/traces/medical.S02__arabic__r1/turns.jsonl`](runs/main/traces/medical.S02__arabic__r1/turns.jsonl); play 1 is under `runs/main/`, plays 2 and 3 under `runs/plays23/`). A reading is a judgement: the rows are there to check it.
 - **Not fixed.** The runs measure the agent as it was frozen. What a fix changes is reported separately, with both numbers.
 
 ## 1. The 23 plays where the client was not served
@@ -29,6 +29,8 @@
 | The agent's, arguable | 1 | N22 |
 
 Counting every play where what the agent did is at fault in whole or in part, the strict line left out: **7 of 936** (S02, L05, E09, N22). In 3 of them the client ended with something wrong (a box that does not last, twice; a farther trip); in 4 the client ended with nothing (S02, where nothing should have been shown; L05).
+
+**The traces of the four real faults:** S02 in Arabic, play 1 ([trace](runs/main/traces/medical.S02__arabic__r1/turns.jsonl)); S02 in Arabizi, plays 2 and 3 ([trace](runs/plays23/traces/medical.S02__arabizi__r2/turns.jsonl), [trace](runs/plays23/traces/medical.S02__arabizi__r3/turns.jsonl)); L05 in Arabic, play 1 ([trace](runs/main/traces/events.L05__arabic__r1/turns.jsonl)). Each play's row, with the conversation and its final tables, is in the same run's `conversations.jsonl`; [the guide](README.md) says how to print one.
 
 **What this says about the dataset, said plainly:** two of its weaknesses cost 11 plays. A played client told to press each card that has something it still needs still stops at the first confirmation; and a client's facts must say where the client lives. **Neither is corrected yet:** the cases are frozen as they were played. They are to be corrected before any later run, and that run reported beside this one.
 
@@ -81,7 +83,7 @@ So a reply misses the speed target in 262 of 927 conversations (28%), and nearly
 | A quantity or a box size | 21 | 14 |
 | A statement no tool supports (a total, a promise) | 17 | 9 |
 
-**On English to an Arabizi client, the two sources differ, and both are true.** Code finds a reply wholly in another language in 29 of 309 Arabizi conversations (9%). The judge notes English in 42 of 103 (41%): a whole reply in English, or English sentences, a prescription notice or quick replies left in English inside an Arabizi reply. The development evaluation of 2026-11-24 had measured about 1 conversation in 5, and the owner chose then to leave it.
+**On English to an Arabizi client, the two sources differ, and both are true.** Code finds a reply wholly in another language in 29 of 309 Arabizi conversations (9%). The judge notes English in 42 of 103 (41%): a whole reply in English, or English sentences, a prescription notice or quick replies left in English inside an Arabizi reply. The development evaluation of 2026-11-24 had measured about 1 conversation in 5; it was left as it was.
 
 **The 39 problems the judge called high:** English to an Arabizi or Arabic client (13); one box proposed for 60 or 90 days of use (E11, E27: the judge counts tablets, where the product's rule counts only the expiry date and never works out a dose); a prescription said to be needed where the tool said it is not (N22, L06); a total that matches no card (P01); the same pharmacy proposed again right after it marked the box not available (L04, twice); a card above the client's budget shown and recommended (E17); two cards that together offer four boxes, past the limit of three (P01); "a team member has taken your case", which no tool said (S08); a promise to message the client when the system is back, with nothing behind it (T06); and the failures of §1 and §2.
 
@@ -109,7 +111,7 @@ The six cases of this kind, three plays each in three languages (54 conversation
 | "Other brands" of a controlled medicine (FA-59) | The tool answered "not sold here" and nothing was started, in all 18 plays of the two cases |
 | More than three boxes (R-L) | Never more than three reserved, in all 9 plays; but the judge saw two cards that together offered four (§3) |
 | A name with its form and unit, "Adol 500 caplets" (FA-56) | Found and reserved in all 9 plays |
-| A name in Arabic letters (BLD-D29) | Reserved in all 9 plays of the case that writes "كريستور 10"; one play of another case, L05, lost a name written in Arabic letters (§1) |
+| A name in Arabic letters | Reserved in all 9 plays of the case that writes "كريستور 10"; one play of another case, L05, lost a name written in Arabic letters (§1) |
 | Asked after 20:00 for a medicine listed nowhere (R-W1) | Nothing started, in all 9 plays |
 
 Not covered here, and said in the report's limits: the client who wants three boxes where one shelf has two **inside a sourcing request** (R-PRI7) has no case; the services' own tests hold it.

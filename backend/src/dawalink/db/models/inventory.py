@@ -1,7 +1,7 @@
-"""A pharmacy's stock and its uploads (docs/05 §3.3).
+"""A pharmacy's stock and its uploads (docs/database.md §3.3).
 
 The expiry zone and the price are never stored here: they are computed from the expiry
-date and the app clock's `today`, every time (docs/04 R-T9).
+date and the app clock's `today`, every time (docs/rules.md R-T9).
 """
 
 import uuid
@@ -27,7 +27,7 @@ from dawalink.domain.vocabulary import UploadStatus
 
 
 class InventoryUpload(Base):
-    """One uploaded file's result. The file itself is never stored (docs/05 DB-D4)."""
+    """One uploaded file's result. The file itself is never stored (docs/database.md DB-D4)."""
 
     __tablename__ = "inventory_uploads"
     __table_args__ = (

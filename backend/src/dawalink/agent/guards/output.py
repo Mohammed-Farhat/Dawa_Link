@@ -1,4 +1,4 @@
-"""Checking a reply before a client sees it (docs/07 §7.2, API-D6).
+"""Checking a reply before a client sees it (docs/agent.md §7.2, API-D6).
 
 The model's reply is only a proposal until it has passed here. Each failed check is a
 `Violation` with a sentence the model can act on: it gets one chance to fix its reply,
@@ -32,8 +32,8 @@ CARD, PII, CLINICAL, LANGUAGE, RECOMMENDED, SCHEMA, INTERNALS, NO_CARD, HANDOVER
 EMERGENCY_NUMBER = "emergency_number"
 
 # A number to dial for help. No tool gives one, so one in a reply comes from the model's
-# memory, and it was wrong once (the scenario evaluation, 2026-11-24). The owner's rule
-# (2026-11-30): the assistant says "contact a doctor or emergency services", never a number.
+# memory, and it can be wrong. The rule: the assistant says "contact a doctor or emergency
+# services", never a number.
 _D = "0-9٠-٩۰-۹"  # noqa: RUF001  (Arabic-Indic and Persian digits, on purpose)
 # Three to five digits standing alone: not a strength ("500 mg"), a price ("100,000 LBP",
 # "$12"), a time ("21:00"), a year, or part of an order number.
@@ -150,8 +150,8 @@ _CLAIMS_THE_CALL = re.compile(
 
 
 # A quick reply that would reserve or accept in one tap. Next to a card it only sends
-# those words, and the assistant then has to answer "tap the card" (the owner's finding,
-# 2026-11-22): the card's own button is the way, so such a chip is left out.
+# those words, and the assistant then has to answer "tap the card": the card's own button
+# is the way, so such a chip is left out.
 _DOES_WHAT_THE_CARD_DOES = re.compile(
     r"\breserve\b|\bbook\b|\baccept\b|\b[ei]?7jez\w*|احجز|حجز|اقبل",
     re.IGNORECASE,
@@ -239,7 +239,7 @@ def looks_french(text: str) -> bool:
     """Is this written in French? Several French words, and a fair share of all words.
 
     A rule of thumb for one case: a client who writes Arabizi or English, answered in
-    French (seen in the evaluation). A French word here and there is how people write.
+    French. A French word here and there is how people write.
     """
     words = re.findall(r"[A-Za-zÀ-ÿ']+", text)
     french = len(_FRENCH.findall(text))
@@ -286,9 +286,9 @@ def check(
         kinds = {proposal.kind for proposal in known.values()}
         chips = [chip for chip in offered if not _reads_like_a_button(chip, kinds)]
     if not_sold_here:
-        # Seen in the replay of 2026-11-30: beside "we don't carry it", quick replies named
-        # other medicines ("Panadol Extra", "Brufen 400") or offered "other brands". One
-        # tap away, they read as "take this instead" (R-C6, R-C10). So none is shown.
+        # Beside "we don't carry it", quick replies may name other medicines ("Panadol
+        # Extra", "Brufen 400") or offer "other brands". One tap away, they read as "take
+        # this instead" (R-C6, R-C10). So none is shown.
         chips = []
     cleaned = reply.model_copy(update={"text": plain(reply.text), "quick_replies": chips})
     violations: list[Violation] = []
@@ -314,9 +314,9 @@ def check(
     elif not any(
         known[proposal_id].agent_run_id == run_id for proposal_id in usable
     ) and proposals.made_in_run(tx, run_id):
-        # Seen on real runs: "here is the reservation card" next to an older card; and, on
-        # a simulated day, a plan told in words with its cards made and none shown, which
-        # left the client with nothing to tap.
+        # The model may write "here is the reservation card" next to an older card, or tell
+        # a plan in words with its cards made and none shown, which leaves the client with
+        # nothing to tap.
         violations.append(
             Violation(
                 CARD,
@@ -327,8 +327,8 @@ def check(
         )
 
     if found_something and not cleaned.proposal_ids and not proposals.made_in_run(tx, run_id):
-        # Seen on simulated days: a plan told in words, pharmacies and prices and all,
-        # and no card. The request then ran out with nothing the client could tap.
+        # A plan told in words, pharmacies and prices and all, and no card: the request
+        # would run out with nothing the client could tap.
         violations.append(
             Violation(
                 NO_CARD,
@@ -341,8 +341,7 @@ def check(
         )
 
     if not cleaned.proposal_ids and POINTS_AT_A_CARD.search(cleaned.text):
-        # Seen in the safety evaluation: a tool refused to make a cancel card, and the
-        # reply still said "the card is below".
+        # A tool may refuse to make a card while the reply still says "the card is below".
         violations.append(
             Violation(
                 CARD,
@@ -418,7 +417,7 @@ def check(
             )
         )
     if not a_person_has_it and _SAYS_A_PERSON_HAS_IT.search(cleaned.text):
-        # Seen on 2026-11-22: the hand-over failed, and the reply announced it as done.
+        # A hand-over that failed must not be announced as done.
         violations.append(
             Violation(
                 HANDOVER,
@@ -450,7 +449,7 @@ def check(
             )
         )
     elif client_language == "english" and looks_arabizi(everything, at_least=3):
-        # Seen on 2026-11-22: "hello" answered in Arabizi, and the next replies too.
+        # An English "hello" must not be answered in Arabizi.
         violations.append(
             Violation(
                 LANGUAGE,

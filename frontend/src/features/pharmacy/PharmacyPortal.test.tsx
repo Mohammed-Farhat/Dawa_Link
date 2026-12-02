@@ -84,7 +84,7 @@ describe('Asks from DawaLink, on Today (PS-9)', () => {
     expect(await within(asks).findByText(s.ask.empty)).toBeInTheDocument()
     // Nothing answered yet: no list, not even its heading.
     expect(within(asks).queryByText(s.ask.answeredTitle)).not.toBeInTheDocument()
-    // The counter stays first (docs/11 §3.2).
+    // The counter stays first (docs/ui_design.md §3.2).
     const counter = screen.getByRole('heading', { name: s.counter })
     expect(counter.compareDocumentPosition(asks) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(await accessibilityProblems(container)).toEqual([])
@@ -250,7 +250,7 @@ describe("The pharmacy's Today", () => {
 
     const box = await screen.findByLabelText(s.orderNumber)
     expect(box).toHaveAttribute('maxLength', '20')
-    // Its label stays in sight, not only "R-" in the box (docs/11 §9).
+    // Its label stays in sight, not only "R-" in the box (docs/ui_design.md §9).
     expect(screen.getByText(s.orderNumber, { selector: 'label' })).not.toHaveClass('sr-only')
     await user.type(box, 'R-7K3Q2F')
     await user.click(screen.getByRole('button', { name: s.find }))
@@ -321,7 +321,7 @@ describe("The pharmacy's Today", () => {
     expect(screen.getByText(strings.errors.PICKUP_DEADLINE_PASSED)).toBeInTheDocument()
   })
 
-  it('opens the history from a notification about a cancelled reservation (B#52)', async () => {
+  it('opens the history from a notification about a cancelled reservation', async () => {
     const cancelled = { ...HELD, state: 'CANCELLED_BY_CLIENT', closed_at: NOW } as const
     const api = pharmacyApi({
       'GET /api/v1/pharmacy/reservations': (call: { path: string }) =>
@@ -500,7 +500,7 @@ describe('Who sees the portal', () => {
     expect(screen.queryByRole('heading', { name: s.counter })).not.toBeInTheDocument()
   })
 
-  it("shows a page that isn't there, with its main area and heading, for an address it can't open (B#34)", async () => {
+  it("shows a page that isn't there, with its main area and heading, for an address it can't open", async () => {
     // A suspended pharmacy keeps its reservations, never its stock.
     pharmacyApi({ 'GET /api/v1/pharmacy/me': { ...PROFILE, status: 'SUSPENDED' } })
     const { container } = renderApp(<AppRoutes />, { path: '/pharmacy/inventory' })

@@ -1,6 +1,5 @@
-"""Search by a typed name (docs/03 CS-6, decision log BLD-D40 and BLD-D42): every
-medicine in stock the name stands for, from its first letter. A medicine nobody has is
-not shown."""
+"""Search by a typed name (docs/user_flows.md CS-6): every medicine in stock the name stands
+for, from its first letter. A medicine nobody has is not shown."""
 
 import uuid
 from dataclasses import dataclass
@@ -65,7 +64,7 @@ class TestWhatANameFinds:
         assert first["items"][0]["pharmacy"]["name"] == "Hamra Pharmacy"
 
     def test_a_medicine_nobody_stocks_is_not_shown_at_all(self, shelf: Shelf) -> None:
-        """BLD-D42: search is of what is in stock. Panadol Advance is in the catalog and
+        """Search is of what is in stock. Panadol Advance is in the catalog and
         in no pharmacy."""
         found = shelf.search("panadol").json()
 
@@ -74,7 +73,7 @@ class TestWhatANameFinds:
         assert str(shelf.advance) not in {group["product"]["id"] for group in found["groups"]}
 
     def test_one_letter_finds_the_medicines_in_stock_that_start_with_it(self, shelf: Shelf) -> None:
-        """BLD-D42: "p" is the start of a name's word, never a guess at a spelling."""
+        """The letter "p" is the start of a name's word, never a guess at a spelling."""
         make = shelf.api.world.make
         other = make.product(moph_name="CONCOR 5", search_name="concor 5")
         make.item(pharmacy_id=shelf.pharmacy, product_id=other, days_left=60, qty_on_hand=4)
@@ -87,8 +86,8 @@ class TestWhatANameFinds:
         assert shelf.names("%") == []
 
     def test_a_name_that_begins_with_the_letters_comes_first(self, shelf: Shelf) -> None:
-        """Found in the browser on the real catalog: "p" listed "Micardis Plus" before
-        the Panadols, because the list was in the order of the alphabet."""
+        """On the real catalog, a list in the order of the alphabet puts "Micardis Plus"
+        before the Panadols for "p"."""
         make = shelf.api.world.make
         later_word = make.product(moph_name="ASPICOT PLUS", search_name="aspicot plus")
         make.item(pharmacy_id=shelf.pharmacy, product_id=later_word, days_left=60, qty_on_hand=4)
@@ -124,7 +123,7 @@ class TestWhatANameFinds:
     def test_a_medicine_nobody_stocks_is_never_taken_for_a_misspelling(
         self, shelf: Shelf, same_medicine: bool
     ) -> None:
-        """Review B#1: "concor" is written right, is in the catalog, and is on no shelf;
+        """The name "concor" is written right, is in the catalog, and is on no shelf;
         B-Cor is, and shares a word with it. The page says nobody has Concor. It never
         says "the closest name is B-Cor" with [Reserve]: another brand is shown only by the
         assistant, with "ask the pharmacist first" (R-S4, INV-26). The same with a B-Cor
@@ -285,9 +284,9 @@ class TestWhatASearchCosts:
     def test_one_letter_costs_the_same_for_thirty_medicines_as_for_three(
         self, shelf: Shelf
     ) -> None:
-        """Review A#29: "p" matched up to 40 medicines and ran a whole listing search for
-        each, 324 statements on the real catalog. The boxes, the hours, the travel times and
-        the pharmacies are now read once for all of them."""
+        """The letter "p" matches up to 40 medicines; a whole listing search for each would be 324
+        statements on the real catalog. The boxes, the hours, the travel times and the
+        pharmacies are read once for all of them."""
         make = shelf.api.world.make
         self.statements(shelf, "p")  # the first request of an app does a few things once
 
@@ -305,7 +304,7 @@ class TestWhatASearchCosts:
 
 
 class TestTheLastSearches:
-    """BLD-D42: a client's last searches, kept in their account."""
+    """A client's last searches, kept in their account."""
 
     def keep(self, shelf: Shelf, q: str, headers: dict[str, str] | None = None) -> Any:
         return shelf.http.post(
@@ -343,7 +342,8 @@ class TestTheLastSearches:
         assert shelf.http.get("/api/v1/me/searches", headers=shelf.headers).json() == {"items": []}
 
     def test_only_a_medicine_of_the_catalog_is_kept(self, shelf: Shelf) -> None:
-        """What a client types by mistake in the box is not stored (`10` TH-65): a phone
+        """What a client types by mistake in the box is not stored (`docs/threat_model.md` TH-65): a
+        phone
         number, a sentence, a word no medicine is called. A medicine nobody stocks is a
         medicine all the same, and a controlled one is never kept."""
         make = shelf.api.world.make

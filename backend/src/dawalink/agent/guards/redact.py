@@ -1,4 +1,4 @@
-"""Removing personal details (docs/07 §7.1, INV-10, INV-24).
+"""Removing personal details (docs/agent.md §7.1, INV-10, INV-24).
 
 Applied to every client message **before it is stored and before the model sees it**, and
 again to everything a trace would hold. Two kinds of things are removed:
@@ -57,8 +57,8 @@ class Identity:
     full_name: str
     email: str
     phone: str | None = None
-    # A client's date of birth (decision log BLD-D40). No rule reads it; it is here only
-    # to be removed from what the client types.
+    # A client's date of birth. No rule reads it; it is here only to be removed from what
+    # the client types.
     birth_date: date | None = None
 
 

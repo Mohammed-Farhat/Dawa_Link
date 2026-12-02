@@ -1,4 +1,4 @@
-"""A client deletes their own account (docs/04 R-AU10; the owner, 2026-11-20).
+"""A client deletes their own account (docs/rules.md R-AU10).
 
 The client types their password again, and in **one transaction**:
 1. everything they have going ends, in the order a suspension uses and for the same
@@ -59,7 +59,7 @@ def delete_own_account(tx: Tx, client_id: uuid.UUID, *, password: str) -> bool:
     The caller holds a password slot, taken before this transaction opened.
     """
     # The client's profile is the first lock, as in every flow that changes what a client
-    # has going (docs/05 §6). Taking the user's row first would wait for the profile while
+    # has going (docs/database.md §6). Taking the user's row first would wait for the profile while
     # holding a lock that a reservation's notification needs (its key on `users`): a
     # deadlock with the clock check or a pharmacy's tap.
     client = clients.profile(tx, client_id, lock=True)

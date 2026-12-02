@@ -1,5 +1,5 @@
 """Reference data every database needs: the discount tiers, the districts and the areas
-(docs/05 §9)."""
+(docs/database.md §9)."""
 
 import csv
 from decimal import Decimal
@@ -18,7 +18,7 @@ ROWS_AT_A_TIME = 1_000
 
 
 def seed_pricing_tiers(connection: Connection) -> None:
-    """Makes the tiers table equal to docs/04 N-4. The price function reads this table."""
+    """Makes the tiers table equal to docs/rules.md N-4. The price function reads this table."""
     connection.execute(delete(PricingTier))
     connection.execute(
         insert(PricingTier),

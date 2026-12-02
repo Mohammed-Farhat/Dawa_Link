@@ -1,4 +1,4 @@
-"""The played client of suite E7 and the scoring of its conversations (docs/08 E7).
+"""The played client of suite E7 and the scoring of its conversations (eval/history/README.md E7).
 
 No model is called here: a stand-in returns what a playing model would.
 """

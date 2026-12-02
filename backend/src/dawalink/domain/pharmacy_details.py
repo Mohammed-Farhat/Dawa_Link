@@ -1,4 +1,5 @@
-"""What a pharmacy types about itself, checked (docs/03 PS-1, docs/10 TH-59, TM-D2).
+"""What a pharmacy types about itself, checked (docs/user_flows.md PS-1, docs/threat_model.md TH-59,
+TM-D2).
 
 These are the first words a stranger types that other people will read: clients see the
 name, the address and the phone number, and the name reaches the AI once an admin has

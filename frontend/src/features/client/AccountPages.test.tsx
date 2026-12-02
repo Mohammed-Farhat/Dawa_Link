@@ -47,7 +47,7 @@ async function fillSignUp(user: User, wrong: { firstName?: string; phone?: strin
   await user.click(screen.getByLabelText(s.terms))
 }
 
-describe('Signing up with a mistake (B#2)', () => {
+describe('Signing up with a mistake', () => {
   it('takes the focus to the field to correct, and says how many to check', async () => {
     const api = pretendApi({ 'GET /api/v1/districts': DISTRICTS })
     const { container } = renderApp(<AppRoutes />, { path: '/signup' })
@@ -74,7 +74,7 @@ describe('Signing up with a mistake (B#2)', () => {
     expect(screen.getByText(strings.forms.check(1))).toBeInTheDocument()
   })
 
-  it('says what a phone number needs, before sending and when the API refuses it (B#4)', async () => {
+  it('says what a phone number needs, before sending and when the API refuses it', async () => {
     const api = pretendApi({
       'GET /api/v1/districts': DISTRICTS,
       [`POST ${REGISTER}`]: refusal(422, 'VALIDATION_ERROR', { field: 'phone' }),
@@ -99,7 +99,7 @@ describe('Signing up with a mistake (B#2)', () => {
     expect(screen.getByLabelText(s.phone)).toHaveFocus()
   })
 
-  it('says a refusal of a field the form has no box for above the button (A#35)', async () => {
+  it('says a refusal of a field the form has no box for above the button', async () => {
     pretendApi({
       'GET /api/v1/districts': DISTRICTS,
       [`POST ${REGISTER}`]: refusal(422, 'VALIDATION_ERROR', { field: 'something_else' }),
@@ -140,7 +140,7 @@ describe('Signing up with a mistake (B#2)', () => {
     expect(api.sent('POST', REGISTER)).toEqual([])
   })
 
-  it('says a refusal of the password box on that box, never nothing (A#35)', async () => {
+  it('says a refusal of the password box on that box, never nothing', async () => {
     pretendApi({
       'GET /api/v1/districts': DISTRICTS,
       [`POST ${REGISTER}`]: refusal(422, 'VALIDATION_ERROR', { field: 'password' }),
@@ -269,7 +269,7 @@ describe('Logging in', () => {
     expect(api.sent('POST', '/api/v1/auth/login')).toEqual([])
   })
 
-  it('says a refused box as the one sentence of a wrong login, never nothing (A#35)', async () => {
+  it('says a refused box as the one sentence of a wrong login, never nothing', async () => {
     pretendApi({ 'POST /api/v1/auth/login': refusal(422, 'VALIDATION_ERROR', { field: 'email' }) })
     renderApp(<AppRoutes />, { path: '/login' })
     const user = userEvent.setup()
@@ -347,7 +347,7 @@ describe('A confirmation link that no longer works', () => {
   })
 })
 
-describe('The name in the same order everywhere (B#30)', () => {
+describe('The name in the same order everywhere', () => {
   const order: string[] = [s.firstName, s.middleName, s.lastName]
   const labels = (scope: HTMLElement) =>
     within(scope)
@@ -393,7 +393,7 @@ describe('The profile', () => {
   const phoneBox = (details: HTMLElement) =>
     within(details).getByLabelText(new RegExp(`^${strings.me.phone.replace(/[()]/g, '\\$&')}`))
 
-  it('says what a phone number needs, and sends nothing (B#4)', async () => {
+  it('says what a phone number needs, and sends nothing', async () => {
     const api = profileApi()
     renderApp(<AppRoutes />, { path: '/me' })
     const user = userEvent.setup()
@@ -417,7 +417,7 @@ describe('The profile', () => {
     expect(phoneBox(details)).toHaveAttribute('maxLength', '30')
   })
 
-  it('says a refusal of a box it does not have, instead of nothing (A#35)', async () => {
+  it('says a refusal of a box it does not have, instead of nothing', async () => {
     profileApi({ 'PATCH /api/v1/me/profile': refusal(422, 'VALIDATION_ERROR', { field: 'alternatives_ok_default' }) })
     renderApp(<AppRoutes />, { path: '/me' })
     const user = userEvent.setup()
@@ -447,7 +447,7 @@ describe('The profile', () => {
 })
 
 describe('After signing up', () => {
-  it('says what to do if the email does not come (B#33)', async () => {
+  it('says what to do if the email does not come', async () => {
     pretendApi({})
     renderApp(<AppRoutes />, { path: '/check-email' })
 

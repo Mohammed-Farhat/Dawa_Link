@@ -1,4 +1,4 @@
-"""First come, first served, and search ordering (docs/04 R-PRI, R-S3, R-S5, INV-17)."""
+"""First come, first served, and search ordering (docs/rules.md R-PRI, R-S3, R-S5, INV-17)."""
 
 import random
 from datetime import date, timedelta

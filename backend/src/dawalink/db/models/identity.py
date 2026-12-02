@@ -1,4 +1,4 @@
-"""Users, logins, districts and pharmacies (docs/05 §3.1)."""
+"""Users, logins, districts and pharmacies (docs/database.md §3.1)."""
 
 import uuid
 from datetime import date, datetime
@@ -43,7 +43,7 @@ class User(Base):
         values_check("role", UserRole),
         check("full_name_length", "char_length(full_name) BETWEEN 2 AND 80"),
         check("failed_logins_not_negative", "failed_logins >= 0"),
-        # An admin always has a second login factor (docs/04 R-AU6).
+        # An admin always has a second login factor (docs/rules.md R-AU6).
         check("admin_has_totp", "role <> 'admin' OR totp_secret IS NOT NULL"),
     )
 
@@ -76,7 +76,7 @@ class District(Base):
 
 class Area(Base):
     """A place a client can name in chat instead of sharing a location: a neighbourhood,
-    a town, or a district as a whole (docs/04 R-S2, decision log BLD-D14).
+    a town, or a district as a whole (docs/rules.md R-S2).
 
     Reference data, written by the import from `data/areas.csv`.
     """
@@ -119,7 +119,7 @@ class ClientProfile(Base):
     district_id: Mapped[int | None] = mapped_column(SmallInteger, references("districts.id"))
     alternatives_ok_default: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
     status_reason: Mapped[str | None] = mapped_column(Text)
-    # The name in parts (BLD-D40). `users.full_name` is these in one line, written by the
+    # The name in parts. `users.full_name` is these in one line, written by the
     # one function that changes a client's name (services/clients.py).
     first_name: Mapped[str | None] = mapped_column(Text)
     middle_name: Mapped[str | None] = mapped_column(Text)
@@ -141,7 +141,7 @@ class ClientProfile(Base):
 
 
 class SearchHistory(Base):
-    """What a client searched lately, to search it again in one tap (BLD-D42). Read only
+    """What a client searched lately, to search it again in one tap. Read only
     by its client; purged after 30 days."""
 
     __tablename__ = "search_history"
@@ -157,7 +157,7 @@ class SearchHistory(Base):
 
 
 class Session(Base):
-    """A login. The browser holds a random token; only its hash is stored (docs/04 R-AU3)."""
+    """A login. The browser holds a random token; only its hash is stored (docs/rules.md R-AU3)."""
 
     __tablename__ = "sessions"
     __table_args__ = (
@@ -184,7 +184,7 @@ class EmailVerificationToken(Base):
 
 
 class PasswordResetToken(Base):
-    """A "set a new password" link (docs/04 R-AU9). Like a confirmation link, only the
+    """A "set a new password" link (docs/rules.md R-AU9). Like a confirmation link, only the
     token's hash is stored. It works once, for 30 minutes of real time, and only the
     newest of a user's links works."""
 
@@ -208,19 +208,19 @@ class Pharmacy(Base):
     )
 
     id: Mapped[UuidKey]
-    # One account per pharmacy (decision log P-D5).
+    # One account per pharmacy (P-D5).
     owner_user_id: Mapped[uuid.UUID] = mapped_column(Uuid, references("users.id"), unique=True)
     name: Mapped[str] = mapped_column(Text)
     address: Mapped[str] = mapped_column(Text)
     license_number: Mapped[str] = mapped_column(Text, unique=True)
     phone: Mapped[str] = mapped_column(Text, unique=True)
     district_id: Mapped[int] = mapped_column(SmallInteger, references("districts.id"))
-    # The map pin set at registration and checked by an admin (docs/04 R-S2).
+    # The map pin set at registration and checked by an admin (docs/rules.md R-S2).
     lat: Mapped[Decimal] = mapped_column(Numeric(8, 5))
     lon: Mapped[Decimal] = mapped_column(Numeric(8, 5))
     location_checked_at: Mapped[datetime | None] = mapped_column(Moment)
     location_checked_by: Mapped[uuid.UUID | None] = mapped_column(Uuid, references("users.id"))
-    # How many open days ahead a client may choose the pickup day (docs/04 N-6).
+    # How many open days ahead a client may choose the pickup day (docs/rules.md N-6).
     pickup_days: Mapped[int] = mapped_column(SmallInteger, server_default=text("1"))
     # The pharmacy's own rule: its boxes are listed by themselves when they have this many
     # days left or fewer; 0: never by themselves (N-54). 180 is the most (N-1).

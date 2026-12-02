@@ -1,4 +1,4 @@
-"""Sending the email outbox (docs/04 SM-12, R-NT; FX-7).
+"""Sending the email outbox (docs/rules.md SM-12, R-NT; FX-7).
 
 Emails are fixed templates: the LLM never writes one. An email says what happened, then
 lists the facts of the event, formatted here: times in Beirut time, prices in LBP with
@@ -41,13 +41,13 @@ SUBJECTS: dict[str, str] = {
     "CN-5": "Not available: {order_ref}",
     "CN-6": "Reminder: {order_ref} is reserved for you",
     # "Expired" is kept for a box's expiry date: a reservation nobody collected is a
-    # missed pickup, as the profile and the admin's screens say (BLD-D45).
+    # missed pickup, as the profile and the admin's screens say.
     "CN-7": "Missed pickup: {order_ref}",
     "CN-8": "Your reservations are paused",
     # An offer is held, not reserved: it is lost unless the client accepts it in time.
     "CN-9": "A pharmacy is holding {product} for you: accept it in DawaLink",
     "CN-10": "{product} is held for you: accept it in DawaLink",
-    # "Notify me", the client's word for a watch (docs/11 §8).
+    # "Notify me", the client's word for a watch (docs/ui_design.md §8).
     "CN-11": '"Notify me" ended: {product} didn\'t appear in time',
     "CN-12": "Your reservation {order_ref} was cancelled",
     # The reply itself stays in the app: a person typed it, and an email is a template.
@@ -88,7 +88,7 @@ LEADS: dict[str, str] = {
     # A listed box goes to the next person waiting, or back on the listings (R-PRI).
     "CN-10": f"{HELD_LINE} After that it goes to the next person.",
 }
-# Said after the facts: one plain next step (docs/03 CN-). No link and no web address:
+# Said after the facts: one plain next step (docs/user_flows.md CN-). No link and no web address:
 # an email names DawaLink, and the account emails are the only ones with a link.
 NEXT_STEPS: dict[str, str] = {
     "CN-3": "Show the order number at the counter and pay there.",
@@ -113,7 +113,7 @@ NEXT_STEPS: dict[str, str] = {
 NO_LONGER_OFFERED_SUBJECT = '"Notify me" ended'
 NO_LONGER_OFFERED_STEP = "This medicine is no longer offered on DawaLink."
 # The account emails say something of their own, and hold the only links we send besides
-# "open DawaLink" (docs/04 R-AU4, R-AU7, R-AU9). `{link}` is added when the email is
+# "open DawaLink" (docs/rules.md R-AU4, R-AU7, R-AU9). `{link}` is added when the email is
 # written: a confirmation or reset link's token is made at that moment and never stored.
 # An email with no path has no link.
 ACCOUNT_EMAILS: dict[str, tuple[str, str | None]] = {
@@ -176,7 +176,8 @@ class SmtpSender:
     """An SMTP server: the local mail catcher in development, Amazon SES in AWS.
 
     With a user name it logs in, after STARTTLS when `starttls` is set: SES refuses a
-    login in clear (docs/12 §9). Without one it just hands the email over, as the local
+    login in clear (docs/configuration.md §9). Without one it just hands the email over, as the
+    local
     mail catcher expects.
 
     What stops every email (no connection, no TLS, a refused login or sender, a server
@@ -269,7 +270,7 @@ def _moment(value: Any, _: Decimal | None) -> str:
 def _money(value: Any, lbp_per_usd: Decimal | None) -> str:
     """R-C3: always LBP, with the approximate USD amount when the rate is known.
 
-    The dollars have one decimal, rounded as the website rounds them (docs/11 §8), so a
+    The dollars have one decimal, rounded as the website rounds them (docs/ui_design.md §8), so a
     ticket and its email say the same "about $2.4".
     """
     amount = f"{int(value):,} LBP"

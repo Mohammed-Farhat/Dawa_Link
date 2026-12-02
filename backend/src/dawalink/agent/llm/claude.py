@@ -1,4 +1,4 @@
-"""Claude, through Anthropic's API: the model of the evaluation and the demo (docs/07 §10).
+"""Claude, through Anthropic's API: the model of the evaluation and the demo (docs/agent.md §10).
 
 The same class also reaches Claude **through OpenRouter**, which offers an endpoint in
 Anthropic's own format: only the address and the key differ (`base_url`). Everything

@@ -16,7 +16,7 @@ _HANDLER_NAME = "dawalink-json"
 # Errors whose own text repeats the values they were given: the database's ("Key
 # (email)=(…) already exists", a statement's parameters) and a schema's ("input_value=…").
 # A log is no place for an email, a phone number, a message or a client's location
-# (docs/09 FS-13, FS-18), so these are logged by their kind only.
+# (docs/failure_matrix.md FS-13, FS-18), so these are logged by their kind only.
 _CARRY_VALUES = (DBAPIError, psycopg.Error, ValidationError)
 
 

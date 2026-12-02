@@ -1,1 +1,1 @@
-"""Database access: the engine, the models and (later) the repositories."""
+"""Database access: the engine and the models."""

@@ -1,7 +1,7 @@
-"""Sourcing requests, claims and early release: what the agent works on (docs/05 §3.5).
+"""Sourcing requests, claims and early release: what the agent works on (docs/database.md §3.5).
 
 A client's location is stored here rounded to about 100 m, and never reaches the LLM
-(docs/04 INV-24).
+(docs/rules.md INV-24).
 """
 
 import uuid
@@ -39,12 +39,12 @@ from dawalink.domain.requests import ItemState, RequestOutcome, RequestState
 from dawalink.domain.vocabulary import ClaimKind, ClaimSource, LocationSource
 
 LIVE_CLAIM = "state IN ('ACTIVE', 'OFFER_PENDING')"
-# A rounded coordinate: 3 decimals, about 100 m (docs/04 N-43).
+# A rounded coordinate: 3 decimals, about 100 m (docs/rules.md N-43).
 RoundedCoordinate = Numeric(7, 3)
 
 
 class SourcingRequest(Base):
-    """ "Find these 1-5 medicines for me now" (docs/04 SM-8)."""
+    """ "Find these 1-5 medicines for me now" (docs/rules.md SM-8)."""
 
     __tablename__ = "sourcing_requests"
     __table_args__ = (
@@ -70,7 +70,7 @@ class SourcingRequest(Base):
     loc_lon: Mapped[Decimal | None] = mapped_column(RoundedCoordinate)
     loc_source: Mapped[str | None] = mapped_column(Text)
     alternatives_ok: Mapped[bool] = mapped_column(Boolean)
-    # Creation + the search window, from the app clock (docs/04 N-11).
+    # Creation + the search window, from the app clock (docs/rules.md N-11).
     ends_at: Mapped[datetime] = mapped_column(Moment)
     # Set when the check one hour before the end has run, so it runs once (N-24).
     window_checked_at: Mapped[datetime | None] = mapped_column(Moment)
@@ -110,7 +110,7 @@ class RequestItem(Base):
 class Claim(Base):
     """One need for one medicine, waiting for stock: a watch or a waiting request item.
 
-    `created_at`, then `id`, is the priority order: first come, first served (docs/04 R-PRI).
+    `created_at`, then `id`, is the priority order: first come, first served (docs/rules.md R-PRI).
     Nothing in this table, or anywhere else, can change that order.
     """
 
@@ -127,7 +127,7 @@ class Claim(Base):
         check("qty_missing_range", "qty_missing BETWEEN 0 AND qty"),
         check("days_of_use_positive", "days_of_use >= 1"),
         check("max_price_not_negative", "max_price_lbp IS NULL OR max_price_lbp >= 0"),
-        # One live watch per product per client (docs/04 R-W2).
+        # One live watch per product per client (docs/rules.md R-W2).
         Index(
             "uq_claims_one_live_watch",
             "client_id",
@@ -150,7 +150,7 @@ class Claim(Base):
 
     id: Mapped[UuidKey]
     kind: Mapped[str] = mapped_column(Text)
-    # Where it was created: decides where its events go (docs/04 R-AG5).
+    # Where it was created: decides where its events go (docs/rules.md R-AG5).
     source: Mapped[str] = mapped_column(Text, server_default=text("'search'"))
     client_id: Mapped[uuid.UUID] = mapped_column(Uuid, references("users.id"))
     request_item_id: Mapped[uuid.UUID | None] = mapped_column(
@@ -161,7 +161,7 @@ class Claim(Base):
     district_id: Mapped[int | None] = mapped_column(SmallInteger, references("districts.id"))
     loc_lat: Mapped[Decimal | None] = mapped_column(RoundedCoordinate)
     loc_lon: Mapped[Decimal | None] = mapped_column(RoundedCoordinate)
-    # Only boxes that last this long are offered (docs/04 R-F1).
+    # Only boxes that last this long are offered (docs/rules.md R-F1).
     days_of_use: Mapped[int] = mapped_column(SmallInteger, server_default=text("1"))
     max_price_lbp: Mapped[int | None] = mapped_column(BigInteger)
     qty: Mapped[int] = mapped_column(Integer)
@@ -187,7 +187,7 @@ class ClaimSkip(Base):
 
 
 class EarlyReleaseRequest(Base):
-    """The agent asks pharmacies to release private stock for one claim (docs/04 SM-6)."""
+    """The agent asks pharmacies to release private stock for one claim (docs/rules.md SM-6)."""
 
     __tablename__ = "early_release_requests"
     __table_args__ = (
@@ -199,7 +199,7 @@ class EarlyReleaseRequest(Base):
             "client_id",
             postgresql_where=text("state = 'OPEN'"),
         ),
-        # A need has one early-release request at a time (docs/04 SM-6).
+        # A need has one early-release request at a time (docs/rules.md SM-6).
         Index(
             "uq_early_release_requests_one_open_per_claim",
             "claim_id",
@@ -224,7 +224,7 @@ class EarlyReleaseAsk(Base):
     """One pharmacy asked about one private item.
 
     `inventory_item_id` is private stock: it is never returned to the client or the agent
-    (docs/04 INV-8).
+    (docs/rules.md INV-8).
     """
 
     __tablename__ = "early_release_asks"
@@ -239,7 +239,7 @@ class EarlyReleaseAsk(Base):
             "state <> 'ACCEPTED' OR (accepted_qty IS NOT NULL AND accepted_price_lbp IS NOT NULL)",
         ),
         UniqueConstraint("er_request_id", "pharmacy_id"),
-        # The limit of asks per pharmacy per day (docs/04 R-E3).
+        # The limit of asks per pharmacy per day (docs/rules.md R-E3).
         Index("ix_early_release_asks_pharmacy_created", "pharmacy_id", "created_at"),
         # A pharmacy that declined a product isn't asked again for a while.
         Index(
@@ -265,7 +265,7 @@ class EarlyReleaseAsk(Base):
     respond_by: Mapped[datetime] = mapped_column(Moment)
     accepted_qty: Mapped[int | None] = mapped_column(Integer)
     accepted_price_lbp: Mapped[int | None] = mapped_column(BigInteger)
-    # A code, never free text: nothing a pharmacy types reaches the agent (docs/04 R-AG8).
+    # A code, never free text: nothing a pharmacy types reaches the agent (docs/rules.md R-AG8).
     decline_reason: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[CreatedAt]
     answered_at: Mapped[datetime | None] = mapped_column(Moment)

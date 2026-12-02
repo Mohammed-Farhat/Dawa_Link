@@ -1,11 +1,11 @@
-"""Orders: reservations and offers, from their creation to their end (docs/04 SM-5).
+"""Orders: reservations and offers, from their creation to their end (docs/rules.md SM-5).
 
 Only three things create or change an order: a client's tap, a pharmacy's click, and the
 system's rules. No agent tool calls anything in this module (INV-11).
 
 Locks are always taken in the same order, so two transactions can never wait for each
 other: the client, then the inventory items (sorted), then the orders, then the need's
-rows, then the conversation (docs/05 §6).
+rows, then the conversation (docs/database.md §6).
 """
 
 import uuid
@@ -74,7 +74,7 @@ class ReserveLine:
 
     item_id: uuid.UUID
     qty: int
-    # The price the client saw. If it went up since, nothing is reserved (docs/06 API-D4).
+    # The price the client saw. If it went up since, nothing is reserved (docs/api.md API-D4).
     expected_price_lbp: int
     days_of_use: int = DEFAULT_DAYS_OF_USE
     request_item_id: uuid.UUID | None = None
@@ -148,7 +148,7 @@ def _limit_error(limit: LimitReached) -> ServiceError:
 
 
 def _new_ref(tx: Tx) -> str:
-    """A random order number nobody else has (docs/05 §1, TM-D4)."""
+    """A random order number nobody else has (docs/database.md §1, TM-D4)."""
     while True:
         ref = new_ref("R")
         if tx.session.execute(select(Order.id).where(Order.ref == ref)).scalar() is None:
@@ -354,7 +354,7 @@ def _check_request_items(
             continue
         wanted = catalog.allowed_product(tx, item.product_id)
         # Another catalog row of the same name (another box size) is the item's own
-        # medicine (Q38); another brand only when the client agreed to hear of them.
+        # medicine; another brand only when the client agreed to hear of them.
         allowed = {
             *catalog.same_brand(tx, wanted.id),
             *catalog.products_in_group(tx, wanted, with_equivalents=request.alternatives_ok),
@@ -376,7 +376,7 @@ def _guards(
 
     A tap runs it under the items' locks (`locked`), and locks the request items it
     reserves for too. A proposal tool runs it without any lock, to refuse a card the tap
-    would refuse anyway (docs/07 §4.3). Either way the answer comes from the same code,
+    would refuse anyway (docs/agent.md §4.3). Either way the answer comes from the same code,
     so a card and its button can't disagree.
     """
     boxes = {
@@ -1042,7 +1042,7 @@ def accept_offer(tx: Tx, client_id: uuid.UUID, order_id: uuid.UUID, pickup_day: 
     if order.state == OrderState.RESERVED.value:
         # Accepted already, by this client (an offer is only ever theirs): the same tap,
         # sent again because its answer was lost on the way. It gets the reservation it
-        # made, as it is, and nothing changes (A#28).
+        # made, as it is, and nothing changes.
         return order
     if order.state != "OFFERED" or order.offer_expires_at is None:
         raise ServiceError(Code.OFFER_NOT_OPEN, "This offer is no longer open.", reason=order.state)

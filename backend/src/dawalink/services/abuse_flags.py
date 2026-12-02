@@ -1,4 +1,4 @@
-"""Something for an admin to look at (docs/04 SM-11, R-AB; docs/03 AS-7).
+"""Something for an admin to look at (docs/rules.md SM-11, R-AB; docs/user_flows.md AS-7).
 
 A flag is raised by code: a client whose messages keep tripping the injection guard, or
 a client paused for no-shows. It holds IDs and counts, never a message or a name. An
@@ -120,7 +120,7 @@ def close_for_suspended_client(
 ) -> int:
     """The client was just suspended: every flag about them that nobody had handled is
     closed as handled by that suspension, each with its own audit event. Whichever button
-    suspended them, a suspended client no longer "needs a look" (B#58). How many."""
+    suspended them, a suspended client no longer "needs a look". How many."""
     found = (
         tx.session.execute(
             select(AbuseFlag)

@@ -1,4 +1,4 @@
-"""Claims: one need for one medicine, waiting for stock (docs/04 SM-7).
+"""Claims: one need for one medicine, waiting for stock (docs/rules.md SM-7).
 
 A claim is a client's watch or a waiting request item. Matching and early release both work
 for it; the first offer the client accepts wins (R-W3).

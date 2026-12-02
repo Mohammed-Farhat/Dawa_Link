@@ -1,4 +1,4 @@
-"""Locations and the straight-line travel estimate (docs/04 R-S2, R-RT1, N-43, N-50).
+"""Locations and the straight-line travel estimate (docs/rules.md R-S2, R-RT1, N-43, N-50).
 
 A client's location is rounded to about 100 m before it is stored or used, and it never
 reaches the LLM: tools hand out travel times and area names only (INV-24).

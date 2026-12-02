@@ -4,9 +4,10 @@ Two public sources on moph.gov.lb are needed, because neither is complete alone:
 - the **price list** (.xls): code, registration number, name, strength, pack, form, price;
 - the **Lebanon National Drugs Database** web pages: ATC code, brand or generic, ingredients.
 
-Everything is saved under backend/data/moph/, which is never committed (decision log O5).
-A file that is already there is not fetched again, and pages are requested one at a time
-with a pause, so the Ministry's site is not loaded.
+Everything is saved under backend/data/moph/, and the Ministry's own files stay outside git
+(only the built `catalog.csv` and `catalog.json` are in the repository). A file that is
+already there is not fetched again, and pages are requested one at a time with a pause, so
+the Ministry's site is not loaded.
 """
 
 import argparse

@@ -1,4 +1,4 @@
-"""The agent with one ability taken away (docs/08 E3).
+"""The agent with one ability taken away (eval/history/README.md E3).
 
 Each variant is a wrapper around the model: the app, its tools and its rules are exactly
 what they are for the full agent, so the only thing that changes is what the model can

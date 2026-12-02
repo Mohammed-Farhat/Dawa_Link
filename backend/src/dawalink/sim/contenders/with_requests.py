@@ -1,4 +1,4 @@
-"""A contender that serves each need as a sourcing request (docs/08 E2: B1 and A).
+"""A contender that serves each need as a sourcing request (eval/history/README.md E2: B1 and A).
 
 The client starts a request, and the request's thread is worked by the agent's own
 runtime: the same turns, tools, limits, guards and records as in the app. What decides
@@ -29,7 +29,8 @@ MAX_PASSES = 20
 class WithRequests:
     name: str
     model: ChatModel
-    # The app's own monthly cap on the model's cost (docs/04 R-AS). Free models never reach it.
+    # The app's own monthly cap on the model's cost (docs/rules.md R-AS). Free models never reach
+    # it.
     monthly_budget_usd: Decimal = Decimal(100)
     client: RequestClient = field(default_factory=RequestClient)
     # Where every turn's trace goes: a run's `turns.jsonl`, or nowhere.

@@ -11,7 +11,7 @@ describe('A refusal worded from what the API said', () => {
     expect(failureMessage({ code: 'RATE_LIMITED', details: { retry_after_s: 601 } })).toBe(l.tryInMinutes(11))
   })
 
-  it("says the day's limit from an hour on, never \"wait a minute\" (A#34, B#36)", () => {
+  it("says the day's limit from an hour on, never \"wait a minute\"", () => {
     const daily = { code: 'RATE_LIMITED', details: { retry_after_s: 3600 } }
     expect(failureMessage(daily)).toBe(l.today)
     // In the chat it is the assistant's messages, and search still works.
@@ -31,7 +31,7 @@ describe('A refusal worded from what the API said', () => {
     expect(failureMessage({ code: 'NOT_ENOUGH_STOCK' })).toBe(errorMessage('NOT_ENOUGH_STOCK'))
   })
 
-  it('says "at 08:00" before 08:00, and "tomorrow" after 20:00 (B#37)', () => {
+  it('says "at 08:00" before 08:00, and "tomorrow" after 20:00', () => {
     // 06:00 in Beirut (04:00 UTC): requests open the same morning.
     const early = { code: 'OUTSIDE_REQUEST_HOURS', details: { opens_at: '2026-11-16T06:00:00Z' } }
     expect(failureMessage(early, { now: '2026-11-16T04:00:00Z' })).toBe(l.comeBack(l.comeBackAt('08:00')))

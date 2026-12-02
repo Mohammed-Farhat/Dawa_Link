@@ -26,7 +26,7 @@ const ARABIC_LETTER = /[؀-ۿ]/
 type Listing = Schemas['Listing']
 type Where = Schemas['LocationSummary']
 
-/** The client's last searches (kept in their account, BLD-D42), and the two ways to
+/** The client's last searches (kept in their account), and the two ways to
  * change them: a name searched again goes to the top, [Clear] empties the list. */
 function useLastSearches() {
   const queryClient = useQueryClient()
@@ -58,12 +58,11 @@ function useLastSearches() {
  * CS-6: the search page. **No part of it involves the assistant**: with the assistant
  * switched off it works the same (C15).
  *
- * It is a search of what is in stock (the owner, 2026-11-18, BLD-D42): from the first
- * letter typed it shows the medicines a pharmacy lists now, each under its own name,
- * strength and form. A medicine nobody has is not shown. With nothing typed, the page
- * shows the client's last searches. One medicine's own page (`?product=…`) lists all its
- * pharmacies. Where the client is stays in memory and travels in a request's body, never
- * in an address.
+ * It is a search of what is in stock: from the first letter typed it shows the medicines
+ * a pharmacy lists now, each under its own name, strength and form. A medicine nobody has
+ * is not shown. With nothing typed, the page shows the client's last searches. One
+ * medicine's own page (`?product=…`) lists all its pharmacies. Where the client is stays
+ * in memory and travels in a request's body, never in an address.
  */
 export function SearchPage() {
   const [params, setParams] = useSearchParams()
@@ -80,7 +79,7 @@ export function SearchPage() {
   const [typed] = useDebouncedValue(text.trim(), 250)
   const looking = typed.length >= 1 && !productId
   // What a screen reader is told when the results change: one short line, never every
-  // row (A#13). The results themselves are not a live region.
+  // row. The results themselves are not a live region.
   const [summary, setSummary] = useState('')
 
   function submit(event: FormEvent) {
@@ -89,11 +88,11 @@ export function SearchPage() {
   }
 
   return (
-    // Search is an entry of the menu (BLD-D42), so the page keeps the menu and has no way
-    // "back" of its own. One medicine's page, opened from somewhere else, goes back to
+    // Search is an entry of the menu, so the page keeps the menu and has no way "back" of
+    // its own. One medicine's page, opened from somewhere else, goes back to
     // the search.
     <Screen>
-      {/* The page's title for a screen reader; a medicine's page has its own (A#39). */}
+      {/* The page's title for a screen reader; a medicine's page has its own. */}
       {!productId && <h1 className="sr-only">{strings.nav.search}</h1>}
       <p className="sr-only" role="status">
         {looking || productId ? summary : ''}
@@ -113,7 +112,7 @@ export function SearchPage() {
           type="search"
           // A name typed in Arabic is written right to left (UI-D7).
           dir="auto"
-          // And read with an Arabic voice when it is in Arabic letters (B#10).
+          // And read with an Arabic voice when it is in Arabic letters.
           lang={langOf(text)}
           autoComplete="off"
           // The page is for typing a name: the box is ready when it opens.
@@ -205,7 +204,7 @@ function LastSearches({
 }
 
 /** What the client chose, as the two search requests take it. The days of use and the
- * pickup day are asked when a box is reserved, not here (BLD-D42). */
+ * pickup day are asked when a box is reserved, not here. */
 function useChoiceBody() {
   const choices = useSearchChoices()
   return {
@@ -227,8 +226,8 @@ function useChoiceBody() {
 
 /**
  * What a refused search says. The search carries the client's place, and a place is
- * limited per hour (N-47): its wait is said in minutes, never as "until tomorrow"
- * (B#37). A medicine nobody may see is a page that isn't there.
+ * limited per hour (N-47): its wait is said in minutes, never as "until tomorrow". A
+ * medicine nobody may see is a page that isn't there.
  */
 function searchFailure(error: unknown): string {
   if (!(error instanceof ApiFailure)) return errorMessage('INTERNAL_ERROR')
@@ -312,7 +311,7 @@ function ByName({
           <div className="empty">
             <span style={{ fontWeight: 600 }}>{s.nothingInStock(typed)}</span>
             <span className="soft" style={{ fontSize: 15 }}>
-              {/* Names are matched in English letters: "بنادول" finds nothing (B#6). The
+              {/* Names are matched in English letters: "بنادول" finds nothing. The
                   assistant reads Arabic, so it is the way on. */}
               {ARABIC_LETTER.test(typed) ? s.arabicLetters : s.askToFindHint}
             </span>
@@ -368,7 +367,7 @@ function ByName({
   )
 }
 
-/** One box at one pharmacy, as a row that opens its page (docs/11 §4). */
+/** One box at one pharmacy, as a row that opens its page (docs/ui_design.md §4). */
 function ListingRow({ listing, onOpen }: { listing: Listing; onOpen?: () => void }) {
   return (
     <Link to={`/listings/${listing.id}`} className="search-row" onClick={onOpen}>
@@ -393,10 +392,10 @@ function ListingRow({ listing, onOpen }: { listing: Listing; onOpen?: () => void
 }
 
 /**
- * The filters of a search, as on any shop's search (the owner, 2026-11-18, BLD-D42): the
- * order, a price limit, only pharmacies open now, and where the client is. **The days of
- * use and the pickup day are not asked here:** they are asked when a box is reserved,
- * where the page says whether the box lasts.
+ * The filters of a search, as on any shop's search: the order, a price limit, only
+ * pharmacies open now, and where the client is. **The days of use and the pickup day are
+ * not asked here:** they are asked when a box is reserved, where the page says whether
+ * the box lasts.
  *
  * On a computer they stand beside the results. On a phone they are folded behind one
  * button, so that the results are what the first screen shows.
@@ -519,7 +518,7 @@ function OneMedicine({ productId, announce }: { productId: string; announce: (su
 
   const { product, items, location } = result.data
   const askToFind = () => navigate('/assistant', { state: { draft: s.askDraft(product.name) } })
-  // The client's own filters hid every box: that is not "no stock" (B#7). Nothing to
+  // The client's own filters hid every box: that is not "no stock". Nothing to
   // watch for or to ask the assistant about: the boxes are there.
   const filtered = choices.maxPriceLbp !== null || choices.openNow
 

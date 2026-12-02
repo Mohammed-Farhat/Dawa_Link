@@ -4,10 +4,10 @@ import { defineConfig } from 'vitest/config'
 
 import { addressProblem } from './src/api/addressRule.ts'
 
-// The website runs on its own address, separate from the API (docs/12 §2).
+// The website runs on its own address, separate from the API (docs/configuration.md §2).
 export default defineConfig(({ command, mode }) => {
   // A website built for real holds the API's address for good: a missing or plain-http
-  // one is refused here, before anything is uploaded (A#17). The dev server and the
+  // one is refused here, before anything is uploaded. The dev server and the
   // tests don't build, so they are not checked.
   if (command === 'build') {
     const problem = addressProblem(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL)

@@ -1,4 +1,4 @@
-"""One transaction of work, with the app clock's time (docs/05 §6, docs/04 R-T11).
+"""One transaction of work, with the app clock's time (docs/database.md §6, docs/rules.md R-T11).
 
 A service never commits and never reads a clock: it gets a `Tx`. Work that must wait for
 the commit (matching, which takes its own locks) is deferred and run right after it.

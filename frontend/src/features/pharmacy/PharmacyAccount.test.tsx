@@ -73,7 +73,7 @@ describe('A pharmacy registers (PS-1)', () => {
     expect(await accessibilityProblems(container)).toEqual([])
   })
 
-  it("never lets a text grow past the API's bound, so it is never refused for its length (A#35)", async () => {
+  it("never lets a text grow past the API's bound, so it is never refused for its length", async () => {
     visitorApi()
     renderApp(<AppRoutes />, { path: '/pharmacy/signup' })
 
@@ -212,7 +212,7 @@ describe('A pharmacy registers (PS-1)', () => {
     await waitFor(() => expect(screen.getByLabelText(d.phone)).toHaveFocus())
   })
 
-  it('says a refusal of a field it does not mark above the button, never nothing (A#35)', async () => {
+  it('says a refusal of a field it does not mark above the button, never nothing', async () => {
     visitorApi({
       // The pickup days are chips: no field of the form shows a problem for them.
       'POST /api/v1/auth/register/pharmacy': refusal(422, 'VALIDATION_ERROR', {
@@ -336,7 +336,7 @@ describe('A pharmacy that waits (PS-2)', () => {
     expect(api.sent('PATCH', '/api/v1/pharmacy/me/registration')).toEqual([])
   })
 
-  it('says a refusal of a field it does not mark above the button (A#35)', async () => {
+  it('says a refusal of a field it does not mark above the button', async () => {
     portalApi(
       { status: 'PENDING' },
       {
@@ -409,7 +409,7 @@ describe("The pharmacy's settings (PS-10)", () => {
     expect(screen.getByLabelText(d.phone)).toHaveValue('+9611000000')
   })
 
-  it('chooses when its boxes are listed, and sends only that (BLD-D44)', async () => {
+  it('chooses when its boxes are listed, and sends only that', async () => {
     const api = portalApi(
       {},
       {
@@ -436,7 +436,7 @@ describe("The pharmacy's settings (PS-10)", () => {
     ])
   })
 
-  it('changes its own phone number (the owner, Q42)', async () => {
+  it('changes its own phone number', async () => {
     const api = portalApi(
       {},
       {
@@ -465,7 +465,7 @@ describe("The pharmacy's settings (PS-10)", () => {
     expect(phone).toHaveValue('+96170555123')
   })
 
-  it('changes its own address and pin when it moves (the owner, Q45)', async () => {
+  it('changes its own address and pin when it moves', async () => {
     const api = portalApi(
       // It is at another place than where the test map puts the pin.
       { location: { lat: 33.9, lon: 35.5 } },
@@ -521,7 +521,7 @@ describe("The pharmacy's settings (PS-10)", () => {
     expect(await screen.findByText(strings.errors.PHONE_TAKEN)).toBeInTheDocument()
   })
 
-  it('says a refusal of a field it does not mark, above the button (A#35)', async () => {
+  it('says a refusal of a field it does not mark, above the button', async () => {
     portalApi(
       {},
       {
@@ -540,7 +540,7 @@ describe("The pharmacy's settings (PS-10)", () => {
     expect(await screen.findByText(strings.errors.VALIDATION_ERROR)).toBeInTheDocument()
   })
 
-  it('says a refusal of a field the place form does not mark, in its own panel (A#35)', async () => {
+  it('says a refusal of a field the place form does not mark, in its own panel', async () => {
     portalApi(
       {},
       {

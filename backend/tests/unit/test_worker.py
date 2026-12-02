@@ -1,4 +1,4 @@
-"""The clock check loop and its heartbeat (docs/04 R-T10; FX-13)."""
+"""The clock check loop and its heartbeat (docs/rules.md R-T10; FX-13)."""
 
 import threading
 import time
@@ -24,7 +24,7 @@ from tests.conftest import logged
 
 
 def test_the_stop_wait_outlasts_a_worker_turn_and_fits_in_two_minutes() -> None:
-    """docs/12 §6: a turn that started may finish; ECS gives at most 120 s."""
+    """docs/configuration.md §6: a turn that started may finish; ECS gives at most 120 s."""
     assert TURN_TIME_LIMIT_WORKER_S < WORKER_STOP_WAIT_S < 120
 
 
@@ -94,7 +94,7 @@ def test_the_loop_stops_when_asked_and_finishes_its_pass(tmp_path: Path) -> None
 
 
 def test_once_told_to_stop_no_further_task_starts(tmp_path: Path) -> None:
-    """A#21: SIGTERM stops the worker taking new work at once; the pass doesn't finish."""
+    """SIGTERM stops the worker taking new work at once; the pass doesn't finish."""
     stop = threading.Event()
     calls: list[str] = []
 
@@ -111,7 +111,7 @@ def test_once_told_to_stop_no_further_task_starts(tmp_path: Path) -> None:
 
 
 class TestStoppingTheWorker:
-    """A#21: on SIGTERM the worker waits a bounded time for what runs, then exits."""
+    """On SIGTERM the worker waits a bounded time for what runs, then exits."""
 
     def test_work_that_finishes_in_time_is_waited_for(self, tmp_path: Path) -> None:
         stop = threading.Event()

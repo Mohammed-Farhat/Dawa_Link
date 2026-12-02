@@ -2,7 +2,7 @@ import type { Schemas } from '../../api/client'
 import { strings } from '../../strings/en'
 
 // What a pharmacy types about itself, as the form holds it, and what is wrong with it
-// before anything is sent (docs/03 PS-1). The API checks everything again.
+// before anything is sent (docs/user_flows.md PS-1). The API checks everything again.
 
 const d = strings.pharmacy.details
 const h = strings.pharmacy.hours
@@ -126,7 +126,7 @@ export function bodyOf(draft: Draft): Schemas['PharmacyDetails'] {
 }
 
 /** The API's bounds on a pharmacy's details (api/schemas/accounts.py): a longer text is
- * never sent, so it is never refused for its length (A#35). The admin's correction uses
+ * never sent, so it is never refused for its length. The admin's correction uses
  * them too. */
 export const DETAIL_MAX = { name: 120, license: 40, phone: 30, address: 300 } as const
 

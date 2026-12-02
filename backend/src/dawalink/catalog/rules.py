@@ -1,6 +1,6 @@
 """The team's catalog rules: controlled medicines, the no-prescription list, corrections.
 
-They live in backend/data/catalog_overrides.toml (docs/04 R-C5 to R-C7). The Ministry's own
+They live in backend/data/catalog_overrides.toml (docs/rules.md R-C5 to R-C7). The Ministry's own
 no-prescription list is read elsewhere (catalog/otc_list.py) and arrives as a mark on the row.
 """
 
@@ -36,7 +36,7 @@ class CatalogRules:
     products: Mapping[int, ProductOverride] = field(default_factory=dict)
 
     def is_controlled(self, atc: str, ingredients: Sequence[Ingredient]) -> bool:
-        """Controlled by its ATC class or by any one ingredient (docs/04 R-C6)."""
+        """Controlled by its ATC class or by any one ingredient (docs/rules.md R-C6)."""
         if atc and atc.upper().startswith(self.controlled_atc_prefixes):
             return True
         return any(_mentions(i, self.controlled_ingredients) for i in ingredients)
@@ -45,7 +45,7 @@ class CatalogRules:
         self, ingredients: Sequence[Ingredient], *, on_ministry_list: bool = False
     ) -> bool:
         """True unless the Ministry's list names the product (by code and registration number,
-        catalog/otc_list.py), or every ingredient is on the team's own list (docs/04 R-C7)."""
+        catalog/otc_list.py), or every ingredient is on the team's own list (docs/rules.md R-C7)."""
         if on_ministry_list:
             return False
         if not ingredients or not self.otc_ingredients:

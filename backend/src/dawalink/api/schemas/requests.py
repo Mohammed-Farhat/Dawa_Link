@@ -1,4 +1,4 @@
-"""Sourcing requests and offers as a client sees them (docs/06 §5.3, §5.4)."""
+"""Sourcing requests and offers as a client sees them (docs/api.md §5.3, §5.4)."""
 
 import uuid
 from datetime import date, datetime
@@ -84,7 +84,7 @@ class Offer(Out):
     # The days the client may come for it, the soonest first.
     pickup_days_allowed: list[date]
     request_id: uuid.UUID | None
-    # The pharmacy's opening hours on each of those days, as search shows them (B#5).
+    # The pharmacy's opening hours on each of those days, as search shows them.
     pickup_day_hours: list[DayHours] = Field(default_factory=list)
 
 

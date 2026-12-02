@@ -1,4 +1,4 @@
-"""How search results are ordered and how availability is shown (docs/04 R-S3, R-S5)."""
+"""How search results are ordered and how availability is shown (docs/rules.md R-S3, R-S5)."""
 
 from collections.abc import Sequence
 from dataclasses import dataclass

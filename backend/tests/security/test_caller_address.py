@@ -1,4 +1,5 @@
-"""Whose network address a request counts under (docs/04 R-AU8; docs/09 FS-21; docs/10
+"""Whose network address a request counts under (docs/rules.md R-AU8; docs/failure_matrix.md FS-21;
+docs/threat_model.md
 TH-41). The sign-up limit is counted per address, so a visitor must not be able to choose
 theirs."""
 
@@ -17,7 +18,7 @@ from tests.services.conftest import world  # noqa: F401  (the fixture)
 
 
 def aws_settings(tmp_path: Path) -> Settings:
-    """What AWS accepts (A#16): a long secret key and an https website."""
+    """What AWS accepts: a long secret key and an https website."""
     return make_settings(
         UNREACHABLE_DATABASE,
         tmp_path,
@@ -100,7 +101,7 @@ def test_in_aws_without_cloudfronts_header_nobodys_address_is_known(
 ) -> None:
     """If the distribution ever stops stating the visitor's address, every request would
     seem to come from the load balancer. A limit per address is then not counted at all,
-    rather than counted for everybody together, and the log says so (docs/12 §4)."""
+    rather than counted for everybody together, and the log says so (docs/configuration.md §4)."""
     aws = aws_settings(tmp_path)
     local = make_settings(UNREACHABLE_DATABASE, tmp_path, app_env="local")
 
@@ -115,7 +116,7 @@ def test_in_aws_without_cloudfronts_header_nobodys_address_is_known(
 def test_cloudfront_in_front_without_app_env_aws_is_said_once(
     tmp_path: Path, caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A#2: behind CloudFront with APP_ENV forgotten, every visitor would count as the load
+    """Behind CloudFront with APP_ENV forgotten, every visitor would count as the load
     balancer. The log names the missing setting, once per process; the header is still not
     believed, because outside AWS anyone can send it."""
     monkeypatch.setattr(deps, "_APP_ENV_MISSING_SAID", threading.Event())

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
 // The API document itself, as text: the list of codes is read from its table.
-import apiDoc from '../../../docs/06_api.md?raw'
+import apiDoc from '../../../docs/api.md?raw'
 import { errorMessage, strings } from './en'
 
-// The API answers a failure with a stable code (docs/06 §3.2), and the website says what
+// The API answers a failure with a stable code (docs/api.md §3.2), and the website says what
 // it means in its own words. A code with no words would show "Something went wrong on
 // our side" for something the client can understand and act on.
 
@@ -30,7 +30,7 @@ describe('What the website says for each error code', () => {
   })
 })
 
-describe('One name for one thing, and one for one (B wording table)', () => {
+describe('One name for one thing, and one for one', () => {
   it('writes one day and one minute in the singular', () => {
     expect(strings.offer.lastsYour(1)).toBe('Lasts your 1 day')
     expect(strings.offer.lastsYour(7)).toBe('Lasts your 7 days')

@@ -1,4 +1,4 @@
-"""The pieces every answer is built from (docs/06 §5.1)."""
+"""The pieces every answer is built from (docs/api.md §5.1)."""
 
 import uuid
 from datetime import datetime
@@ -41,8 +41,8 @@ def _holds_a_zero_byte(sent: Any) -> bool:
 
 
 # Every number that goes on to the database has an upper bound. Without one, a number the
-# column can't hold comes back as the database's own error, a server error (found by the
-# random requests of `tests/api/test_fuzz.py`, as the district's number was by hand).
+# column can't hold comes back as the database's own error, a server error
+# (`tests/api/test_fuzz.py` sends such numbers).
 MAX_SKIP = 1_000_000  # rows a list may skip: far more than any list here has
 MAX_ID = 2**63 - 1  # the largest ID of a log table
 MAX_SEQ = 2**31 - 1  # the largest number of a message in its conversation
@@ -55,7 +55,7 @@ BeforeId = Annotated[int | None, Query(ge=1, le=MAX_ID)]
 Lbp = Annotated[int, Field(ge=0, le=MAX_LBP)]
 
 # A district's number as a form sends it. The range is the column's own: a larger number
-# used to reach the database and come back as a server error (found on 2026-11-16).
+# would reach the database and come back as a server error.
 DistrictId = Annotated[int, Field(ge=1, le=32_767)]
 AreaId = Annotated[int, Field(ge=1, le=32_767)]
 

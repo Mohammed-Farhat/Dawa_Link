@@ -1,6 +1,6 @@
 """One budget for a whole run: the agent, the played client and the judge together.
 
-The app's own daily cap (docs/04 N-46) is counted per database, and every scenario has a
+The app's own daily cap (docs/rules.md N-46) is counted per database, and every scenario has a
 database of its own, so it can't stop a run. Here every model call of the run is metered
 in one place, and a call is refused once the run's limit is reached.
 """

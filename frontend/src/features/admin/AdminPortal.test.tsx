@@ -271,7 +271,7 @@ describe('An admin corrects a pharmacy (AS-4)', () => {
     expect(await screen.findByText(d.problems.phone)).toBeInTheDocument()
   })
 
-  it('says a refusal of a field it does not mark in its own panel, never nothing (A#35)', async () => {
+  it('says a refusal of a field it does not mark in its own panel, never nothing', async () => {
     adminApi({
       [`PATCH ${PHARMACY}`]: refusal(422, 'VALIDATION_ERROR', { fields: [{ field: 'reason', problem: 'too long' }] }),
     })
@@ -286,7 +286,7 @@ describe('An admin corrects a pharmacy (AS-4)', () => {
     expect(await within(edit).findByText(strings.errors.VALIDATION_ERROR)).toBeInTheDocument()
   })
 
-  it("never lets a text grow past the API's bound (A#35)", async () => {
+  it("never lets a text grow past the API's bound", async () => {
     adminApi()
     renderApp(<AppRoutes />, { path: `/admin/pharmacies/${PHARMACY_ID}` })
 
@@ -297,7 +297,7 @@ describe('An admin corrects a pharmacy (AS-4)', () => {
     expect(within(edit).getByLabelText(d.address)).toHaveAttribute('maxlength', '300')
   })
 
-  it('asks for a look at the pin of a pharmacy that moved, and notes it (Q45)', async () => {
+  it('asks for a look at the pin of a pharmacy that moved, and notes it', async () => {
     const moved = {
       ...WAITING,
       status: 'APPROVED',
@@ -443,7 +443,7 @@ describe('Escalations (AS-6)', () => {
     expect(container.querySelector('[onerror]')).toBeNull()
   })
 
-  it("reads a client's words in Arabic letters with an Arabic voice, and the labels as English (B#10)", async () => {
+  it("reads a client's words in Arabic letters with an Arabic voice, and the labels as English", async () => {
     adminApi({
       [`GET ${ESCALATED}`]: {
         ...ESCALATION_DETAIL,
@@ -554,7 +554,7 @@ describe('Escalations (AS-6)', () => {
     expect(api.sent('POST', clearing)[0].body).toEqual({ reason: 'The pharmacy confirmed.' })
   })
 
-  it('says how a closed contest ended, and offers [Clear] only while it counts (B#61)', async () => {
+  it('says how a closed contest ended, and offers [Clear] only while it counts', async () => {
     const missed = {
       id: 'dddddddd-4444-4444-8444-dddddddddddd',
       ref: 'R-7K3Q2F',
@@ -587,7 +587,7 @@ describe('Escalations (AS-6)', () => {
     expect(await accessibilityProblems(container)).toEqual([])
   })
 
-  it('has no missed pickup on a case of another kind (B#61)', async () => {
+  it('has no missed pickup on a case of another kind', async () => {
     adminApi({
       [`GET ${ESCALATED}`]: {
         ...ESCALATION_DETAIL,
@@ -641,7 +641,7 @@ describe('Reported answers (AS-8)', () => {
     })
   })
 
-  it("reads the client's and the assistant's words in their own language (B#10)", async () => {
+  it("reads the client's and the assistant's words in their own language", async () => {
     adminApi({
       'GET /api/v1/admin/answer-reports': {
         items: [{ ...REPORT, asked: 'بدي بنادول', reply: 'أي عيار؟', comment: 'غلط' }],
@@ -739,7 +739,7 @@ describe('The audit log and the demo clock (AS-11, AS-12)', () => {
   })
 })
 
-describe("The console's lists and questions (design review B#27, B#28, B#44, B#56, B#63)", () => {
+describe("The console's lists and questions", () => {
   it('gives the focus to a question when it opens, back to its button when it closes, and starts each one empty', async () => {
     const api = adminApi()
     renderApp(<AppRoutes />, { path: `/admin/pharmacies/${PHARMACY_ID}` })
@@ -824,7 +824,7 @@ describe("The console's lists and questions (design review B#27, B#28, B#44, B#5
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent(errorMessage('NOT_FOUND'))
     expect(alert).toHaveClass('banner--red')
-    // A heading in the main area, for the focus and the tab's title (B#19, B#34).
+    // A heading in the main area, for the focus and the tab's title.
     const heading = screen.getByRole('heading', { level: 1, name: s.pharmacies.title })
     expect(screen.getByRole('main')).toContainElement(heading)
   })

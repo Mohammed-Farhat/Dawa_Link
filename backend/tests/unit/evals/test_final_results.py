@@ -1,5 +1,5 @@
-"""How the final evaluation's rows are counted, and how two people's ratings are compared
-(decision log BLD-D62). No database and no model."""
+"""How the final evaluation's rows are counted, and how two people's ratings are compared.
+No database and no model."""
 
 from typing import Any
 

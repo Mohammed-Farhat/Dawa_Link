@@ -1,4 +1,5 @@
-"""Reference data, the demo seed and the whole preparation step (docs/05 §9, docs/12 §7)."""
+"""Reference data, the demo seed and the whole preparation step (docs/database.md §9,
+docs/configuration.md §7)."""
 
 import json
 from collections.abc import Sequence
@@ -55,7 +56,7 @@ class TestReferenceData:
             assert 35.1 <= float(district["ref_lon"]) <= 36.7, district["name"]  # type: ignore[arg-type]
 
     def test_every_district_can_be_named_as_a_whole(self) -> None:
-        """BLD-D14: "I'm in Chouf" works, from the same point as picking the district."""
+        """The phrase "I'm in Chouf" works, from the same point as picking the district."""
         districts = {(d["id"], d["name"], d["ref_lat"], d["ref_lon"]) for d in read_districts()}
         whole = {
             (a["id"], a["name"], a["ref_lat"], a["ref_lon"])
@@ -88,7 +89,7 @@ class TestReferenceData:
                 assert seen.setdefault(key(name), str(area["name"])) == area["name"], name
 
     def test_the_maps_places_are_in_lebanon_in_a_district_we_know(self) -> None:
-        """BLD-D15: the generated file, as it is committed."""
+        """The generated file, as it is committed."""
         districts = {str(d["name"]) for d in read_districts()}
         last_hand_id = max(int(str(a["id"])) for a in read_areas())
         places = read_areas(OSM_AREAS_FILE)
@@ -171,7 +172,7 @@ def snapshot(db: Connection) -> dict[str, Sequence[Any]]:
 
 
 class TestDemoWorld:
-    """The lists the seed is written from (decision log BLD-D61): no database needed."""
+    """The lists the seed is written from: no database needed."""
 
     def test_every_district_has_a_pharmacy_and_a_client(self) -> None:
         districts = {str(d["name"]) for d in read_districts()}
@@ -255,8 +256,8 @@ class TestDemoSeed:
     def test_every_demo_pharmacy_stands_on_a_named_place_of_its_district(
         self, db: Connection
     ) -> None:
-        """Found by the owner on 2026-11-18: [Directions] to a pharmacy of Sidon led into
-        the sea. The pins were random points around the district's centre."""
+        """A random point around a coastal district's centre can be in the sea, and
+        [Directions] to that pharmacy would lead there."""
         stock_some_products(db)
 
         seed_demo(db, seed=42, now=NOW)
@@ -438,7 +439,7 @@ class TestDemoSeed:
         assert (result.pharmacies, result.inventory_items) == (len(DEMO_PHARMACIES), 0)
 
     def test_the_commands_refuse_to_seed_without_a_product_to_stock(self, db: Connection) -> None:
-        """A#19: only controlled products is no catalog either: none of them is stocked."""
+        """Only controlled products is no catalog either: none of them is stocked."""
         db.execute(text("DELETE FROM product_ingredients"))
         make.product(db, controlled=True)
 
@@ -492,7 +493,8 @@ def count(url: str, table: str) -> int:
 def test_preparing_an_empty_database_twice_gives_a_working_one(
     development_urls: DatabaseUrls, tmp_path: Path, catalog_folder: Path
 ) -> None:
-    """docs/12 §7: logins, migrations, grants, reference data, the catalog and the demo data."""
+    """docs/configuration.md §7: logins, migrations, grants, reference data, the catalog and the
+    demo data."""
     name = "dawalink_prepare_test"
     scratch = development_urls.on(name)
     run_as_admin(
@@ -555,8 +557,8 @@ def test_without_demo_mode_or_a_catalog_file_it_only_builds_the_schema(
 def test_demo_mode_without_a_catalog_stops_and_seeds_nothing_until_there_is_one(
     development_urls: DatabaseUrls, tmp_path: Path, catalog_folder: Path
 ) -> None:
-    """A#19: demo pharmacies seeded before the catalog stayed without stock for good,
-    because every later run saw pharmacies and skipped the seed."""
+    """Demo pharmacies seeded before the catalog would stay without stock for good,
+    because every later run would see pharmacies and skip the seed."""
     name = "dawalink_prepare_test"
     scratch = development_urls.on(name)
     run_as_admin(

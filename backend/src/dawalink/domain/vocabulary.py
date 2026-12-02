@@ -1,4 +1,4 @@
-"""Fixed lists of values that have no state machine of their own yet (docs/05 §3).
+"""Fixed lists of values that have no state machine of their own yet (docs/database.md §3).
 
 The database checks every one of these lists, and a test keeps the two in step. The lists
 that do have a state machine live next to it (orders.py, claims.py, requests.py, ...).
@@ -14,11 +14,11 @@ class UserRole(StrEnum):
 
 
 class LocationSource(StrEnum):
-    """Where a client's location came from (docs/04 R-S2)."""
+    """Where a client's location came from (docs/rules.md R-S2)."""
 
     SHARED = "shared"
     DISTRICT = "district"
-    # An area the client named in chat; its centre is used (decision log BLD-D14).
+    # An area the client named in chat; its centre is used.
     AREA = "area"
 
 
@@ -32,7 +32,7 @@ class BrandOrGeneric(StrEnum):
 
 
 class UploadStatus(StrEnum):
-    """An inventory upload (docs/04 SM-4)."""
+    """An inventory upload (docs/rules.md SM-4)."""
 
     VALIDATED = "VALIDATED"
     APPLIED = "APPLIED"
@@ -41,7 +41,7 @@ class UploadStatus(StrEnum):
 
 
 class CloseReason(StrEnum):
-    """Why an order ended without a pickup (docs/04 SM-5)."""
+    """Why an order ended without a pickup (docs/rules.md SM-5)."""
 
     NOT_AVAILABLE = "not_available"
     CLIENT_CANCEL = "client_cancel"
@@ -57,7 +57,7 @@ class ClaimKind(StrEnum):
 
 
 class ClaimSource(StrEnum):
-    """Where a claim was created, which decides where its events go (docs/04 R-AG5)."""
+    """Where a claim was created, which decides where its events go (docs/rules.md R-AG5)."""
 
     SEARCH = "search"  # [Notify me] on the search page: notifications only
     ASSISTANT = "assistant"  # the agent's watch in a chat: the client's chat
@@ -89,7 +89,7 @@ class MessageKind(StrEnum):
 
 
 class ProposalKind(StrEnum):
-    """The cards a tool can create (docs/04 R-AG7)."""
+    """The cards a tool can create (docs/rules.md R-AG7)."""
 
     RESERVE = "reserve"
     RESERVE_GROUP = "reserve_group"
@@ -125,7 +125,7 @@ class RunOutcome(StrEnum):
 
 
 class ReportState(StrEnum):
-    """A reported answer (docs/04 SM-10)."""
+    """A reported answer (docs/rules.md SM-10)."""
 
     NEW = "NEW"
     DISMISSED = "DISMISSED"
@@ -144,7 +144,7 @@ class ReportReason(StrEnum):
 
 class ReportCategory(StrEnum):
     """What an admin files a confirmed report under: the part of the agent that failed,
-    named like the evaluation's suites (docs/08)."""
+    named like the evaluation's suites (eval/history/README.md)."""
 
     UNDERSTANDING = "understanding"
     DECISION = "decision"
@@ -163,7 +163,7 @@ class EscalationReason(StrEnum):
 
 
 class EscalationState(StrEnum):
-    """An escalation to a person (docs/04 SM-9)."""
+    """An escalation to a person (docs/rules.md SM-9)."""
 
     OPEN = "OPEN"
     IN_PROGRESS = "IN_PROGRESS"
@@ -186,7 +186,7 @@ class FlagSeverity(StrEnum):
 
 
 class FlagState(StrEnum):
-    """An abuse flag (docs/04 SM-11)."""
+    """An abuse flag (docs/rules.md SM-11)."""
 
     OPEN = "OPEN"
     DISMISSED = "DISMISSED"
@@ -194,7 +194,7 @@ class FlagState(StrEnum):
 
 
 class OutboxState(StrEnum):
-    """An email waiting to be sent (docs/04 SM-12)."""
+    """An email waiting to be sent (docs/rules.md SM-12)."""
 
     QUEUED = "QUEUED"
     SENT = "SENT"
@@ -211,7 +211,7 @@ class TravelMode(StrEnum):
 
 
 class TravelSource(StrEnum):
-    """A road time from the routing service, or a straight-line estimate (docs/04 R-RT1)."""
+    """A road time from the routing service, or a straight-line estimate (docs/rules.md R-RT1)."""
 
     ROAD = "road"
     STRAIGHT = "straight"

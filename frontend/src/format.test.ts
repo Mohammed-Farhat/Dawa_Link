@@ -6,7 +6,7 @@ import { RESERVATION } from './test/render'
 
 const NOW = '2026-11-16T08:00:00Z' // 10:00 in Beirut
 
-describe('How a length of time is written (A#37)', () => {
+describe('How a length of time is written', () => {
   it('says hours and minutes, never "80 min"', () => {
     expect(duration(4)).toBe('4 min')
     expect(duration(59)).toBe('59 min')
@@ -24,7 +24,7 @@ describe('How a length of time is written (A#37)', () => {
   })
 })
 
-describe('A moment inside a sentence (B#39)', () => {
+describe('A moment inside a sentence', () => {
   it('says the day when it is not today, by the server clock', () => {
     // 14:00 UTC is 16:00 in Beirut, the same day.
     expect(clockInSentence('2026-11-16T14:00:00Z', NOW)).toBe('16:00')
@@ -43,7 +43,7 @@ describe('A moment inside a sentence (B#39)', () => {
   })
 })
 
-describe("A reservation's state in words (B#13)", () => {
+describe("A reservation's state in words", () => {
   it('calls a reservation nobody came for a missed pickup, whatever the server said', () => {
     const missed = { ...RESERVATION, state: 'EXPIRED_NO_SHOW' as const }
     expect(reservationWords({ ...missed, status_text: "Expired: it wasn't picked up in time" })).toBe(

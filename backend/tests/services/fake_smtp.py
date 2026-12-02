@@ -1,4 +1,4 @@
-"""A small SMTP server on 127.0.0.1, for the sender's tests (docs/09 FX-7 to FX-9).
+"""A small SMTP server on 127.0.0.1, for the sender's tests (docs/failure_matrix.md FX-7 to FX-9).
 
 The standard library no longer ships one (`smtpd` left in Python 3.12), so this speaks
 just enough of the protocol: EHLO, STARTTLS, AUTH PLAIN, MAIL, RCPT, DATA and QUIT. It

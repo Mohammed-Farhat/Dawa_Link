@@ -1,5 +1,6 @@
-"""[Notify me] and the notifications list over HTTP (docs/06 §6.4, §6.8; docs/03 CS-11,
-CS-12, PS-11; slice 7g)."""
+"""[Notify me] and the notifications list over HTTP (docs/api.md §6.4, §6.8; docs/user_flows.md
+CS-11,
+CS-12, PS-11)."""
 
 import uuid
 from datetime import datetime, timedelta
@@ -95,7 +96,7 @@ class TestNotifyMe:
         assert len(http.get(f"{WATCHES}?state=all", headers=login).json()["items"]) == 1
 
     def test_the_answer_says_the_servers_time(self, api: Api, product: uuid.UUID) -> None:
-        """B#39: the page says "until tomorrow 01:30" from the server's clock, never the
+        """The page says "until tomorrow 01:30" from the server's clock, never the
         device's: the demo clock may be ahead of it."""
         http = api.http()
         login = api.token(api.client())
@@ -216,7 +217,7 @@ class TestNotifications:
         assert http.get(f"{NOTES}/unread-count", headers=their_login).json()["count"] == 0
 
     def test_a_pharmacys_tap_goes_where_the_reservation_is(self, api: Api) -> None:
-        """B#52: a new reservation is to hand over; a cancelled one is in the history,
+        """A new reservation is to hand over; a cancelled one is in the history,
         never an empty "To hand over"."""
         http = api.http()
         make = api.world.make

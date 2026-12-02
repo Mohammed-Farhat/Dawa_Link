@@ -1,4 +1,4 @@
-"""The areas a client can name in chat instead of sharing a location (docs/04 R-S2).
+"""The areas a client can name in chat instead of sharing a location (docs/rules.md R-S2).
 
 "I'm in Hamra": the agent passes the name, this module finds it in our own list and puts
 that area's centre on the conversation. Nothing the client typed leaves the system, and

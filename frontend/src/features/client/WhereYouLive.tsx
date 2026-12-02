@@ -7,9 +7,9 @@ import { useDistricts } from './data'
 import { HomeArea } from './HomeArea'
 import type { Pin, WhereValue } from './where'
 
-// The map is downloaded only when the client asks for it (docs/11 §10): its pictures
+// The map is downloaded only when the client asks for it (docs/ui_design.md §10): its pictures
 // come from OpenStreetMap's servers, which see who looks at which part of the map
-// (docs/10 §4.3). Opening the form, or the profile, never loads it.
+// (docs/threat_model.md §4.3). Opening the form, or the profile, never loads it.
 const PinMap = lazy(() => import('../pharmacy/PinMap'))
 
 const s = strings.signUp
@@ -24,7 +24,7 @@ const START = { lat: 33.8938, lon: 35.5018 }
  * governorate, the district and the town. Never both to fill.
  *
  * The browser asks for the device's location only after the tap, and the page says why
- * first (docs/11 §11). The map itself appears after a tap too: [Pick on the map], or
+ * first (docs/ui_design.md §11). The map itself appears after a tap too: [Pick on the map], or
  * [Use my location], which shows where the pin was put. The pin stays in this form's
  * memory until the form is sent, in a request's body: never in an address or in the
  * browser's storage.

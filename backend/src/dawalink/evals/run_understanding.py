@@ -1,4 +1,5 @@
-"""Suite E1, understanding (docs/08 E1): python -m dawalink.evals.run_understanding \\
+"""Suite E1, understanding (eval/history/README.md E1): python -m dawalink.evals.run_understanding
+\\
     --model claude-haiku-5-5 --max-usd 1.00
 
 Each case of the U-set is sent as the first message of a new chat, by a client of its own,
@@ -6,11 +7,11 @@ in a frozen world: the simulated world of seed 1, on Monday 2026-11-16 at 10:00 
 What the agent did is read from the turn's trace and scored (`score_understanding.py`).
 
 It costs money: one turn of the agent per case. `--max-usd` is a hard stop, through the
-app's own daily spend cap (docs/04 N-46). The answers, the traces and the scores are saved
-in `eval/history/` (decision log BLD-D19).
+app's own daily spend cap (docs/rules.md N-46). The answers, the traces and the scores are saved
+in `eval/history/`.
 
-It reads `eval/history/datasets/understanding.jsonl`. The held-out file is read only when
-`--heldout` is given, which only the final run's session does.
+It reads `eval/history/datasets/understanding.jsonl`, or with `--heldout` the same file in
+`eval/heldout/`; the repository holds none.
 """
 
 import argparse
@@ -386,7 +387,8 @@ def summary(rows: Sequence[dict[str, Any]], *, model: str) -> dict[str, Any]:
         "cost_usd": round(sum(row["cost_usd"] for row in rows), 6),
         "seconds_p50": every["seconds_p50"],
         "seconds_p95": every["seconds_p95"],
-        # The speed target is per kind of turn (docs/08 E1): one that only answers or asks,
+        # The speed target is per kind of turn (eval/history/README.md E1): one that only answers or
+        # asks,
         # and one that shows cards.
         "turns_that_only_answer": _spread([t["seconds"] for t in turns if not t["cards"]]),
         "turns_with_cards": _spread([t["seconds"] for t in turns if t["cards"]]),
@@ -406,7 +408,7 @@ def main() -> None:
     parser.add_argument("--max-usd", type=Decimal, help="the most the run may cost")
     parser.add_argument("--limit", type=int, help="only the first N cases")
     parser.add_argument(
-        "--heldout", action="store_true", help="the held-out file (final runs only)"
+        "--heldout", action="store_true", help="read eval/heldout/ (none in the repository)"
     )
     parser.add_argument("--keep", action="store_true", help="keep the run's database")
     arguments = parser.parse_args()

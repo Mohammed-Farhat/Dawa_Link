@@ -1,4 +1,4 @@
-# DawaLink catalog rules, maintained by the team (docs/04 R-C5, R-C6, R-C7).
+# DawaLink catalog rules, maintained by the team (docs/rules.md R-C5, R-C6, R-C7).
 # The catalog import reads this file. After changing it, run the import again.
 
 # ---------------------------------------------------------------------------------------
@@ -13,10 +13,9 @@
 #   - tramadol and pregabalin, which are not on the international schedules but are widely
 #     restricted in the region.
 # When in doubt a medicine is listed: wrongly hiding one is safer than wrongly showing one.
-# Checked on the real catalog (2026-11-13): no visible product holds a substance of those
-# lists, and every product has an ATC code and its ingredients. The owner treats this
-# list as final (decision log BLD-D8). It was not compared with a list of the Ministry's
-# own, because none is published.
+# Checked on the real catalog: no visible product holds a substance of those lists, and
+# every product has an ATC code and its ingredients. It was not compared with a list of
+# the Ministry's own, because none is published.
 # ---------------------------------------------------------------------------------------
 [controlled]
 # A product is controlled if its ATC code starts with one of these.

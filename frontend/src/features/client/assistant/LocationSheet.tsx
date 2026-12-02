@@ -8,7 +8,7 @@ import { errorMessage, strings } from '../../../strings/en'
 import { failureMessage } from '../../../strings/failure'
 import { useDistricts } from '../data'
 
-// The map is downloaded only when the client asks for it (docs/11 §10): a phone that
+// The map is downloaded only when the client asks for it (docs/ui_design.md §10): a phone that
 // shares its location, or names a district, never loads it.
 const PinMap = lazy(() => import('../../pharmacy/PinMap'))
 
@@ -20,19 +20,19 @@ const START = { lat: 33.8938, lon: 35.5018 }
 export type ChosenPlace = { lat: number; lon: number } | { district_id: number; name: string }
 
 /**
- * Where travel times are counted from, in the chat or on the search page (docs/11 §11).
+ * Where travel times are counted from, in the chat or on the search page (docs/ui_design.md §11).
  *
  * The browser asks for the location **only after the client taps**, and we say why
  * first. What happens with the choice is the caller's: the chat sends it to our API,
  * which rounds it; the search page keeps it in memory for its next searches. Either way
  * it is never part of what the AI reads.
  *
- * "Pick on the map" (BLD-D16) is for a computer, or for a client who won't share the
+ * "Pick on the map" is for a computer, or for a client who won't share the
  * device's location: they put a pin where they are. The point is handled exactly like a
  * shared location, and it stays in this component's memory until [Use this place]: it
  * is never in an address, in the browser's history or in its storage. The map's
  * pictures come from OpenStreetMap, which sees the part of the map looked at, never the
- * pin (docs/10 §4.3).
+ * pin (docs/threat_model.md §4.3).
  */
 export function LocationSheet({
   opened,
@@ -58,7 +58,7 @@ export function LocationSheet({
       onClose()
     } catch (error) {
       // A shared place counts toward a limit per hour (N-47): the wait is said in minutes,
-      // never "a minute" for most of an hour, nor "tomorrow" (B#36).
+      // never "a minute" for most of an hour, nor "tomorrow".
       setFailed(
         error instanceof ApiFailure
           ? failureMessage({ code: error.code, details: error.details }, { hourly: true })

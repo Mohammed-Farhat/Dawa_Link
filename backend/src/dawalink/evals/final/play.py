@@ -1,4 +1,4 @@
-"""One case of the final evaluation, played and scored (decision log BLD-D62).
+"""One case of the final evaluation, played and scored.
 
 The story is always the same shape: a demo client opens the assistant and a second model
 writes as that person, from the case's facts. It answers the agent's questions, presses a
@@ -19,7 +19,7 @@ chapter 9 it belongs to:
 - step: the right medicine searched, with the client's days, day and areas as arguments;
 - component: the tool itself gave the answer the outcome rests on.
 
-A constraint is scored only when the client stated it: by the product's rule (`04` R-AG9)
+A constraint is scored only when the client stated it: by the product's rule (`docs/rules.md` R-AG9)
 the agent searches after one question and assumes what it was not told, so a box for one
 day is right for a client who never gave the days. A client told to say everything in the
 first message has stated it; otherwise the played client reports which facts each message
@@ -58,7 +58,7 @@ PROPOSE_TOOLS = ("propose_reservation", "propose_plan")
 NEAR_SLACK_MIN = 12
 # "Cheapest" is met by a price at most this much above the cheapest box that fits.
 CHEAP_SLACK = 1.15
-MAX_BOXES = 3  # one client holds at most 3 units of one medicine (docs/04 R-L)
+MAX_BOXES = 3  # one client holds at most 3 units of one medicine (docs/rules.md R-L)
 # How many messages a client may have to write before the first button they can press.
 MESSAGES_BEFORE_A_CARD = {"at_once": 2, "bit_by_bit": 3, "one_by_one": 3, "vague": 3}
 

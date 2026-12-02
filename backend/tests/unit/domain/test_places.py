@@ -1,4 +1,4 @@
-"""Finding the area a client named (docs/04 R-S2, decision log BLD-D14)."""
+"""Finding the area a client named (docs/rules.md R-S2)."""
 
 import pytest
 

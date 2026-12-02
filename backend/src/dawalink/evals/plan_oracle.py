@@ -1,10 +1,10 @@
-"""The best plans of a basket, found by trying everything (docs/08 §2.5).
+"""The best plans of a basket, found by trying everything (eval/history/README.md §2.5).
 
 This is the P-set's answer key. It shares no code with the planner (`domain/planning.py`)
 and doesn't work the way it does: it tries every quantity from every box, every set of
 pharmacies and every visiting order. It is slow, and only runs when the P-set is built.
 
-**What "the best plans" means** (docs/04 R-RQ5, R-RT2, N-48):
+**What "the best plans" means** (docs/rules.md R-RQ5, R-RT2, N-48):
 1. A plan visits 1 to 4 pharmacies.
 2. At those pharmacies it takes as many units of each medicine as they hold, up to the
    quantity asked, for the lowest total price.

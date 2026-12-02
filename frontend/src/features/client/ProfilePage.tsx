@@ -19,7 +19,7 @@ const m = strings.me
 const f = strings.signUp
 
 // The API's fields the details form shows on a box of its own; any other refusal is
-// said by [Save] (A#35).
+// said by [Save].
 const DETAILS_FIELDS = ['first_name', 'middle_name', 'last_name', 'birth_date', 'phone']
 
 type Me = Schemas['Me']
@@ -66,7 +66,7 @@ function useSaving() {
 
 /**
  * [Save]'s answer. A refusal is said here unless the form shows it on one of its boxes
- * (`onFields`): a refusal of a box the form doesn't have is never lost (A#35). A limit
+ * (`onFields`): a refusal of a box the form doesn't have is never lost. A limit
  * says how long to wait: a place counts toward a limit per hour (N-47).
  */
 function Result({ saving, onFields = [] }: { saving: ReturnType<typeof useSaving>; onFields?: string[] }) {
@@ -83,10 +83,10 @@ function Result({ saving, onFields = [] }: { saving: ReturnType<typeof useSaving
 }
 
 /**
- * CS-13: who is logged in and what they can set (decision log BLD-D40): their name and
- * date of birth, their phone, where they live (searches start there when no location is
- * shared), a place on the map, and whether the assistant may tell them about other
- * brands. Then notifications, the password, logging out and deleting the account.
+ * CS-13: who is logged in and what they can set: their name and date of birth, their
+ * phone, where they live (searches start there when no location is shared), a place on
+ * the map, and whether the assistant may tell them about other brands. Then
+ * notifications, the password, logging out and deleting the account.
  *
  * One column on a phone, two on a computer.
  */
@@ -176,7 +176,7 @@ function Details({ me, client }: { me: Me; client: Client }) {
   const [born, setBorn] = useState(client.birth_date ?? '')
   const [phone, setPhone] = useState(me.phone ?? '')
   const [today] = useState(() => new Date().toISOString().slice(0, 10))
-  // A phone the API would refuse is said before anything is sent (B#4).
+  // A phone the API would refuse is said before anything is sent.
   const [phoneChecked, setPhoneChecked] = useState(false)
   const [phoneAttempt, setPhoneAttempt] = useState(0)
   const wrong = saving.failed?.field
@@ -215,7 +215,7 @@ function Details({ me, client }: { me: Me; client: Client }) {
   return (
     <Section id="profile" title={m.profile}>
       <form className="form" onSubmit={save} noValidate>
-        {/* First, middle, last: the order of the sign-up form (B#30). */}
+        {/* First, middle, last: the order of the sign-up form. */}
         <div className="auth__form-row auth__form-row--three">
           <TextInput
             label={f.firstName}
@@ -286,8 +286,8 @@ function Details({ me, client }: { me: Me; client: Client }) {
 /**
  * Where the client lives: a place on a map (with [Use my location], which puts the pin
  * where the device is and saves at once), **or** the governorate, the district and the
- * town (the owner, 2026-11-18, BLD-D42). Saving one way removes the other: a saved
- * place wins over an area when a search starts, so keeping both would hide the area.
+ * town. Saving one way removes the other: a saved place wins over an area when a search
+ * starts, so keeping both would hide the area.
  */
 function Home({ client }: { client: Client }) {
   const { refresh } = useSession()

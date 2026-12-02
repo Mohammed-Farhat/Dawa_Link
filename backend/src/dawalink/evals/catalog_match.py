@@ -1,4 +1,5 @@
-"""From a medicine as a person names it to the products of the local catalog (docs/08 §2.1).
+"""From a medicine as a person names it to the products of the local catalog (eval/history/README.md
+§2.1).
 
 A gold label says `{"name": "concor", "strength": "5mg"}`. This module finds the catalog
 products that fit, so a suite can check that the agent searched or proposed one of them.
