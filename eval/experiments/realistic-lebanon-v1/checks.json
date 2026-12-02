@@ -1,6 +1,5 @@
 {
   "date": "2026-12-02",
-  "paid_calls": 0,
   "static_validation": {
     "balanced_scenarios": 24,
     "planned_attempts": 36,
@@ -39,5 +38,43 @@
       "total": 24
     }
   ],
-  "manifest_verification": "All retained run files matched their sealed manifests."
+  "manifest_verification": "All retained run files matched their sealed manifests.",
+  "preparation_paid_calls": 0,
+  "live_audit": {
+    "run": "20261202T180924Z-dac4f5",
+    "manifest_files_verified": {
+      "20261202T180924Z-dac4f5": 30,
+      "free-20261202T173230Z-cb47ed": 28,
+      "free-20261202T173253Z-111fc2": 28,
+      "free-20261202T174047Z-47be8b": 28,
+      "free-20261202T174327Z-517dce": 28
+    },
+    "reference_and_authorization_hashes_match": true,
+    "all_planned_attempts_accounted": 36,
+    "started": 24,
+    "completed_after_review": 23,
+    "incomplete_after_review": 1,
+    "unstarted": 12,
+    "review_override": "tyre-04: raw completed changed to provider-incomplete only in attributed review/metrics",
+    "assistant_reviews": 24,
+    "max_observed_client_messages": 3,
+    "all_client_costs_zero": true,
+    "no_unapproved_reservations": true,
+    "foreign_state_unchanged": true,
+    "paid_dispatches": 107,
+    "settled_responses": 106,
+    "uncertain_dispatches": 1,
+    "conservative_exposure_usd": "0.781798710",
+    "effective_cap_usd": "6.71214",
+    "evaluated_backend_and_published_evidence_unchanged": true,
+    "focused_tests_after_live": "9 passed",
+    "report_lint": "passed after dict literal fix"
+  },
+  "cleanup": {
+    "isolated_postgresql": "stopped",
+    "copied_provider_key": "removed from ignored experiment .env",
+    "local_provider": "none",
+    "original_checkout": "not modified",
+    "pushed": false
+  }
 }

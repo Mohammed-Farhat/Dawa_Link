@@ -1,6 +1,5 @@
 {
   "checked_at": "2026-12-02",
-  "paid_calls": 0,
   "published_ledger": {
     "path": "eval/final/ledger.json",
     "spent_usd": 13.28786,
@@ -39,6 +38,18 @@
     "counts_are_estimates": true
   },
   "additional_proposed_cap_usd": 2,
-  "authorization_status": "awaiting explicit owner approval",
-  "guard": "Reserve $0.7095 per call: full 1M context at long-prompt cache-write price, 8000 maximum output, and 10% regional headroom. Settle tiered usage with 10% headroom retained; exact provider invoice cost is not asserted. Stop early if remaining budget cannot cover a full call, or if a charge is uncertain."
+  "authorization_status": "approved by owner: Approve up to 10$ max",
+  "guard": "Reserve $0.7095 per call: full 1M context at long-prompt cache-write price, 8000 maximum output, and 10% regional headroom. Settle tiered usage with 10% headroom retained; exact provider invoice cost is not asserted. Stop early if remaining budget cannot cover a full call, or if a charge is uncertain.",
+  "owner_maximum_usd": 10,
+  "effective_run_cap_usd": "6.71214",
+  "authorization_evidence": "authorization.json",
+  "paid_calls_at_preflight": 0,
+  "live_result": {
+    "dispatched": 107,
+    "settled": 106,
+    "uncertain": 1,
+    "known_standard_usage_estimate_usd": "0.06572610",
+    "conservative_total_exposure_usd": "0.781798710",
+    "reconciliation_required": true
+  }
 }

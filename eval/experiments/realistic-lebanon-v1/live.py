@@ -187,8 +187,8 @@ def execute(authorization):
     if not all(auth.get(k) for k in required):
         raise SystemExit("Missing explicit approval or verified pricing evidence")
     cap = Decimal(str(auth["max_usd"]))
-    if not Decimal(0) < cap <= Decimal(2):
-        raise SystemExit("Additional budget must be at most $2")
+    if not Decimal(0) < cap <= Decimal(10):
+        raise SystemExit("Additional budget must be at most the newly approved $10")
     current = exp.reference()
     if auth["fixture_hashes"] != current["hashes"]:
         raise SystemExit("Authorization hashes differ; review the changed preparation")

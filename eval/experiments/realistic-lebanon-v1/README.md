@@ -30,11 +30,15 @@ PYTHONPATH=src python -m pytest ../eval/experiments/realistic-lebanon-v1/test_pr
 
 The repository regression command also reads catalog data from `DATABASE_URL`; point it at the isolated `dawalink_sim_template`, not the empty admin `postgres` database. Its simulation creates fresh databases itself. Do not use `--accept` or update the recorded baseline.
 
+## Saved live result
+
+The authorized run stopped with 23 completed first attempts, one provider-interrupted attempt and twelve unstarted repeats. Assistant-reviewed success is 14/24. Standard-rate known usage is $0.06572610; conservative exposure including the unresolved $0.7095 hold is $0.781798710. The sealed raw exporter labels the interrupted attempt completed; the report applies an explicit review override without editing it. Do not start another paid run before reconciliation.
+
 ## Live execution gate
 
-**No new paid calls are authorized yet.** Proposed new maximum: $2, subject to existing account limits and applicable holds. Keep the current agent model and settings fixed. Verify provider availability and pricing before calls; if unavailable or inconsistent with the backend's rate table, document the blocker instead of substituting a model.
+**Owner approved up to $10 additional spend for this fixed 36-attempt plan.** The effective run cap is $6.71214 to preserve the existing published $20 limit. See `authorization.json`; this approval does not authorize rerunning failures or starting another experiment. Keep the current agent model and settings fixed. Verify provider availability and pricing before calls; if unavailable or inconsistent with the backend's rate table, document the blocker instead of substituting a model.
 
-After explicit owner approval, save a local authorization JSON containing `owner_approval` (exact approval), `approved_at`, `provider_pricing_source`, `pricing_verified_at`, `input_usd_per_million`, `output_usd_per_million`, `max_usd` (at most 2) and `fixture_hashes` (the current reference hashes). Do not copy credentials into this file. Configure the approved provider key only in the ignored local environment. Then:
+After explicit owner approval, save a local authorization JSON containing `owner_approval` (exact approval), `approved_at`, `provider_pricing_source`, `pricing_verified_at`, `input_usd_per_million`, `output_usd_per_million`, `max_usd` (within the owner’s approval and existing limits) and `fixture_hashes` (the current reference hashes). Do not copy credentials into this file. Configure the approved provider key only in the ignored local environment. Then:
 
 ```bash
 PYTHONPATH=src uv run --env-file ../.env python ../eval/experiments/realistic-lebanon-v1/live.py --authorization /absolute/path/authorization.json

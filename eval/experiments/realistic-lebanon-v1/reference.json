@@ -1,6 +1,6 @@
 {
   "evaluated_commit": "5c2338934f1f8ecb14ad78c051d13e6b4d8e0550",
-  "execution_commit": "5c2338934f1f8ecb14ad78c051d13e6b4d8e0550",
+  "execution_commit": "339905e8269c5904b788ac1d86507520feba76e0",
   "prompt_version": "v1.14",
   "model": "claude-haiku-5-5",
   "effort": "medium",
@@ -208,7 +208,7 @@
     "backend/src/dawalink/domain/geo.py": "702647cbb7e726f38d31518eb213c2313d421b90cd12c208910c13387b6cbc83",
     "backend/src/dawalink/domain/numbers.py": "f379639d4105f91af4025daa849c3448e9491a5c24e0878bab11e16791e8aac2",
     "eval/experiments/realistic-lebanon-v1/experiment.py": "d456812e5bc739898684858ba9640547022c0e825ffebf31f4c49f8597f0c9e3",
-    "eval/experiments/realistic-lebanon-v1/live.py": "2fe28cc626d1fd19daeca83abbc9a2fb263940efc0d003383fe274f600dc1b74",
+    "eval/experiments/realistic-lebanon-v1/live.py": "f7c4b913e87a1f080ce2799a088215ce6b587fb509bf252feac7d41430d24106",
     "eval/experiments/realistic-lebanon-v1/build_fixtures.py": "bbf46d3ef30be59d8a56991a557372de7d0e94395017787f33da99912accaae1",
     "eval/experiments/realistic-lebanon-v1/test_preparation.py": "e35b7c412871d4622a30c816bfd6a9e7a19e758d488b8b442a74b45bf28034e1"
   }
