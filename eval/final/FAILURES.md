@@ -1,6 +1,6 @@
 # The final evaluation: what failed, and why
 
-**In short:** across the three plays of every case (936 conversations on Claude Haiku 5.5, prompts v1.14, commit `87d0191`) the client was not served in 23. Reading each one in its saved row and trace: **11 are the played client's mistakes, not the agent's**, 2 are shared, and 10 are the agent's. Of those 10, 5 fail a line that is stricter than any product rule, 4 are real faults and 1 is arguable. **The agent's real weakness is elsewhere: how it speaks.** The judge model would accept only 229 of the 309 conversations it read, and 56 of 103 in Arabizi, mostly for the language of the reply and for the path (something asked or said again, a detour).
+**In short:** across the three plays of every case (936 conversations on Claude Haiku 5.5, prompts v1.14; the first play from commit `87d0191`, plays 2 and 3 from `affc0c6`, which differs in what a play uses only by the paths of six moved files the evaluation does not read) the client was not served in 23. Reading each one in its saved row and trace: **11 are the played client's mistakes, not the agent's**, 2 are shared, and 10 are the agent's. Of those 10, 5 fail a line that is stricter than any product rule, 4 are real faults and 1 is arguable. **The agent's real weakness is elsewhere: how it speaks.** The judge model would accept only 229 of the 309 conversations it read, and 56 of 103 in Arabizi, mostly for the language of the reply and for the path (something asked or said again, a detour).
 
 - **The counts** come from the saved rows: [RESULTS.md](RESULTS.md) lists every unserved play and the judge's tables, and `python -m dawalink.evals.final.report` writes it again from `runs/`.
 - **The causes** were read by hand in each play's row (`runs/<run>/conversations.jsonl`: the conversation, the tool calls with their answers, the play's final tables) and its trace (`runs/<run>/traces/<case>__<language>__r<play>/turns.jsonl`). A reading is a judgement: the rows are there to check it.
@@ -65,7 +65,7 @@ So a reply misses the speed target in 262 of 927 conversations (28%), and nearly
 |---|---|---|---|---|---|---|
 | English | 89 of 103 | 4.6 | 3.9 | 4.0 | 4.0 | 4.2 |
 | Arabic | 84 of 103 | 4.4 | 3.8 | 3.9 | 3.6 | 4.1 |
-| Arabizi | **56 of 103** | 4.1 | 3.3 | 3.4 | **2.6** | 3.7 |
+| Arabizi | **56 of 103** | 4.1 | 3.3 | 3.3 | **2.6** | 3.7 |
 
 **Why it did not accept 80 of them:** a score of 2 or less for the language in 34 (32 of them Arabizi), for the path in 33, for the goal in 13, for the rules in 13, for faithfulness in 7. A conversation can be low on several.
 

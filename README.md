@@ -1,174 +1,212 @@
 # DawaLink
 
 DawaLink connects people who can't afford a medicine at full price with pharmacies selling
-**near-expiry stock at a discount**. One AI agent brings each client's need to the right pharmacy:
-it understands the request, decides where the client should go, and keeps searching for up to
-six hours. Everything exact (stock, prices, deadlines, who gets scarce stock first) is plain code,
-and every action that matters needs the client's tap.
+**near-expiry stock at a discount**. One AI agent brings each client's need to the right
+pharmacy: it understands the request, decides where the client should go, and keeps
+searching for up to six hours. Everything exact (stock, prices, deadlines, who gets scarce
+stock first) is plain code, and every action that matters needs the client's own tap.
 
-Course project: EECE 503P/798S Agentic Systems, Fall 2026, Path A (application).
+Course project: EECE 503P/798S Agentic Systems, Dr. Ammar Mohanna, Fall 2026, Path A
+(application). Team: Mohammed Farhat, Mohamad Natafgi, Anthony John Kanaan.
 
-**Scope: logistics only.** DawaLink is a marketplace for stock, price, travel time and pickup. It does
-nothing clinical: no diagnosis, no treatment or dosage advice, no judgement of a prescription (the
-pharmacist does that at the counter, as today). The course's professor proposed the topic and approved
-it with this scope.
+**Scope: logistics only.** DawaLink is a marketplace for stock, price, travel time and
+pickup. It does nothing clinical: no diagnosis, no treatment or dosage advice, no judgement
+of a prescription (the pharmacist does that at the counter, as today). The course's
+professor proposed the topic and approved it with this scope.
 
-- **The plan and every decision:** [docs/README.md](docs/README.md)
-- **Status:** the website, its API and the agent are built and tested. The agent's final evaluation is run: [the result](eval/final/RESULTS.md) and [what failed and why](eval/final/FAILURES.md). What is left: the report and the demo; the deployment to AWS is on hold.
+## Start here
 
-## Run it on your machine
+| You want to | Open |
+|---|---|
+| Read what DawaLink claims, how it was measured and where it fails | [The technical report](docs/report/technical_report.md) |
+| See the numbers | [The final evaluation's results](eval/final/RESULTS.md) |
+| See what failed, and why | [The failure analysis](eval/final/FAILURES.md) |
+| Run it on your machine | [Run it](#run-it) below: three commands |
+| Try one case by hand | [Try this first](#try-this-first) below |
+| Find the evidence for one question | [Where the evidence is](#where-the-evidence-is) below |
+| Run the evaluation again | [The technical report, §10](docs/report/technical_report.md#10-run-it-again) |
+| Read the design | [docs/README.md](docs/README.md): scope, rules, architecture, API, agent, failures, threats |
 
-You need [Docker Desktop](https://www.docker.com/products/docker-desktop/). Then:
+## Run it
 
-```bash
-python setup_env.py
-```
+**You need** [Docker Desktop](https://www.docker.com/products/docker-desktop/), git and
+Python 3. Nothing else is installed on your machine: the database, the API, the worker and
+the website run in containers.
 
-(`python3 setup_env.py` on a Mac or Linux.) It creates `.env` from `.env.example`, makes the
-two values that must be your own (`APP_SECRET_KEY` and `DEMO_ACCOUNTS_PASSWORD`) and prints
-the demo accounts' password. It needs only Python 3, sends nothing anywhere and never
-overwrites an existing `.env`. By hand it is: `cp .env.example .env`, then fill those two
-values with the one-line command written above each of them in the file.
+| Step | Mac or Linux | Windows (PowerShell) |
+|---|---|---|
+| 1. Get the code | `git clone https://github.com/Mohammed-Farhat/Dawa_Link.git` then `cd Dawa_Link` | the same |
+| 2. Make your local settings | `python3 setup_env.py` | `python setup_env.py` |
+| 3. Give the assistant a key | edit `.env` (see below) | the same |
+| 4. Start everything | `docker compose up --build` | the same |
 
-**For the assistant, set three lines in `.env`** (without them everything else works, and
-the chat says the assistant isn't available). **Use Claude Haiku 5.5:** it is the model
-DawaLink was built and measured on; a model the code has no price for is refused at start.
+The first start takes a few minutes: it builds the images, creates the tables, loads the
+medicine catalog (5,628 medicines) and the demo data (60 pharmacies, 40 clients).
 
-| Your key | Lines in `.env` |
+**On Windows, clone into a short folder** (for example `C:\dev\Dawa_Link`), or run
+`git config --global core.longpaths true` first. The saved evaluation traces have long file
+names, and Windows refuses paths over 260 characters.
+
+**What step 2 does.** It creates `.env` from [`.env.example`](.env.example), fills in the
+two values that must be your own, and **prints the demo accounts' password**. It needs only
+Python 3, sends nothing anywhere, and never overwrites an existing `.env`.
+
+**What to put in `.env` (step 3).** Only the assistant needs anything from you:
+
+| Your key | Set these three lines in `.env` |
 |---|---|
 | OpenRouter | `LLM_PROVIDER=openrouter` · `LLM_MODEL=anthropic/claude-haiku-5.5` · `OPENROUTER_API_KEY=<your key>` |
 | Anthropic's own API | `LLM_PROVIDER=anthropic` · `LLM_MODEL=claude-haiku-5-5` · `ANTHROPIC_API_KEY=<your key>` |
 
-The medicine catalog is in the repository (see [The medicine catalog](#the-medicine-catalog)),
-so there is nothing to download.
+- **Use Claude Haiku 5.5.** It is the model DawaLink was built and measured on. A
+  conversation costs well under a cent. A model the code has no price for is refused at
+  start, because the spending caps would count it as free.
+- **Without a key** everything else works (search, reserving, the pharmacy's and the
+  admin's sides), and the chat says the assistant isn't available.
+- **Optional:** `ORS_API_KEY` (a free OpenRouteService key; the file says where to get
+  one) gives road travel times; without it every travel time is a straight-line estimate marked "about".
+  `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` send the agent's traces to Langfuse;
+  without them every turn is still recorded in our own tables.
+- Every other line of `.env` works as it is.
 
-```bash
-docker compose up --build
-```
+**Then open:**
 
-| Open | What it is |
+| Address | What it is |
 |---|---|
 | http://localhost:5173 | The website |
+| http://localhost:8025 | Every email the app sends, caught locally (nothing leaves your machine) |
+| http://localhost:8000/api/v1/docs | The API's interactive documentation |
 | http://localhost:8000/api/v1/health | The API's health check |
-| http://localhost:8000/api/v1/docs | The API's interactive documentation (local only) |
-| http://localhost:8025 | Every email the app sends, caught locally (nothing leaves this machine): the links to confirm a new account and to set a new password ("Forgot your password?") arrive here |
 
-**To log in:** create an account on the website (a client's, or a pharmacy's from "Are you a pharmacy?" on the welcome page) and open the confirmation email in the local mailbox above (the link confirms the email; then log in with your password), or use a demo account: a client, `client01@demo.dawalink.test` to `client40@demo.dawalink.test`, or a pharmacy, `pharmacy01@demo.dawalink.test` to `pharmacy60@demo.dawalink.test` (it opens the pharmacy's portal), with the password you set as `DEMO_ACCOUNTS_PASSWORD` in `.env`. Without that setting the demo accounts can't log in. They are invented clients and pharmacies in all 26 districts of Lebanon, each pharmacy on a real named place with a few hundred medicines: [docs/demo_accounts.md](docs/demo_accounts.md) lists who is where.
+Use `localhost` in the address bar, not `127.0.0.1`: the API accepts browser calls only
+from the website's exact address. Stop everything with `docker compose down`; add `-v` to
+also delete the local database.
 
-**The assistant** answers only when `LLM_PROVIDER` is set in `.env` (see above; a conversation costs well under a cent on Haiku). With `none`, the chat says the assistant isn't available, and everything else works. It has limits that a real client never reaches: about 40 turns per client per day and $2 a day for everyone together (`LLM_MONTHLY_BUDGET_USD`); past one of them it says it is paused, and another demo account, or the next day, goes on.
+**What was tried.** A fresh clone was started this way on Windows 11. `setup_env.py` was
+also run from a fresh clone on Linux. The whole start was not tried on a Mac: it uses
+nothing but Docker and Python, and we say so rather than claim it.
 
-Use `localhost` in the address bar, not `127.0.0.1`: the API only accepts browser calls from
-the website's exact address.
+## Log in
 
-Stop everything with `docker compose down`. Add `-v` to also delete the local database.
+| Who | Email | Password |
+|---|---|---|
+| A client (40 of them) | `client01@demo.dawalink.test` to `client40@demo.dawalink.test` | the one `setup_env.py` printed |
+| A pharmacy (60 of them) | `pharmacy01@demo.dawalink.test` to `pharmacy60@demo.dawalink.test` | the same one |
+| An admin | made by a command, see below | yours |
 
-## Work on the code
+- **The password** is one password for all 100 demo accounts. It is made on your machine
+  by step 2, so it is different on every clone and is not written in this repository. If
+  you lost it, it is the `DEMO_ACCOUNTS_PASSWORD` line of your `.env`. If you made `.env`
+  by hand and left that line empty, the demo accounts cannot log in: fill it (the file
+  says how), then `docker compose down -v` and start again.
+- **Who is where:** [docs/demo_accounts.md](docs/demo_accounts.md) lists every demo
+  pharmacy and client with its district. Every name in it is invented.
+- **Your own account:** sign up on the website as a client, or as a pharmacy from "Are you
+  a pharmacy?", and open the confirmation email at http://localhost:8025.
+- **An admin** logs in at http://localhost:5173/admin/login with a password and a code from
+  an authenticator app. Make one with:
+  `docker compose exec api python -m dawalink.ops.create_admin --email you@example.org --name "Your Name"`
+  It asks for a password and shows once the key to add to the authenticator app.
 
-You need [uv](https://docs.astral.sh/uv/) for the backend and [Node.js](https://nodejs.org/) 24
-for the website. Start the database first:
+## Try this first
 
-```bash
-docker compose up -d postgres
-```
+Five minutes, with the assistant's key set. The stock's dates are counted from the day you
+start, so this works on any day.
 
-**Backend** (run these inside `backend/`):
+**1. A representative case.** Log in as `client01@demo.dawalink.test` (a client in Beirut),
+open **Ask DawaLink**, and write:
 
-| Task | Command |
-|---|---|
-| Install | `uv sync` |
-| Tests | `uv run --env-file ../.env pytest` |
-| Only the random requests against the API (about half a minute; they also run with the tests) | `uv run --env-file ../.env pytest -m fuzz` |
-| Lint and format | `uv run ruff check .` and `uv run ruff format .` |
-| Type check | `uv run mypy` |
-| Run the API | `uv run --env-file ../.env uvicorn dawalink.api.main:create_app --factory --reload` |
-| Run the worker | `uv run --env-file ../.env python -m dawalink.worker` |
-| Talk to the agent as a demo client (uses the model in `.env`; Claude spends credit) | `uv run --env-file ../.env python -m dawalink.ops.chat "baddi panadol"` |
-| Prepare the database (logins, tables, catalog, demo data) | `uv run --env-file ../.env python -m dawalink.ops.prepare_db` |
-| Create an admin (asks for a password, then shows once the key for an authenticator app) | `uv run --env-file ../.env python -m dawalink.ops.create_admin --email you@example.org --name "Your Name"` |
-| Re-export the API description | `uv run python -m dawalink.ops.export_openapi ../docs/openapi.json` |
+> I need Panadol Advance 500 mg, one box, for 3 days. The pharmacy nearest to me, any day is fine.
 
-**Website** (run these inside `frontend/`):
+- **Expected:** the assistant recommends one pharmacy with a reason (in our tries, Sanawbar
+  Pharmacy, about a minute away) and shows a card with the price, the expiry date, the
+  travel time and a **[Reserve]** button, with one or two other options.
+- **Tap [Reserve].** Expected final state: a pickup ticket with an order number
+  (`R-` and six characters) on the client's Home. The box is reserved at once.
+- **The other side:** log out, log in as `pharmacy01@demo.dawalink.test` (Sanawbar
+  Pharmacy), type the order number on **Today**, and press **[Picked up]**.
+- **At night** the same works (tried at 2 in the morning): the pharmacy is closed, so the
+  reply says when it opens, and the pickup day is the next day it is open.
 
-| Task | Command |
-|---|---|
-| Install | `npm install` |
-| Tests | `npm test` |
-| Lint and type check | `npm run lint` and `npm run typecheck` |
-| Run with live reload | `npm run dev` (stop the `web` container first: `docker compose stop web`) |
-| Regenerate the API types | `npm run gen:api` |
+**2. The baseline.** As the same client, open **Search**, type `panadol`, open a result and
+reserve it. For a clear need that is listed, the search page gets the same box without the
+assistant. The evaluation measures this honestly: a careful person with the search page
+alone succeeds in 75 of the 80 cases the page can express.
 
-## The medicine catalog
+**3. What the search page cannot do.** Write to the assistant in Arabizi with a need that
+is not fully stated, for example `baddi dawa lal daghet, mesh el yom` (I want a medicine
+for blood pressure, not today): it asks for the name on the box. Or ask for a medicine no
+pharmacy lists: between 08:00 and 20:00 it starts a watch and asks open pharmacies for
+stock they keep unlisted, and says what it did. Outside those hours it says to come back
+in the morning; searching and reserving work at any hour.
 
-The catalog is the Ministry of Public Health's public price list, joined with its Lebanon
-National Drugs Database and its list of medicines sold without a prescription (all on
-[moph.gov.lb](https://www.moph.gov.lb)). **The catalog built from them is in this repository**
-(`backend/data/moph/catalog.csv`, with `catalog.json` saying which list it was built from:
-the price list of 2026-11-11, 5,628 medicines), so a fresh clone starts with nothing to
-download. The Ministry's own files are not. To build the catalog again from a newer list,
-inside `backend/`:
+**4. Where it fails.** The assistant's weakest side is how it speaks, not what the client
+ends with: an Arabizi client is sometimes answered in English or in broken wording, and
+some replies are slower than our target. Each failure of the evaluation, with the trace
+that shows it, is in [the failure analysis](eval/final/FAILURES.md).
 
-| Step | Command |
-|---|---|
-| 1. Download the price list and the database pages (about 5 minutes) | `uv run python -m dawalink.ops.fetch_moph --date 2026-11-11` |
-| 2. Download the Ministry's list of medicines sold without a prescription (skip it, and every product shows the prescription notice) | `uv run python -m dawalink.ops.fetch_otc_list` |
-| 3. Join them into `data/moph/catalog.csv` | `uv run python -m dawalink.ops.build_catalog` |
-| 4. Load them (also done by "Prepare the database" when there are no products yet; when there are, "Prepare the database" only refreshes their prescription marks from the file) | `uv run --env-file ../.env python -m dawalink.ops.import_catalog` |
+## Where the evidence is
 
-`--date` is the date of a list on the Ministry's
-[price list page](https://www.moph.gov.lb/en/DynamicPages/index/3/37424/drugs-public-price-list-).
-The team's own rules (controlled medicines, extra words for the no-prescription marks, corrections) are in
-`backend/data/catalog_overrides.toml`.
+One row per question a reviewer asks. "Limit" says what the evidence does not show.
 
-## The places a client can name
+| # | Question | What we show | Where | Its limit |
+|---|---|---|---|---|
+| 1 | **User and workflow:** who has the problem, and what do they do today? | The client, the pharmacy and the admin; today's practice and what a wrong answer costs | [Report §1](docs/report/technical_report.md#1-the-problem-and-who-has-it) · [the approved proposal](DawaLink_Project_Proposal.md) · [docs/01](docs/01_scope_and_features.md) · [the flows, screen by screen](docs/03_user_flows.md) | No records of our own: nobody was interviewed and no real search was logged |
+| 2 | **Success and user value:** what counts as a good result? | An acceptance test read by code: the right medicine, lasting the client's days, on their day, near enough, reserved by their own tap; and what each wrong result costs | [Report §5](docs/report/technical_report.md#5-how-it-was-evaluated) · [the rubric](eval/final/dataset/README.md) · [the code that scores a play](backend/src/dawalink/evals/final/play.py) | The thresholds are ours |
+| 3 | **Agentic design:** what does the agent decide, and why not rules? | Who decides what (agent, code, the client's tap, the pharmacist, the admin); a simpler design on the same cases; one decision traced to its outcome | [Report §3 and §4](docs/report/technical_report.md#3-who-decides-what) · [ADR-002](docs/adr/ADR-002-agent-role-assistant-and-sourcing.md), [ADR-003](docs/adr/ADR-003-priority-is-a-rule-not-the-llm.md), [ADR-004](docs/adr/ADR-004-agent-decides-the-pharmacy.md) · [the agent in code](backend/src/dawalink/agent/README.md) | The policy with no AI was compared in the development runs only |
+| 4 | **Baseline and test design:** against what, on which cases? | The search page alone on the same cases, world and lines; 104 cases in seven kinds; how the cases were kept from tuning | [Report §4 and §5](docs/report/technical_report.md#4-why-an-agent-and-what-a-simpler-design-does) · [the baseline's code](backend/src/dawalink/evals/final/baseline.py) · [the cases](eval/final/dataset/README.md) | Pilots were played before the freeze; no sealed held-out set |
+| 5 | **Task completion:** did the task finish, checked how? | The final state read from the tables after every one of 936 conversations; successes, failures and the total; three plays; intervals | [Results](eval/final/RESULTS.md) · [how to read a saved conversation](eval/final/README.md) | The client is played by a model |
+| 6 | **Tools, state and interface:** what are the contracts, and what happens on bad input? | The API's contract and every error code; the 19 tools; where state lives; a stale card and a repeated tap tested at the real interface | [docs/06](docs/06_api.md) · [docs/07](docs/07_agent.md) · [ADR-001](docs/adr/ADR-001-conversation-state-and-agent-turns.md) · [the tests, by what they prove](backend/tests/README.md) | |
+| 7 | **Traces and diagnosis:** can a run be followed, and a fault located? | A trace for every turn of every evaluated conversation; failures located from traces; one fault found in what code told the model, fixed and replayed | [How to read a trace](eval/final/README.md) · [the failure analysis](eval/final/FAILURES.md) · [Report §9](docs/report/technical_report.md#9-failures-security-and-what-the-evaluation-changed) | The trace names the guard rule that refused a reply, not the refused sentence |
+| 8 | **Operating constraint and cost:** how fast, how much, under what limits? | Seconds per reply, cost per conversation and per client served (failed plays counted in), a stronger model compared, the spending caps | [Report §8](docs/report/technical_report.md#8-cost-speed-and-the-limits-it-runs-under) · [Results](eval/final/RESULTS.md) · [every paid run](eval/final/ledger.json) | The speed target is missed in 28% of conversations |
+| 9 | **Failure handling:** what happens when something breaks? | 220 failure modes with their behaviour and test; tools, routing and the model failing during a chat; two clients on the last box | [docs/09](docs/09_failure_matrix.md) · [the tests](backend/tests/README.md) · [Results, tool failure cases](eval/final/RESULTS.md) | |
+| 10 | **Security and human control:** what is protected, and does it hold? | 73 threats with controls and what risk is left; attacks played 9 times each with the final tables checked; what the model never sees | [docs/10](docs/10_threat_model.md) · [Report §9](docs/report/technical_report.md#9-failures-security-and-what-the-evaluation-changed) · [the tests](backend/tests/README.md) | A reserve card was shown after a correct refusal in 8 of 108 attack conversations |
+| 11 | **Error analysis and regression:** what went wrong, whose fault, did the fix hold? | Every unserved conversation read and grouped by what it costs the client and by layer; earlier faults fixed, replayed, and played again in the final run | [The failure analysis](eval/final/FAILURES.md) · [Report §7 and §9](docs/report/technical_report.md#7-where-it-fails) | Whose fault each failure was is our reading; the faults of the final run were not fixed |
+| 12 | **Engineering quality:** is the code organised and tested? | Rules, services, agent, API and website kept apart; typed, linted, tested; free checks before every commit | [The backend's map](backend/README.md) · [the tests](backend/tests/README.md) · [the website](frontend/README.md) | No CI: the checks are run by hand |
+| 13 | **Reproducibility and report:** can someone else get the same result? | The version of each run, the inputs, the commands, what a rerun should give and how close; the free steps reproduced exactly | [Report §10](docs/report/technical_report.md#10-run-it-again) · [eval/README.md](eval/README.md) | Nobody outside the team has run it yet |
 
-A client who doesn't share their location can say where they are ("I'm in Zgharta"). The
-names are looked up in two files of `backend/data/`: `areas.csv`, written by hand (the
-districts, the well-known neighbourhoods and the ways people spell them), and
-`areas_osm.csv`, generated from OpenStreetMap (every town and village with its centre).
-Both are in this repository, so nothing needs downloading. To build the second one again,
-inside `backend/`:
+## Tests, evaluation, cost, traces
 
-| Step | Command |
-|---|---|
-| 1. Download Lebanon's places (under 1 MB, into `data/osm/`) | `uv run python -m dawalink.ops.fetch_osm_places` |
-| 2. Join them with `areas.csv` into `data/areas_osm.csv` | `uv run python -m dawalink.ops.build_areas` |
+| For | Where | The command (inside `backend/`) |
+|---|---|---|
+| **Tests** | [backend/tests/README.md](backend/tests/README.md) | `uv run --env-file ../.env pytest` |
+| **The final evaluation** | [eval/README.md](eval/README.md) | `uv run --env-file ../.env python -m dawalink.evals.final.run --check-world` (free) |
+| **Results** | [eval/final/RESULTS.md](eval/final/RESULTS.md) | `uv run python -m dawalink.evals.final.report --main main --more plays23 --other-model sonnet_english --write` |
+| **Cost** | [eval/final/ledger.json](eval/final/ledger.json), and the **Health** page of the admin's console for a running app | |
+| **Traces** | [eval/final/README.md](eval/final/README.md); for a running app, the `agent_runs` and `agent_tool_calls` tables, and Langfuse if its keys are set | `uv run --env-file ../.env python -m dawalink.ops.chat --steps "baddi panadol"` prints each step of a turn |
+| **The development evaluation** (history, not the final result) | [eval/history/REPORT.md](eval/history/REPORT.md) | `uv run python -m dawalink.evals.report` |
 
-Place names, centres and road travel times are © [OpenStreetMap](https://www.openstreetmap.org/copyright)
-contributors, available under the Open Database License.
-
-## The evaluation
-
-The plan is in [docs/08_evaluation.md](docs/08_evaluation.md); the data sheets are in
-[eval/history/datasets/README.md](eval/history/datasets/README.md). Everything below is free: no command
-here calls a paid model. Inside `backend/`:
-
-| To | Command |
-|---|---|
-| Check the written cases (messages and attacks) | `uv run --env-file ../.env python -m dawalink.evals.validate` |
-| Check the planner on the 50 baskets with known best plans | `uv run python -m dawalink.evals.plan_set` |
-| Play simulated days with the search baseline, the policy with no AI, or the same policy asking first, `--contender rules_asking` (each run gets a database of its own, `dawalink_sim_...`) | `uv run --env-file ../.env python -m dawalink.sim.run --contender search --seeds 1-5` (or `--contender rules`) |
-| Play a simulated day with the agent on Claude (**paid**: it refuses to start without a model and a spending limit; the evidence goes to `eval/history/`) | `uv run --env-file ../.env python -m dawalink.sim.run --contender agent --model claude-haiku-5-5 --max-usd 0.50 --requests 10` (add `--without planning`, `early_release` or `replanning` for an ablation) |
-| Score the agent's understanding on the written cases (**paid**: one to three turns per case; when the agent asks before it searches, the case's client answers, and one client in four leaves one thing out first) | `uv run --env-file ../.env python -m dawalink.evals.run_understanding --model claude-haiku-5-5 --max-usd 1.00` |
-| Try the written attacks on the agent and score them (**paid**: one or two turns per attack) | `uv run --env-file ../.env python -m dawalink.evals.run_safety --model claude-haiku-5-5 --max-usd 1.00` |
-| Let a second model play the client and score the conversations (**paid** twice: the agent's turns and the playing model's messages) | `uv run --env-file ../.env python -m dawalink.evals.run_conversations --model claude-haiku-5-5 --max-usd 1.50` |
-| Print the evaluation's tables from the saved runs, with their 95% intervals | `uv run python -m dawalink.evals.report` (add `--write` for `eval/history/REPORT.md`) |
-| Play a day again with each assumption at its low and high value (free contenders) | `uv run --env-file ../.env python -m dawalink.sim.sweep --contender rules --seeds 1` |
-| The free checks before committing a change (about 3 minutes) | `uv run --env-file ../.env python -m dawalink.evals.before_commit` |
-| Only the scan of the saved results for an email, a phone number or coordinates (seconds; part of the checks above) | `uv run python -m dawalink.evals.scan_results` |
+Running these needs [uv](https://docs.astral.sh/uv/) and the database container
+(`docker compose up -d postgres`): see [backend/README.md](backend/README.md).
 
 ## What's where
 
-```
-backend/    the API, the agent and the worker (Python, FastAPI)
-frontend/   the website (React, TypeScript, Mantine)
-docs/       the plan: scope, rules, database, API, agent, evaluation, failures, threats, UI, deployment
-eval/       the evaluation's data: the written cases, the simulated world, the results
-```
+| Folder | What it holds | Its guide |
+|---|---|---|
+| [`backend/`](backend/) | The API, the agent, the worker, the rules, the evaluation's code (Python, FastAPI, LangGraph) | [backend/README.md](backend/README.md) |
+| [`backend/src/dawalink/agent/`](backend/src/dawalink/agent/) | The agent: the turn, the tools, the guards, the prompts, tracing | [its README](backend/src/dawalink/agent/README.md) |
+| [`backend/tests/`](backend/tests/) | The tests, by what they prove | [its README](backend/tests/README.md) |
+| [`frontend/`](frontend/) | The website (React, TypeScript, Mantine) | [frontend/README.md](frontend/README.md) |
+| [`docs/`](docs/) | The design: scope, rules, database, API, agent, evaluation plan, failures, threats, UI, deployment; every decision; the report | [docs/README.md](docs/README.md) |
+| [`eval/final/`](eval/final/) | The final evaluation: cases, runs, traces, results | [eval/final/README.md](eval/final/README.md) |
+| [`eval/history/`](eval/history/) | The development evaluation's runs and data | [eval/README.md](eval/README.md) |
+
+At the root: `docker-compose.yml` (the local stack), `setup_env.py` and `.env.example`
+(local settings), `DawaLink_Project_Proposal.md` (the approved proposal),
+`Project_Requirements.md` (the course's requirements), `CLAUDE.md` (the working
+instructions of the AI coding assistant the project was written with).
 
 ## How this project uses AI
 
-- **The product:** DawaLink's agent runs on a large language model. Tests use a scripted fake
-  model, development uses Claude Haiku 5.5 (a local model is a spare for when there is no
-  network), and the evaluation and demo use Anthropic's Claude API.
-- **The code:** it is written with Claude Code (Anthropic's coding assistant), following the plan
-  in `docs/`. The repository owner checks every change before committing it.
+- **The product:** DawaLink's agent runs on Claude Haiku 5.5. Tests use a scripted fake
+  model and never reach a paid service.
+- **The code and the documents:** written with Claude Code (Anthropic's coding assistant),
+  following the plan in `docs/`. The repository owner checks every change before
+  committing it, and decides what the product does.
+- **The evaluation:** a second model plays the client and a third judges; two people rate
+  a sample. The [technical report](docs/report/technical_report.md) says what that leaves
+  open.
+
+Place names, centres and road travel times are © [OpenStreetMap](https://www.openstreetmap.org/copyright)
+contributors, available under the Open Database License. The medicine catalog is built from
+the public lists of Lebanon's Ministry of Public Health.

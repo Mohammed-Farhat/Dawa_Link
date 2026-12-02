@@ -76,6 +76,36 @@ class Models:
     effort: str
     client: str
     judge: str | None
+    # Set only for another door to the same Claude models (OpenRouter).
+    address: str | None = None
+
+
+def door(settings: Settings) -> tuple[str, str | None]:
+    """The key a paid run reaches its models with, and the address when it is not
+    Anthropic's own. With `LLM_PROVIDER=openrouter` an OpenRouter key reaches the same
+    Claude models through the same client (decision log BLD-D60). Every saved result
+    was measured on Anthropic's API directly."""
+    if settings.llm_provider == "openrouter":
+        if settings.openrouter_api_key is None:
+            raise ConfigError("This run needs OPENROUTER_API_KEY (LLM_PROVIDER is openrouter).")
+        return settings.openrouter_api_key.get_secret_value(), settings.openrouter_url
+    if settings.anthropic_api_key is None:
+        raise ConfigError(
+            "This run needs ANTHROPIC_API_KEY, or LLM_PROVIDER=openrouter with OPENROUTER_API_KEY."
+        )
+    return settings.anthropic_api_key.get_secret_value(), None
+
+
+def named(model: str, address: str | None) -> str:
+    """The model's name as the door wants it: OpenRouter writes "claude-haiku-5-5" as
+    "anthropic/claude-haiku-5.5". A name already written its way is left alone."""
+    if address is None or "/" in model:
+        return model
+    family, _, version = model.rpartition("-")
+    major = family.rpartition("-")[2]
+    if not (version.isdigit() and major.isdigit()):
+        return f"anthropic/{model}"
+    return f"anthropic/{family.rpartition('-')[0]}-{major}.{version}"
 
 
 @dataclass(frozen=True)
@@ -178,13 +208,22 @@ def play(
         clock = ManualClock(now)
         traces = folder / "traces" / job.key
         agent_model = Metered(
-            ClaudeModel(api_key=models.key, model=models.agent, effort=models.effort),  # type: ignore[arg-type]
+            ClaudeModel(
+                api_key=models.key,
+                model=models.agent,
+                effort=models.effort,  # type: ignore[arg-type]
+                base_url=models.address,
+            ),
             spend,
             "agent",
         )
         flaky = faults.FlakyModel(agent_model)
         client_model = Metered(
-            ClaudeModel(api_key=models.key, model=models.client, effort="low"), spend, "client"
+            ClaudeModel(
+                api_key=models.key, model=models.client, effort="low", base_url=models.address
+            ),
+            spend,
+            "client",
         )
         agent = Agent(
             sessions,
@@ -253,7 +292,12 @@ def play(
             }
             if models.judge and row["error"] is None and replies:
                 judge_model = Metered(
-                    ClaudeModel(api_key=models.key, model=models.judge, effort="low"),
+                    ClaudeModel(
+                        api_key=models.key,
+                        model=models.judge,
+                        effort="low",
+                        base_url=models.address,
+                    ),
                     spend,
                     "judge",
                 )
@@ -388,14 +432,16 @@ def main() -> None:
 
     settings = load_settings()
     configure_logging("ERROR")
-    if settings.app_env == "test" or settings.anthropic_api_key is None:
-        raise ConfigError("This run needs ANTHROPIC_API_KEY, outside the tests.")
+    if settings.app_env == "test":
+        raise ConfigError("A paid run is never started from the tests.")
+    key, address = door(settings)
     models = Models(
-        key=settings.anthropic_api_key.get_secret_value(),
-        agent=arguments.model,
+        key=key,
+        agent=named(arguments.model, address),
         effort=arguments.effort,
-        client=arguments.client_model or arguments.model,
-        judge=arguments.judge_model,
+        client=named(arguments.client_model or arguments.model, address),
+        judge=named(arguments.judge_model, address) if arguments.judge_model else None,
+        address=address,
     )
     for name in {models.agent, models.client, models.judge} - {None}:
         if not has_price(str(name)):

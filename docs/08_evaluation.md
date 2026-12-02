@@ -12,7 +12,7 @@
 
 This plan says **how we will prove** what DawaLink's agent does well and where it fails, with numbers that anyone can reproduce. *Agent performance and evaluation* is 20% of the grade, and it also carries most of the *agentic justification* (another 20%).
 
-**Nothing here is built or written yet.** This document defines the method. The datasets are written by the owner and Claude, and the code by Claude, **during the build**. *(Written before the build; what was built is said under "As built" in each part.)*
+**Where this stands (2026-12-02).** This document was written before the build as the plan; what was built is said under "As built" in each part. **The evaluation the report's numbers come from is E9, the final evaluation** (§3, at the end), with its result. Suites E1 to E8 were built and run during development on the development data: their runs are history, in `eval/history/`. **Planned and not done:** the held-out halves of the written sets were never written, so no suite ran on held-out data; the full model comparison (E5) became a comparison on 53 cases; E9's cases stand in for fresh cases, with the limits it states.
 
 > **Note of 2026-11-23: prompts v1.14 and what waits for the final evaluation** (decision log BLD-D53, BLD-D56; `07` §14.11).
 > - **The agent's questions changed.** Since prompts v1.14 the agent asks once, in one message, for what the client hasn't said of where they want the pharmacy, for how many days and when, and then always searches; it never asks car or on foot (by car is assumed) and never asks again. This replaces the "ask first and wait" (BLD-D28) and "ask again" (BLD-D29) that several checks below were written for.
@@ -435,7 +435,7 @@ The clients live in all 26 districts. Each case is played in English, Arabizi an
 
 **The baseline, run (free).** A careful person with the search page alone, who knows exactly what they want, reaches the right outcome in 75 of the 80 cases the search page can express; 24 cases it cannot express at all (an attack, a medical question, a client who can name no medicine, a tool that fails). So on a clear, fully stated need the search page is enough: what the agent is measured on is understanding people who don't state it that way, and the cases the page can't take.
 
-**The result (2026-12-01; `eval/final/RESULTS.md`, written by `python -m dawalink.evals.final.report --write`).** Claude Haiku 5.5 with prompts v1.14, from commit `87d0191`:
+**The result (2026-12-01; `eval/final/RESULTS.md`, written by `python -m dawalink.evals.final.report --write`).** Claude Haiku 5.5 with prompts v1.14; the first play from commit `87d0191`, plays 2 and 3 and the Sonnet run from `affc0c6` (the technical report §10 says what differs: the paths of moved files the evaluation does not read):
 
 | Measure | Result |
 |---|---|
@@ -448,7 +448,7 @@ The clients live in all 26 districts. Each case is played in English, Arabizi an
 | Claude Sonnet 5.5 as the agent, 53 cases in English | 50 served, against 52 for Haiku on the same cases, at 15 times the cost per conversation |
 | Replies | median 8.0 s, 95% under 16.7 s |
 | The agent's cost per conversation | $0.0042 |
-| Spent | $13.24 of the $20 |
+| Spent | $13.29 of the $20, the rerun of 2026-12-02 included |
 
 **What the failures were (`eval/final/FAILURES.md`, each read in its row and trace).** Of the 936 plays, the client was not served in 23. 11 are the played client's mistakes (it pressed one of two plan cards and left; its facts did not say where it lives), 2 are shared, and 10 are the agent's: 5 on a line stricter than any rule (a reserve card shown after a refusal), 4 real faults (after refusing a dose for a child, a product chosen for the child by the agent itself, 3 plays; a name in Arabic letters never found, 1) and 1 arguable (a farther pharmacy recommended for its box size). **The agent's real weakness is how it speaks, not what the client ends with:** the judge accepts 56 of 103 Arabizi conversations and gives their language 2.6 of 5; a reply is wholly in another language in 29 of 309 Arabizi conversations by code's check, and the judge notes English wording in 42 of 103; small untrue statements are made (a place or a day the client never gave, a prescription said to be needed for a medicine sold without one), and a quarter of the conversations have a reply slower than the target. The reply guard replaced a correct reply with a fixed text in 3 plays (twice as medical advice); the trace names the rule, not the sentence it refused. None of this was fixed before the numbers were taken: the runs measure the agent as it was frozen.
 

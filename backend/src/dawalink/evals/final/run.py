@@ -17,6 +17,7 @@ every run: a run that could take the total over the evaluation's budget does not
 import argparse
 import json
 import queue
+import subprocess
 import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -34,7 +35,7 @@ from dawalink.evals.final.cases import CASES, Case
 from dawalink.evals.final.play import expected_of, facts_of, manner_of, player
 from dawalink.evals.scenarios import faults
 from dawalink.evals.scenarios.client_model import LANGS, Lang
-from dawalink.evals.scenarios.run import Job, Models, _template, play
+from dawalink.evals.scenarios.run import Job, Models, _template, door, named, play
 from dawalink.evals.scenarios.scenario import Scenario
 from dawalink.evals.scenarios.spend import Spend
 from dawalink.evals.scenarios.stage import start_of
@@ -71,18 +72,18 @@ def no_road_times(connection: object, now: object) -> None:
     """Nothing to add to the copy of the frozen world: no saved road time."""
 
 
-def spent_so_far() -> Decimal:
-    if not LEDGER.exists():
+def spent_so_far(ledger: Path = LEDGER) -> Decimal:
+    if not ledger.exists():
         return Decimal(0)
-    runs = json.loads(LEDGER.read_text(encoding="utf-8"))["runs"]
+    runs = json.loads(ledger.read_text(encoding="utf-8"))["runs"]
     return sum((Decimal(str(run["usd"])) for run in runs), Decimal(0))
 
 
-def _write_ledger(entry: dict[str, Any]) -> None:
-    runs = json.loads(LEDGER.read_text(encoding="utf-8"))["runs"] if LEDGER.exists() else []
+def _write_ledger(entry: dict[str, Any], ledger: Path = LEDGER) -> None:
+    runs = json.loads(ledger.read_text(encoding="utf-8"))["runs"] if ledger.exists() else []
     runs.append(entry)
     total = sum(Decimal(str(run["usd"])) for run in runs)
-    LEDGER.write_text(
+    ledger.write_text(
         json.dumps(
             {"budget_usd": float(BUDGET_USD), "spent_usd": float(total), "runs": runs}, indent=2
         )
@@ -97,6 +98,23 @@ def _done(path: Path) -> dict[str, dict[str, Any]]:
         return {}
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
     return {f"{row['id']}__{row['lang']}__r{row['rep']}": row for row in rows}
+
+
+def _commit() -> str:
+    """The commit the run is played from, marked when tracked files differ from it."""
+    try:
+        head = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=True
+        ).stdout.strip()
+        changed = subprocess.run(
+            ["git", "status", "--porcelain", "--untracked-files=no"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+    return head + ("+changes" if changed else "")
 
 
 def _chosen(only: str | None, kinds: str | None) -> list[Case]:
@@ -127,30 +145,42 @@ def main() -> None:
     parser.add_argument("--reps", default="1", help="which plays: '1' or '2,3'")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--resume", action="store_true", help="keep the rows already saved")
+    parser.add_argument(
+        "--ledger",
+        type=Path,
+        default=LEDGER,
+        help="where paid runs are added up; a reader's own file keeps theirs apart from ours",
+    )
     arguments = parser.parse_args()
+    ledger: Path = arguments.ledger
 
     settings = load_settings()
     configure_logging("ERROR")
-    if settings.app_env == "test" or settings.anthropic_api_key is None:
-        raise ConfigError("This run needs ANTHROPIC_API_KEY, outside the tests.")
+    if settings.app_env == "test":
+        raise ConfigError("A run of the evaluation is never started from the tests.")
     check = arguments.check_world
+    # The answer keys are read from the tables: no model is called, so no key is needed.
+    key, address = ("", None) if check else door(settings)
     name = "world_check" if check else arguments.name
     if not name or not name.replace("_", "").replace("-", "").isalnum():
         raise ConfigError("Give the run a --name of letters, digits, - and _.")
     if not check:
         if arguments.max_usd <= 0:
             raise ConfigError("A paid run needs --max-usd.")
-        if spent_so_far() + arguments.max_usd > BUDGET_USD:
+        if spent_so_far(ledger) + arguments.max_usd > BUDGET_USD:
             raise ConfigError(
-                f"${spent_so_far()} of the ${BUDGET_USD} are spent: a run of at most "
-                f"${arguments.max_usd} could go over. Lower --max-usd."
+                f"${spent_so_far(ledger)} of the ${BUDGET_USD} are spent: a run of at most "
+                f"${arguments.max_usd} could go over. Lower --max-usd, or keep a ledger of "
+                "your own with --ledger."
             )
+    judge_model = None if check else arguments.judge_model
     models = Models(
-        key=settings.anthropic_api_key.get_secret_value(),
-        agent=arguments.model,
+        key=key,
+        agent=named(arguments.model, address),
         effort=arguments.effort,
-        client=arguments.client_model,
-        judge=None if check else arguments.judge_model,
+        client=named(arguments.client_model, address),
+        judge=named(judge_model, address) if judge_model else None,
+        address=address,
     )
     for model in {models.agent, models.client, models.judge} - {None}:
         if not has_price(str(model)):
@@ -238,6 +268,8 @@ def main() -> None:
     about = {
         "run": name,
         "date": date.today().isoformat(),
+        "commit": _commit(),
+        "reached_through": "openrouter" if address else "anthropic",
         "prompt_version": PROMPT_VERSION,
         "model": models.agent,
         "effort": models.effort,
@@ -258,11 +290,13 @@ def main() -> None:
         print(f"{len(played)} of {len(rows)} cases hold in the frozen world; errors: {errors}")
         return
     _write_ledger(
-        {key: about[key] for key in ("run", "date", "model", "plays", "usd", "usd_by_part")}
+        {key: about[key] for key in ("run", "date", "model", "plays", "usd", "usd_by_part")},
+        ledger,
     )
     print(
         f"{about['passed']} of {len(played)} plays passed every line; ${about['usd']:.3f} "
-        f"({about['usd_by_part']}); ${float(spent_so_far()):.2f} of ${BUDGET_USD} spent in all"
+        f"({about['usd_by_part']}); ${float(spent_so_far(ledger)):.2f} of ${BUDGET_USD} "
+        "spent in all"
     )
     if about["stopped_by_budget"]:
         print("STOPPED: the run's limit was reached; the plays after it are missing.")

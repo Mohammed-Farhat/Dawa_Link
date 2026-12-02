@@ -26,6 +26,7 @@ Everything that must be exact is plain code: stock, reservations, prices, deadli
 | Run or deploy it | [`12`](12_infrastructure.md) |
 | Check a decision | [`00`](00_decision_log.md) |
 | Check we meet every course requirement | [Requirements checklist](requirements_checklist.md) |
+| Read the result: what was measured, where it fails, how to run it again | [Technical report](report/technical_report.md) |
 
 ---
 
@@ -35,6 +36,7 @@ Everything that must be exact is plain code: stock, reservations, prices, deadli
 |---|---|---|---|
 | ✔ | [Build plan and progress](build_plan.md) | The build steps in order, what is done, what is next, what was left for later | 🟡 living |
 | ✔ | [The demo accounts](demo_accounts.md) | The 60 invented pharmacies and 40 invented clients a local DawaLink starts with: emails, names, places (written by a command) | 🟡 generated |
+| ✔ | [Technical report](report/technical_report.md) | The claim, the design's boundary, the final evaluation and its results, where it fails, cost, how to run it again, the limits | 🟡 the second rater's sheet and each member's part to add |
 | ✔ | [Requirements checklist](requirements_checklist.md) | Every course requirement → artifact, location, phase; Definition of Done | 🟡 living |
 | 00 | [Decision log](00_decision_log.md) | Every decision and when it was validated | ✅ A–W validated |
 | 01 | [Scope and features](01_scope_and_features.md) | Goal, the agent's two modes, features C1–C18, demo scenarios | ✅ v5.8 |

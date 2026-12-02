@@ -25,7 +25,7 @@ from typing import Any
 
 from sqlalchemy import select
 
-from dawalink.config import ConfigError, load_settings
+from dawalink.config import load_settings
 from dawalink.db.models import Area
 from dawalink.evals.final import world
 from dawalink.evals.final.cases import CASES, Case
@@ -277,10 +277,10 @@ def as_baseline(case: Case) -> Scenario:
 def main() -> None:
     settings = load_settings()
     configure_logging("ERROR")
-    if settings.anthropic_api_key is None:
-        raise ConfigError("The runner needs ANTHROPIC_API_KEY to be set, though it is never used.")
+    # No model is called: the person is a script. The runner still wants a set of models,
+    # so it gets one with no key.
     models = Models(
-        key=settings.anthropic_api_key.get_secret_value(),
+        key="",
         agent="claude-haiku-5-5",
         effort="low",
         client="claude-haiku-5-5",

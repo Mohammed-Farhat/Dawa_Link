@@ -1297,9 +1297,35 @@ The owner chose one final evaluation in place of re-running the earlier suites: 
 
 **Spent:** $13.24 of the $20 (`eval/final/ledger.json`).
 
-**Not done yet:** the two people's ratings (`eval/final/rating/`); the owner's choice of which faults to fix, each fix then replayed and reported with both numbers; the model choice (O1), which the comparison above informs; the report.
+**The owner's choice (2026-12-02): nothing is fixed.** The numbers stay as measured, and the faults are stated.
+
+**The technical report is written** (`docs/report/technical_report.md`, decision log BLD-D63), linked from the README. A script counted each of its numbers again from the saved rows.
+
+**A rerun with the reader's own key** (the same day): the free answer-key check no longer asks for a key, and gave the same 104 answer keys as the committed file; a paid rerun takes an OpenRouter key; twelve cases played again through OpenRouter passed 12 of 12 ($0.05, `eval/final/runs/rerun_openrouter/`). A run now writes its commit into `run.json`.
+
+**The first person's ratings are in** (`eval/final/rating/sheet_rater_1.csv`; the owner scored the 29 conversations himself and wrote his notes with an assistant's help). It is not pushed until the second sheet is filled, so that the second rater does not see it.
+
+**Not done yet:** the second person's ratings, then the agreement (`python -m dawalink.evals.final.rating --agreement`) and its paragraph in the report; each member's part in the report; the model choice (O1), which the comparison above informs.
 
 **Left:** see §4.
+
+### After step 9: the repository scanned, and its guides written (2026-12-02) ✅
+
+Decision log BLD-D64. The owner asked for a scan of every file and folder, and for READMEs that lead the professor and his agents to what matters.
+
+**Written:** the root `README.md` (start here; run it on a Mac or on Windows; `.env`; the accounts; one case to try; where the evidence for each question is; the map), and a guide for the backend, the agent, the tests, the website and the final evaluation's files. The long tables of commands moved from the root README to `backend/README.md` and `frontend/README.md`.
+
+**Found by the scan, and fixed:**
+- 16 development runs were missing from the public repository since the move into `eval/history/`: an ignore rule matched them by accident. They are back (106 public runs), and `eval/history/REPORT.md` is written again from them;
+- a clone into a deep folder fails on Windows (a path of 151 characters): said in the README;
+- `08` opened with "Nothing here is built or written yet";
+- `evals.scenarios.show` prints a saved conversation of the final evaluation too.
+
+**Two new tests:** every link of a guide leads to a file git holds; the report's numbers match the saved conversations.
+
+**Tried:** the README's example on a fresh database at night (a card, a tap, an order number); `setup_env.py` from a fresh clone in a Linux container. **Not tried:** the whole start on a Mac.
+
+**Left for the cleaning step:** the promises of `tests/regression/` and of held-out sets in `06`, `07`, `08` and the checklist; `docs/project_overview.md` (the owner decides). The scan itself is in `local_reports/`, outside git.
 
 ## 4. Left for a later step
 

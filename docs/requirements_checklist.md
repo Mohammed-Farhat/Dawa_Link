@@ -69,7 +69,7 @@ A change is committed only when **all** of the following hold:
 | D-4 | Agent traces and operational metrics | Langfuse project + **exported traces and metrics** in the repo | `docs/evidence/`, `eval/history/` | Evaluate + Deploy | ⏳ |
 | D-5 | Failure analysis and security/threat analysis | Failure Matrix (`09` ✅), threat model (`10` ✅), failure analysis of evaluation errors | `09`, `10`, `08` | Design + Build + Evaluate | 🟡 |
 | D-6 | Architecture and API documentation | Architecture, database and API docs + exported OpenAPI spec | `02`, `05`, `06`, `docs/openapi.json` | Design + Build | 🟡 |
-| D-7 | Final technical report | Problem, users, agentic justification, design choices and alternatives, evaluation, constraints, failures, security, limitations | `docs/report/` | Submit | ⏳ |
+| D-7 | Final technical report | Problem, users, agentic justification, design choices and alternatives, evaluation, constraints, failures, security, limitations | [`docs/report/technical_report.md`](report/technical_report.md) (written 2026-12-02; the second rater's sheet and each member's part are still to add) | Submit | 🟡 |
 | D-8 | **Evidence, not only prepared examples** | Held-out tests (40% locked), 5 seeds × 100 simulated requests per contender, regression tests from real failures (`08` §5–§6) | `eval/`, `tests/regression/` | Evaluate | 🟡 |
 
 ## 4. Technical expectations

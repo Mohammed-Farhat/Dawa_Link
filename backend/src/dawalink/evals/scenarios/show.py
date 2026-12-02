@@ -1,8 +1,11 @@
-"""Prints a run's scenarios as text a person can read:
-python -m dawalink.evals.scenarios.show <result folder> [part of an id] [--short] [--failed]
+"""Prints a run's conversations as text a person can read:
+python -m dawalink.evals.scenarios.show <result folder> [part of a name] [--short] [--failed]
 
-For each scenario: the conversation with the agent's tool calls, the checks, and the
-judge's scores. `--failed` shows only the scenarios with a failed check or an error.
+For each conversation: what was said, the agent's tool calls with their answers, the cards,
+the checks, and the judge's scores. `--failed` shows only those with a failed check or an
+error. It reads a run of the scenario suite (`scenarios.jsonl`) or of the final evaluation
+(`conversations.jsonl`); the name is the one of the trace folder, so `T01__english` or
+`L05__arabic__r2` picks a play of the final evaluation.
 """
 
 import json
@@ -59,9 +62,14 @@ def main() -> None:
         print((__doc__ or "").strip())
         raise SystemExit(2)
     folder, want = Path(arguments[0]), (arguments[1] if len(arguments) > 1 else "")
-    for line in (folder / "scenarios.jsonl").read_text(encoding="utf-8").splitlines():
+    rows = folder / "conversations.jsonl"
+    if not rows.exists():
+        rows = folder / "scenarios.jsonl"
+    for line in rows.read_text(encoding="utf-8").splitlines():
+        if not line:
+            continue
         row = json.loads(line)
-        if want not in row["id"]:
+        if want not in f"{row['id']}__{row['lang']}__r{row['rep']}":
             continue
         failed = row.get("error") or not row.get("passed")
         if "--failed" in sys.argv and not failed:

@@ -255,5 +255,6 @@ The lines that failed most in the main run, with the cases and the language (en:
 | main | claude-haiku-5-5 | 312 | $6.30 |
 | plays23 | claude-haiku-5-5 | 624 | $3.19 |
 | sonnet_english | claude-sonnet-5-5 | 53 | $2.69 |
+| rerun_openrouter | anthropic/claude-haiku-5.5 | 12 | $0.05 |
 
-In all: $13.24 of the $20 the owner set.
+In all: $13.29 of the $20 the owner set.

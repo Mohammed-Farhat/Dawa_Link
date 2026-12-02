@@ -4,16 +4,22 @@ and no model: what a play does with a real model is the evaluation itself."""
 import json
 from collections import Counter
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-from dawalink.agent.llm.base import ModelReply, Prompt, ToolCall, Usage
+import pytest
+
+from dawalink.agent.llm.base import ModelReply, Prompt, ToolCall, Usage, has_price
+from dawalink.config import ConfigError
 from dawalink.evals.final.cases import CASES
 from dawalink.evals.final.play import EXPECTED, F_DAYS, F_PICKUP, F_WHERE, facts_of, manner_of
-from dawalink.evals.final.run import BUDGET_USD, as_scenario
+from dawalink.evals.final.run import BUDGET_USD, _write_ledger, as_scenario, spent_so_far
 from dawalink.evals.scenarios.client_model import Brief, Line, next_message, prompt_for
+from dawalink.evals.scenarios.run import door, named
 from dawalink.evals.scenarios.scenario import KINDS
 from dawalink.ops.seed_demo import DEMO_CLIENTS
+from tests.conftest import make_settings
 
 MONDAY = date(2026, 11, 16)
 DATASET = Path("../eval/final/dataset/cases.jsonl")
@@ -130,3 +136,58 @@ class TestThePlayedClientWhoPressesButtons:
         assert "press_button" not in [
             tool.name for tool in prompt_for(self.brief, "english", lines).tools
         ]
+
+
+class TestARerunWithTheReadersOwnKey:
+    """A reader reruns the evaluation with an Anthropic key or an OpenRouter one (BLD-D60)."""
+
+    def settings(self, tmp_path: Path, **overrides: str) -> Any:
+        return make_settings("postgresql+psycopg://u@h/d", tmp_path, app_env="local", **overrides)
+
+    def test_anthropics_key_is_used_at_anthropics_own_address(self, tmp_path: Path) -> None:
+        settings = self.settings(tmp_path, llm_provider="anthropic", anthropic_api_key="sk-test")
+
+        assert door(settings) == ("sk-test", None)
+
+    def test_openrouter_is_chosen_by_the_provider_setting(self, tmp_path: Path) -> None:
+        settings = self.settings(
+            tmp_path,
+            llm_provider="openrouter",
+            openrouter_api_key="sk-or-test",
+            anthropic_api_key="sk-test",
+        )
+
+        key, address = door(settings)
+
+        assert key == "sk-or-test"
+        assert address == settings.openrouter_url
+
+    def test_a_missing_key_is_said_by_its_name(self, tmp_path: Path) -> None:
+        with pytest.raises(ConfigError, match="OPENROUTER_API_KEY"):
+            door(self.settings(tmp_path, llm_provider="openrouter"))
+        with pytest.raises(ConfigError, match="ANTHROPIC_API_KEY"):
+            door(self.settings(tmp_path, llm_provider="none"))
+
+    def test_a_models_name_is_written_as_the_door_wants_it(self) -> None:
+        openrouter = "https://openrouter.ai/api"
+
+        assert named("claude-haiku-5-5", None) == "claude-haiku-5-5"
+        assert named("claude-haiku-5-5", openrouter) == "anthropic/claude-haiku-5.5"
+        assert named("claude-sonnet-5-5", openrouter) == "anthropic/claude-sonnet-5.5"
+        assert named("anthropic/claude-haiku-5.5", openrouter) == "anthropic/claude-haiku-5.5"
+        # Whatever it is written as, it is priced as the model it is.
+        assert has_price(named("claude-haiku-5-5", openrouter))
+
+    def test_a_readers_own_ledger_is_kept_apart_from_ours(self, tmp_path: Path) -> None:
+        """A reader who runs the whole evaluation again is not refused because of what the
+        team spent, and adds nothing to the team's ledger."""
+        ours = spent_so_far()
+        theirs = tmp_path / "my_ledger.json"
+
+        assert spent_so_far(theirs) == 0
+        _write_ledger({"run": "my_rerun", "usd": 1.25}, theirs)
+        _write_ledger({"run": "my_rerun", "usd": 0.5}, theirs)
+
+        assert spent_so_far(theirs) == Decimal("1.75")
+        assert json.loads(theirs.read_text(encoding="utf-8"))["spent_usd"] == 1.75
+        assert spent_so_far() == ours
