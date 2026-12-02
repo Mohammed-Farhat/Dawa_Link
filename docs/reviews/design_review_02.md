@@ -2,7 +2,7 @@
 
 **Reviewed:**
 - `Project_Requirements.md` and the proposal;
-- `CLAUDE.md`, `README`, `00` decision log;
+- `README`, `00` decision log;
 - `01` v3.0, `02` v1.0, `03` v2.0, `04` v2.0, `05` v1.0;
 - `requirements_checklist.md`;
 - ADR-001–003 and design review #1.
@@ -177,7 +177,7 @@
 
 | Where | Problem | Fix |
 |---|---|---|
-| `00` rows D3, D4, P-D1, P-D4, A-D2, A-D9, S7, G6, T3 | Still read as current, but were changed by §K, AF-3 or T13. **`CLAUDE.md` loads this log in every session**, so a new session could build 2FA or password reset. | Add "superseded by …" to each row |
+| `00` rows D3, D4, P-D1, P-D4, A-D2, A-D9, S7, G6, T3 | Still read as current, but were changed by §K, AF-3 or T13. **The log is read at the start of every working session**, so a new session could build 2FA or password reset. | Add "superseded by …" to each row |
 | `requirements_checklist` | D-1 says "15 scenarios" (there are 12); T-1 says "one assistant"; T-3 memory omits request threads; T-6 points to SM-11 (it's SM-12) | Correct them |
 | `01` C14, `03` AS-2, `04` O6 | "packs saved" | → "units saved" |
 | `02` §3.2, `03` CS-16 | "allow 15 km" examples | Align with A11 |

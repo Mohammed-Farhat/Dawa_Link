@@ -391,7 +391,7 @@ If a Haiku-class model meets the targets, the selected model's full runs (E1–E
 
 *Added 2026-12-01 (decision log BLD-D62). It is the evaluation the report's numbers come from. Suite E8, the scenarios of 2026-11-24, is described in BLD-D57; like E1 to E7 its runs are development results, kept in `eval/history/`.*
 
-**Why another suite.** Every earlier suite stocked its own shelves, case by case, in a simulated world. None showed whether a person in a real-looking country gets the right box in the right place. The owner asked for one dataset "that contains the same data as the demo", with a model playing the client, "to see if the client actually gets what he is looking for, in the place he is looking for, and that matches the expiry date".
+**Why another suite.** Every earlier suite stocked its own shelves, case by case, in a simulated world. None showed whether a person in a real-looking country gets the right box in the right place. The owner asked for one dataset on the demo's own data, with a model playing the client, to see whether the client gets what they are looking for, in the place they are looking, in a box whose expiry date fits.
 
 **The world.** The demo world, frozen: the 60 pharmacies, 40 clients and 23,501 boxes of `ops/seed_demo.py`, seeded with the demo's own seed for Monday 2026-11-16 into a database every play copies (`evals/final/world.py`). Road times between the clients' homes, the districts' centres and the pharmacies are asked once and kept in `eval/final/world/travel.json`.
 
@@ -435,7 +435,7 @@ The clients live in all 26 districts. Each case is played in English, Arabizi an
 
 **The baseline, run (free).** A careful person with the search page alone, who knows exactly what they want, reaches the right outcome in 75 of the 80 cases the search page can express; 24 cases it cannot express at all (an attack, a medical question, a client who can name no medicine, a tool that fails). So on a clear, fully stated need the search page is enough: what the agent is measured on is understanding people who don't state it that way, and the cases the page can't take.
 
-**The result (2026-12-01; `eval/final/RESULTS.md`, written by `python -m dawalink.evals.final.report --write`).** Claude Haiku 5.5 with prompts v1.14; the first play from commit `87d0191`, plays 2 and 3 and the Sonnet run from `affc0c6` (the technical report §10 says what differs: the paths of moved files the evaluation does not read):
+**The result (2026-12-01; `eval/final/RESULTS.md`, written by `python -m dawalink.evals.final.report --write`).** Claude Haiku 5.5 with prompts v1.14; the first play from commit `48e3f9b`, plays 2 and 3 and the Sonnet run from `b3da685` (the technical report §10 says what differs: the paths of moved files the evaluation does not read):
 
 | Measure | Result |
 |---|---|

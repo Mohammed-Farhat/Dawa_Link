@@ -45,7 +45,7 @@ This is the last planning step. It says **how we work, where DawaLink runs, and 
 
 - **One command:** `docker compose up` starts `postgres`, `api`, `worker`, `web` and `mailpit`. Ollama runs on the laptop.
   - The worker sends email to `mailpit` through `SMTP_HOST` and `SMTP_PORT`, set in `docker-compose.yml`. Without them (the tests, a worker run by hand), an email is only written to the log. In AWS the same sender logs in to SES (§9), and the worker refuses to start without a complete mail setting.
-  - **Two values in `.env` are yours to make:** `APP_SECRET_KEY` and `DEMO_ACCOUNTS_PASSWORD`. `.env.example` leaves them empty, because it is public, and gives the one-line command for each. `docker compose up` stops and says so while the key is empty. The demo accounts can't log in while the password is empty.
+  - **One value in `.env` is yours to make:** `APP_SECRET_KEY`. `.env.example` leaves it empty, because it is public, and `python setup_env.py` makes it. `docker compose up` stops and says so while it is empty. **The demo accounts' password is published** in `.env.example` and the README since 2026-12-02 (the owner, BLD-D65: a reviewer logs in at once; the accounts are invented and local). The demo accounts can't log in while that line is empty.
   - **Demo mode needs the catalog.** With `DEMO_MODE=true` (compose's default), the database step seeds demo pharmacies, and it stops with a sentence if the catalog file is missing (§7). Build the catalog first, or set `DEMO_MODE=false`.
   - Stopping takes up to 2 minutes: compose gives the API and the worker 120 s, as ECS does (§6), so a running agent turn can finish.
   - The local database is reachable at `127.0.0.1:5433`, because a locally installed PostgreSQL often holds port 5432.
@@ -56,7 +56,7 @@ This is the last planning step. It says **how we work, where DawaLink runs, and 
   - The worker runs agent turns in their own loop, beside the clock check.
 - **Traces:** Langfuse Cloud, with `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_BASE_URL` (the address Langfuse gives with the keys; the EU one by default). Without them, turns are recorded in our own tables only. Proven with real keys on 2026-11-14: one `agent_turn` trace per turn (`07` §14.6).
 - **Routing:** OpenRouteService with a personal key (`ORS_API_KEY`; the service is at `api.heigit.org` since November 2026). With no key, travel times fall back to straight-line distance (R-RT1).
-- **Settings:** one module, `config.py`, reads environment variables. `.env.example` lists them, with no usable secret, and the real `.env` is never committed. In AWS the same module refuses what is fine on a laptop but unsafe on the internet: a secret key shorter than 32 characters or one ever published in `.env.example`, a published demo password, an `http` website address (§8.1).
+- **Settings:** one module, `config.py`, reads environment variables. `.env.example` lists them, with no secret (the demo accounts' password in it is public on purpose), and the real `.env` is never committed. In AWS the same module refuses what is fine on a laptop but unsafe on the internet: a secret key shorter than 32 characters or one ever published in `.env.example`, a published demo password, an `http` website address (§8.1).
 - **Local matches AWS:** the website and the API run on different ports, so they're separate origins here too. The same login and CORS code runs in both places.
 
 ---
@@ -564,4 +564,4 @@ The $100 AWS credit covers about five weeks of this. The LLM isn't included: it'
 | `10` | TB-3, TB-8; TH-2, TH-37, TH-41, TH-43–TH-47; §9.1; new accepted risks RR-12–RR-16; TH-45 now covers the access key on the laptop |
 | `11` | §13 (the API client sends the token; no PR screenshots); §10 (fonts self-hosted) |
 | Checklist | Definition of Done #3 and #7; B-1–B-9; G-9; T-14; phases |
-| `README.md`, `CLAUDE.md` | Row 12; team, working rules and tech sections |
+| `README.md` | Row 12 |

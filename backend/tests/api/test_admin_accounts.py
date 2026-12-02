@@ -244,7 +244,7 @@ class TestClients:
     def test_a_clients_page_lists_what_they_reserved_and_how_each_ended(
         self, api: Api, shop: Shop, admin: dict[str, str]
     ) -> None:
-        """The owner, 2026-11-19: "to know each client what he has". By an ID: the name
+        """The owner, 2026-11-19: an admin sees what a client has. By an ID: the name
         stays behind the audited view."""
         http = api.http()
         login = api.token(shop.client)

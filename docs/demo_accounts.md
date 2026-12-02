@@ -1,6 +1,6 @@
 # The demo accounts
 
-**In short:** a local DawaLink starts with 60 invented pharmacies and 40 invented clients, in all 26 districts of Lebanon. Log in as any of them at http://localhost:5173 with the email below and **the password you set as `DEMO_ACCOUNTS_PASSWORD` in `.env`** (the same one for every demo account; `python setup_env.py` makes one and prints it).
+**In short:** a local DawaLink starts with 60 invented pharmacies and 40 invented clients, in all 26 districts of Lebanon. Log in as any of them at http://localhost:5173 with the email below and **the demo password written in the README** (the same one for every demo account and on every clone; it is the `DEMO_ACCOUNTS_PASSWORD` line of `.env.example`, which `python setup_env.py` copies into your `.env`).
 
 - Every name is made up. A likeness to a real pharmacy or person is a coincidence.
 - Each pharmacy stands on the centre of a real named place (a town or a neighbourhood), taken from our own list of places. Where no place is named below, it is the named place nearest to the district's centre.

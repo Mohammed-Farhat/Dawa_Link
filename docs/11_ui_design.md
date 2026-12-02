@@ -392,7 +392,6 @@ Each is drawn on the v2 canvas. Screens that aren't drawn reuse these components
 - `10` → v1.1: §4.3 gets the [Directions] link.
 - **Records:**
   - README: row 11 ✅;
-  - decision log: new section §U (UI-D1–UI-D12);
-  - `CLAUDE.md` §2.
+  - decision log: new section §U (UI-D1–UI-D12).
 - Checklist: T-15 (UI around the user) points here and to the canvas.
 - The 4 boards that were pending (the new request form CS-15, listing detail CS-7, pharmacy inventory upload PS-6, admin agent health AS-10) are drawn on the v2 canvas (2026-10-23).

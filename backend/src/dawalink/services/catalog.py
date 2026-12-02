@@ -519,7 +519,7 @@ def same_brand(tx: Tx, product_id: uuid.UUID) -> set[uuid.UUID]:
 
     The Ministry lists one name several times: another box size, another registration,
     and for generics named after their ingredient, another maker. The owner's rule
-    (2026-11-15, build plan Q38): "same name same medicine". A client who writes the name
+    (2026-11-15, R-C10): same name, same medicine. A client who writes the name
     asked for no company, so every box that carries that name is theirs to reserve. A
     different name is another brand (R-C10).
     """

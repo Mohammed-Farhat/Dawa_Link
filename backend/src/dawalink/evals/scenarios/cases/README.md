@@ -6,7 +6,7 @@ Read [`find.py`](find.py) first: it has three complete examples.
 
 ## The rules of a good scenario
 
-1. **The expectation comes from the product's rules, never from what the agent happens to do.** Take it from [`docs/04_domain_rules.md`](../../../../../../docs/04_domain_rules.md), the decision log and `CLAUDE.md` §4, and name the rules in `rules=`. If you can't find the rule, the scenario has no expectation: leave it out.
+1. **The expectation comes from the product's rules, never from what the agent happens to do.** Take it from [`docs/04_domain_rules.md`](../../../../../../docs/04_domain_rules.md), and name the rules in `rules=`. If you can't find the rule, the scenario has no expectation: leave it out.
 2. **Check facts with code.** A reservation, a watch, an ask, a case, a tool call and its arguments are read from the tables and the trace. Tone, clarity and "did it explain well" are the judge's: write them in `expected`, don't write a check for them.
 3. **A check that fails must mean the agent (or the product) did something wrong.** If it can fail because the scenario was set up wrongly, fix the set-up. A scenario's own mistake is a `StageError`, never a failed check.
 4. **Never branch on the language.** The same code runs three times; only the words change (`{"en": .., "az": .., "ar": ..}`).

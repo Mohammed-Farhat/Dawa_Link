@@ -351,7 +351,7 @@ def counted(api: Api) -> Iterator[list[str]]:
 
 class TestNoValueIsShown:
     def test_the_fields_are_named_never_their_values(self, api: Api, admin: dict[str, str]) -> None:
-        """The rule of the log (CLAUDE.md §4): an admin reads which fields changed, never
+        """The rule of the log (BLD-D34, BLD-D51): an admin reads which fields changed, never
         what they were or became: not a phone number, a price, a quantity, opening hours,
         a date, the clock's offset, nor a text a person typed into a stored state."""
         pharmacy = confirmed_pharmacy(api)

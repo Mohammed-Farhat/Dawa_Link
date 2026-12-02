@@ -63,3 +63,14 @@ local_reports/
 
 # The course's grading notes: the owner's own copy, never public (the owner, 2026-12-01)
 Project_Grading.md
+
+# The owner's working instructions for his coding assistant: his own, not part of the
+# project (the owner, 2026-12-02)
+/CLAUDE.md
+
+# The team's working log, build notes and early overview: how the work was organised,
+# not part of what the project is (the owner, 2026-12-02). The docs that describe the
+# product, the agent and the evaluation stay public.
+/docs/00_decision_log.md
+/docs/build_plan.md
+/docs/project_overview.md

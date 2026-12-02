@@ -525,7 +525,7 @@ class TestWhereOffersAreAnnounced:
 
 
 class TestTheSameNameInAnotherBoxSize:
-    """R-C10, the owner's Q38: "same name same medicine". The Ministry lists a box of 30
+    """R-C10, the owner's rule: same name, same medicine. The Ministry lists a box of 30
     and a box of 100 on two rows; a client waiting for one is offered the other."""
 
     @staticmethod

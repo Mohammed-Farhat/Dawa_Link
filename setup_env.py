@@ -1,4 +1,4 @@
-"""Makes your local `.env` from `.env.example`, with the two values that must be your own.
+"""Makes your local `.env` from `.env.example`, with the one value that must be your own.
 
     python setup_env.py        (or: python3 setup_env.py)
 
@@ -6,8 +6,11 @@ It needs nothing but Python 3. It never overwrites a `.env` that already exists,
 sends nothing anywhere: everything stays on this machine.
 
 What it fills in:
-- APP_SECRET_KEY: the app's own secret (the API refuses to start without one);
-- DEMO_ACCOUNTS_PASSWORD: the one password of the demo accounts, printed once below.
+- APP_SECRET_KEY: the app's own secret (the API refuses to start without one).
+
+What it copies as it is: DEMO_ACCOUNTS_PASSWORD, the one password of the demo accounts.
+It is the same on every clone and written in the README, so that a reviewer can log in
+at once; the accounts are invented and live on your own machine.
 
 What it leaves for you: which model the assistant uses, and your key for it. Open `.env`
 and set the three lines it names at the end.
@@ -31,15 +34,13 @@ def main() -> int:
         print("Run this from the repository's folder: .env.example was not found.")
         return 1
 
-    # A capital, a small letter, a number and a symbol: the app's own password rule.
-    demo_password = secrets.token_urlsafe(12) + "-Aa1"
-    values = {
-        "APP_SECRET_KEY": secrets.token_urlsafe(32),
-        "DEMO_ACCOUNTS_PASSWORD": demo_password,
-    }
+    values = {"APP_SECRET_KEY": secrets.token_urlsafe(32)}
+    demo_password = ""
     lines = []
     for line in EXAMPLE.read_text(encoding="utf-8").splitlines():
         name = line.split("=", 1)[0]
+        if name == "DEMO_ACCOUNTS_PASSWORD":
+            demo_password = line.split("=", 1)[1].strip()
         lines.append(f"{name}={values[name]}" if line == f"{name}=" and name in values else line)
     TARGET.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
@@ -49,8 +50,8 @@ def main() -> int:
     print("  clients     client01@demo.dawalink.test to client40@demo.dawalink.test")
     print("  pharmacies  pharmacy01@demo.dawalink.test to pharmacy60@demo.dawalink.test")
     print("  who is where: docs/demo_accounts.md")
-    print(f"  password    {demo_password}")
-    print("  (it is also in .env, as DEMO_ACCOUNTS_PASSWORD)")
+    print(f"  password    {demo_password or '(none: set DEMO_ACCOUNTS_PASSWORD in .env)'}")
+    print("  (the same on every clone; it is in the README and in .env)")
     print()
     print("For the assistant, open .env and set these three lines, then save:")
     print("  with an OpenRouter key:")

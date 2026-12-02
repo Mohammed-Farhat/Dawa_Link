@@ -95,7 +95,7 @@ A chat in the client portal: English, Arabic, **Arabizi**, brand names, misspell
    - **recommends one**, with a reason, and shows up to 2 alternatives;
    - for **several medicines**, it plans the route (C18).
 4. **Proposes reservations.** The client's tap reserves. It **re-plans** when an option is taken or a pharmacy marks it not available.
-5. **When nothing fits:** it says why (listed nowhere, not in the areas named, over the budget, expires too early, not on that day, not enough in one box). For **one medicine no pharmacy lists**, it starts a watch (C9) and asks open pharmacies (C8) **on its own, in the same turn, then tells the client** (the owner: "Ask on its own, then tell"; BLD-D55, `04` R-RQ4). For several medicines, or "keep looking", it suggests a **sourcing request** (C17).
+5. **When nothing fits:** it says why (listed nowhere, not in the areas named, over the budget, expires too early, not on that day, not enough in one box). For **one medicine no pharmacy lists**, it starts a watch (C9) and asks open pharmacies (C8) **on its own, in the same turn, then tells the client** (the owner's decision; BLD-D55, `04` R-RQ4). For several medicines, or "keep looking", it suggests a **sourcing request** (C17).
 6. **Shows the prescription notice** for items that need one.
 7. **Manages reservations and requests:** status, and cancelling (with a tap).
 8. **Escalates to a human:** when asked, when it's stuck, or when the client claims an **emergency** (nobody changes priority). From the team's first reply the chat is with the team, and the agent answers nothing written to them, until the case is closed, a new chat, or N-55 (BLD-D52).

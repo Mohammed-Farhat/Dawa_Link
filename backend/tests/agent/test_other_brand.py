@@ -299,7 +299,7 @@ class TestNoReservationOfAnotherBrand:
     def test_the_same_name_from_another_maker_is_the_medicine_asked_for(
         self, scene: Scene, clavox: uuid.UUID
     ) -> None:
-        """The owner, 2026-11-15 (build plan Q38): "same name same medicine". 127 names of
+        """The owner's rule of 2026-11-15 (R-C10): same name, same medicine. 127 names of
         the real catalog are carried by several makers; the client named no company."""
         other_maker = same_name_as_augmentin(scene, maker="Someone Else Pharma")
         box = scene.stock(other_maker)

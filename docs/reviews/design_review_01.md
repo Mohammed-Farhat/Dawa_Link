@@ -1,6 +1,6 @@
 # Design Review #1: Docs 00–04, before database design
 
-**Reviewed:** `00_decision_log.md`, `01` v2.2, `02` v0.4, `03` v1.0, `04` v1.0, `requirements_checklist.md`
+**Reviewed:** the decision log, `01` v2.2, `02` v0.4, `03` v1.0, `04` v1.0, `requirements_checklist.md`
 **Method:** three engineering review lenses:
 - **architecture** (decisions and trade-offs);
 - **system design** (components, data flow, reliability, scale);

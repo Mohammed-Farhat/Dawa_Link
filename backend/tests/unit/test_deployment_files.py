@@ -10,6 +10,7 @@ from typing import Any
 
 from dawalink.config import Settings
 from dawalink.domain.numbers import TURN_TIME_LIMIT_CHAT_S, WORKER_STOP_WAIT_S
+from dawalink.services import auth
 
 ROOT = Path(__file__).parents[3]
 BACKEND_IMAGE = ROOT / "backend" / "Dockerfile"
@@ -94,11 +95,19 @@ class TestTheExampleSettings:
         return found
 
     def test_no_usable_secret_is_published(self) -> None:
-        """A#16: the two values are made by each person, with the command beside them."""
+        """A#16: the app's secret key is made by each person, with the command beside it."""
         values = self.values()
         assert values["APP_SECRET_KEY"] == ""
-        assert values["DEMO_ACCOUNTS_PASSWORD"] == ""
-        assert text(EXAMPLE).count("import secrets") == 2
+        assert text(EXAMPLE).count("import secrets") == 1
+
+    def test_the_demo_password_is_published_once_and_the_readme_states_the_same(self) -> None:
+        """The owner, 2026-12-02 (BLD-D65): one demo password on every clone, written in the
+        README, so that a reviewer logs in at once. The example file is its one source;
+        AWS refuses it (test_config: every published value's hash is on the refused list)."""
+        password = self.values()["DEMO_ACCOUNTS_PASSWORD"]
+
+        auth.check_strength(password)
+        assert f"  {password}" in text(ROOT / "README.md").splitlines()
 
     def test_the_example_loads_as_settings(self) -> None:
         """Copied as it is, the file must still be read (an empty port would not be)."""

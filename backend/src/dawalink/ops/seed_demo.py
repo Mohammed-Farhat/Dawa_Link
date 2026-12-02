@@ -627,9 +627,10 @@ def accounts_page() -> str:
         "**In short:** a local DawaLink starts with "
         f"{len(DEMO_PHARMACIES)} invented pharmacies and {len(DEMO_CLIENTS)} invented "
         "clients, in all 26 districts of Lebanon. Log in as any of them at "
-        "http://localhost:5173 with the email below and **the password you set as "
-        "`DEMO_ACCOUNTS_PASSWORD` in `.env`** (the same one for every demo account; "
-        "`python setup_env.py` makes one and prints it).",
+        "http://localhost:5173 with the email below and **the demo password written in "
+        "the README** (the same one for every demo account and on every clone; it is the "
+        "`DEMO_ACCOUNTS_PASSWORD` line of `.env.example`, which `python setup_env.py` "
+        "copies into your `.env`).",
         "",
         "- Every name is made up. A likeness to a real pharmacy or person is a coincidence.",
         "- Each pharmacy stands on the centre of a real named place (a town or a "

@@ -48,8 +48,8 @@ medicine catalog (5,628 medicines) and the demo data (60 pharmacies, 40 clients)
 names, and Windows refuses paths over 260 characters.
 
 **What step 2 does.** It creates `.env` from [`.env.example`](.env.example), fills in the
-two values that must be your own, and **prints the demo accounts' password**. It needs only
-Python 3, sends nothing anywhere, and never overwrites an existing `.env`.
+one value that must be your own (the app's secret key), and prints the demo login. It needs
+only Python 3, sends nothing anywhere, and never overwrites an existing `.env`.
 
 **What to put in `.env` (step 3).** Only the assistant needs anything from you:
 
@@ -90,15 +90,22 @@ nothing but Docker and Python, and we say so rather than claim it.
 
 | Who | Email | Password |
 |---|---|---|
-| A client (40 of them) | `client01@demo.dawalink.test` to `client40@demo.dawalink.test` | the one `setup_env.py` printed |
+| A client (40 of them) | `client01@demo.dawalink.test` to `client40@demo.dawalink.test` | the demo password below |
 | A pharmacy (60 of them) | `pharmacy01@demo.dawalink.test` to `pharmacy60@demo.dawalink.test` | the same one |
 | An admin | made by a command, see below | yours |
 
-- **The password** is one password for all 100 demo accounts. It is made on your machine
-  by step 2, so it is different on every clone and is not written in this repository. If
-  you lost it, it is the `DEMO_ACCOUNTS_PASSWORD` line of your `.env`. If you made `.env`
-  by hand and left that line empty, the demo accounts cannot log in: fill it (the file
-  says how), then `docker compose down -v` and start again.
+- **The demo password** is one password for all 100 demo accounts, the same on every
+  clone, so that a reviewer or an agent can log in at once:
+
+  ```
+  dawalink-demo-local-D1
+  ```
+
+  It is published on purpose: the accounts are invented and live only on your own
+  machine. It is the `DEMO_ACCOUNTS_PASSWORD` line of [`.env.example`](.env.example),
+  which step 2 copies into your `.env`. Change that line before the first start if you
+  want another one. A deployment never uses it: in AWS the app refuses to start with a
+  password this repository has published.
 - **Who is where:** [docs/demo_accounts.md](docs/demo_accounts.md) lists every demo
   pharmacy and client with its district. Every name in it is invented.
 - **Your own account:** sign up on the website as a client, or as a pharmacy from "Are you
@@ -187,14 +194,13 @@ Running these needs [uv](https://docs.astral.sh/uv/) and the database container
 | [`backend/src/dawalink/agent/`](backend/src/dawalink/agent/) | The agent: the turn, the tools, the guards, the prompts, tracing | [its README](backend/src/dawalink/agent/README.md) |
 | [`backend/tests/`](backend/tests/) | The tests, by what they prove | [its README](backend/tests/README.md) |
 | [`frontend/`](frontend/) | The website (React, TypeScript, Mantine) | [frontend/README.md](frontend/README.md) |
-| [`docs/`](docs/) | The design: scope, rules, database, API, agent, evaluation plan, failures, threats, UI, deployment; every decision; the report | [docs/README.md](docs/README.md) |
+| [`docs/`](docs/) | The design: scope, rules, database, API, agent, evaluation plan, failures, threats, UI, deployment; the decisions with their options (ADRs); the report | [docs/README.md](docs/README.md) |
 | [`eval/final/`](eval/final/) | The final evaluation: cases, runs, traces, results | [eval/final/README.md](eval/final/README.md) |
 | [`eval/history/`](eval/history/) | The development evaluation's runs and data | [eval/README.md](eval/README.md) |
 
 At the root: `docker-compose.yml` (the local stack), `setup_env.py` and `.env.example`
 (local settings), `DawaLink_Project_Proposal.md` (the approved proposal),
-`Project_Requirements.md` (the course's requirements), `CLAUDE.md` (the working
-instructions of the AI coding assistant the project was written with).
+`Project_Requirements.md` (the course's requirements).
 
 ## How this project uses AI
 

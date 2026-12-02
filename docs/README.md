@@ -24,7 +24,7 @@ Everything that must be exact is plain code: stock, reservations, prices, deadli
 | Know the exact rules (states, limits, timers, numbers) | [`04`](04_domain_rules.md) |
 | Understand the tech | [`02`](02_architecture.md), then [`05`](05_database.md) |
 | Run or deploy it | [`12`](12_infrastructure.md) |
-| Check a decision | [`00`](00_decision_log.md) |
+| Check a design decision | [`adr/`](adr/) (the options compared), and the decisions section of each doc |
 | Check we meet every course requirement | [Requirements checklist](requirements_checklist.md) |
 | Read the result: what was measured, where it fails, how to run it again | [Technical report](report/technical_report.md) |
 
@@ -34,11 +34,9 @@ Everything that must be exact is plain code: stock, reservations, prices, deadli
 
 | # | Document | Content | Status |
 |---|---|---|---|
-| ✔ | [Build plan and progress](build_plan.md) | The build steps in order, what is done, what is next, what was left for later | 🟡 living |
 | ✔ | [The demo accounts](demo_accounts.md) | The 60 invented pharmacies and 40 invented clients a local DawaLink starts with: emails, names, places (written by a command) | 🟡 generated |
-| ✔ | [Technical report](report/technical_report.md) | The claim, the design's boundary, the final evaluation and its results, where it fails, cost, how to run it again, the limits | 🟡 the second rater's sheet and each member's part to add |
+| ✔ | [Technical report](report/technical_report.md) | The claim, the design's boundary, the final evaluation and its results, where it fails, cost, how to run it again, the limits | 🟡 the second rater's sheet to add |
 | ✔ | [Requirements checklist](requirements_checklist.md) | Every course requirement → artifact, location, phase; Definition of Done | 🟡 living |
-| 00 | [Decision log](00_decision_log.md) | Every decision and when it was validated | ✅ A–W validated |
 | 01 | [Scope and features](01_scope_and_features.md) | Goal, the agent's two modes, features C1–C18, demo scenarios | ✅ v5.8 |
 | 02 | [Architecture](02_architecture.md) | Stack, components, agent graph and tools, routing, deployment | ✅ v3.7 |
 | 03 | [User flows](03_user_flows.md) | Screens and flows per role (what happens, not visual design) | ✅ v4.23 |
@@ -51,6 +49,8 @@ Everything that must be exact is plain code: stock, reservations, prices, deadli
 | 10 | [Threat model](10_threat_model.md) | Assets, attackers, trust boundaries, 73 threats with mitigations, tests and residual risk, OWASP LLM Top 10, 29 accepted risks | ✅ v1.21 (living) |
 | 11 | [UI design](11_ui_design.md) | Visual language, layout per portal, components, the assistant's screen, states, accessibility, low-end phones, frontend structure; mockups on the v2 design canvas | ✅ v1.13 |
 | 12 | [Infrastructure and deployment](12_infrastructure.md) | How we work, local setup, AWS by hand in Ireland, two CloudFronts, login across two sites, secrets, the setup checklist, releases, cost | ✅ v2.9 |
+
+**About the IDs in these docs.** `BLD-D12`, `Q38`, "decision log §W" and "build plan §3" point to the team's working log and build notes, which are kept outside the repository. What each of them led to is written in full in the doc that cites it: [`04`](04_domain_rules.md) for the rules and numbers, the [ADRs](adr/) for the options compared, [`09`](09_failure_matrix.md) and [`10`](10_threat_model.md) for failures and threats. Nothing here needs the log to be read.
 
 **Supporting folders:**
 - [`adr/`](adr/): decisions with the options compared (ADR-001–003, amended by review #2; ADR-004 from the professor's guidance, amended by the threat model; on 2026-11-23 ADR-001 is amended for the chat with the team, BLD-D52, ADR-004 for the questions and areas to look in, BLD-D53, BLD-D54, and ADR-002 carries a dated note with its boundary unchanged, BLD-D55).

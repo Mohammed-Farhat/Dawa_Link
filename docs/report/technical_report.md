@@ -91,7 +91,7 @@ This is the design's main choice, and every line of it is enforced in code and t
 
 ## 5. How it was evaluated
 
-The full description is [`docs/08_evaluation.md`](../08_evaluation.md) §E9; the decisions are in the decision log, BLD-D62.
+The full description is [`docs/08_evaluation.md`](../08_evaluation.md) §E9.
 
 | Part | What it is |
 |---|---|
@@ -110,10 +110,10 @@ The full description is [`docs/08_evaluation.md`](../08_evaluation.md) §E9; the
 **What protected the cases from tuning.**
 
 - The agent's prompts were at version v1.14 from 2026-11-23, eight days before the cases were written, and were not changed after.
-- The agent's code did not change while the cases were written: `git diff --stat 3166949 87d0191 -- backend/src/dawalink/agent backend/src/dawalink/services backend/src/dawalink/domain backend/src/dawalink/api` prints nothing.
+- The agent's code did not change while the cases were written: `git diff --stat f87c36c 48e3f9b -- backend/src/dawalink/agent backend/src/dawalink/services backend/src/dawalink/domain backend/src/dawalink/api` prints nothing.
 - **The cases and the scoring were tried before they were frozen, and this is the weak point:** four pilots (57 conversations) were played on these cases, and cases and rubric lines were corrected after them. A pilot can teach its author which cases the agent passes. The agent was not changed for them.
-- The cases, the rubric and the agent were then frozen in one commit (`87d0191`) before the first full run, and nothing was changed after a result was seen.
-- Before the freeze, two reviewers that had no part in writing the cases read them and the scoring code; what they found was corrected then, and is listed in the decision log.
+- The cases, the rubric and the agent were then frozen in one commit (`48e3f9b`) before the first full run, and nothing was changed after a result was seen.
+- Before the freeze, two reviewers that had no part in writing the cases read them and the scoring code; what they found was corrected then, and is listed in [`docs/08_evaluation.md`](../08_evaluation.md) §E9, under "Read before the run".
 - The baseline was given the same cases, the same world and the same end-to-end lines. It was given one advantage: it knows exactly what it wants and never misreads a page.
 
 ## 6. Results
@@ -223,12 +223,13 @@ The six "known past failure" cases of the final evaluation are these faults play
 
 | Run | Played from |
 |---|---|
-| `main` (the first play, with the judge) | commit `87d0191` |
-| `plays23` (plays 2 and 3), `sonnet_english` | commit `affc0c6` |
-| `rerun_openrouter` (the rerun of §10) | `efa4d63` with the changes of this report's commit, as its `run.json` says |
+| `main` (the first play, with the judge) | commit `48e3f9b` |
+| `plays23` (plays 2 and 3), `sonnet_english` | commit `b3da685` |
+| `rerun_openrouter` (the rerun of §10) | `7ccf280` with the changes of this report's commit (its `run.json` says `efa4d63`: see the note below) |
 
-- **Between the first two, the code a play uses differs by six lines:** `git diff --stat 87d0191 affc0c6 -- backend/src/dawalink/agent backend/src/dawalink/services backend/src/dawalink/domain backend/src/dawalink/api backend/src/dawalink/sim backend/src/dawalink/evals/scenarios backend/src/dawalink/evals/final/cases.py backend/src/dawalink/evals/final/play.py backend/src/dawalink/evals/final/world.py backend/src/dawalink/evals/final/run.py backend/data` lists four files of `sim/`, and each line is the path of a file of the development suites, moved into `eval/history/` while the first play ran. The final evaluation reads none of those files. The agent, the services, the rules, the API, the cases and the rubric are identical.
+- **Between the first two, the code a play uses differs by six lines:** `git diff --stat 48e3f9b b3da685 -- backend/src/dawalink/agent backend/src/dawalink/services backend/src/dawalink/domain backend/src/dawalink/api backend/src/dawalink/sim backend/src/dawalink/evals/scenarios backend/src/dawalink/evals/final/cases.py backend/src/dawalink/evals/final/play.py backend/src/dawalink/evals/final/world.py backend/src/dawalink/evals/final/run.py backend/data` lists four files of `sim/`, and each line is the path of a file of the development suites, moved into `eval/history/` while the first play ran. The final evaluation reads none of those files. The agent, the services, the rules, the API, the cases and the rubric are identical.
 - The three runs of 2026-12-01 do not name their commit in `run.json`; a run made since does.
+- **The hashes above are those of 2026-12-02.** That day the author name on nine commits (2026-12-01 and 2026-12-02) was corrected from a wrong local git setting to the repository owner's. Their content, messages and dates are unchanged, and their hashes are new: `87d0191` became `48e3f9b`, `affc0c6` became `b3da685`, `efa4d63` became `7ccf280`. A file saved before that day, such as the rerun's `run.json`, names the earlier hash.
 - **After the runs** the runner learned to take an OpenRouter key, the two free steps stopped asking for a key they never used, and a rerun can keep a ledger of its own. The cases, the rubric, the scoring and the agent are unchanged.
 
 **The inputs and the configuration.**
@@ -279,6 +280,19 @@ The six "known past failure" cases of the final evaluation are these faults play
 ## 12. How AI was used, and who did what
 
 - **The product** runs its agent on Claude Haiku 5.5. Tests use a scripted model and never reach a paid service.
-- **The code and the documents** were written with Claude Code, Anthropic's coding assistant, following the plan in `docs/`. The repository owner checked every change before committing it, and decided what the product does: its rules, its numbers and its limits (the decision log records each decision and who took it).
+- **The code and the documents** were written with Claude Code, Anthropic's coding assistant, following the plan in `docs/`. The repository owner checked every change before committing it, and decided what the product does: its rules, its numbers and its limits (the docs mark the decisions that were his: "the owner, <date>").
 - **The evaluation** was built the same way. The owner set its shape and its budget; a model plays the client and another judges; the failure analysis was read from the traces by the assistant and is stated as its reading.
-- **Each member's part:** *the team adds one line per member here before submission.*
+- **Each member's part,** as the repository's history shows it (`git log` for `main`, `git log --all` for the other branches; merges left out; the counts are those of 2026-12-02, before the commit that adds this section).
+  - **Mohammed Farhat** (repository owner): everything on `main` except one fix, built in the way the second point describes: with the coding assistant, each change checked by him before he committed it. 48 of the 49 commits on `main`, from 2026-10-13 to 2026-12-02. By part:
+    - **The product and its rules.** What DawaLink does and what it leaves out (logistics only, no clinical function); the agent's two modes and what it may do without a tap; every rule, number and limit of [`docs/04`](../04_domain_rules.md): the pickup days, the expiry fit, first come first served, the 6-hour search, what a pharmacy lists, what an admin may see. He answered each product question the build raised, and the docs mark those answers.
+    - **The design.** The twelve design documents ([`docs/01`](../01_scope_and_features.md) to [`docs/12`](../12_infrastructure.md)), the four ADRs, the two design reviews, the threat model (73 threats) and the Failure Matrix (220 failure modes).
+    - **The backend.** The domain rules as plain Python, the database (37 tables, 10 migrations), the services (search, reserving, the pharmacy's counter, watches and matching, offers, early release, sourcing requests, stock files, emails, the daily clean-up), the API and the worker.
+    - **The agent.** The turn graph, the 19 tools and `reply`, the cards and what a tap on one does, the guards on what goes in and what comes out, the prompts up to v1.14, the model clients (Claude, the same model through OpenRouter, a scripted model for tests), the road times, and the tracing (Langfuse and the app's own tables).
+    - **The website.** The client's, the pharmacy's and the admin's portals. He tried each side by hand and listed what he found (three rounds on the client's side, then the pharmacy's, the admin's, and a list of 26 points across the three); each round was fixed and tested before the next.
+    - **The tests and the hardening.** 124 backend test files and 37 website test files: the rules, the races with two real connections, the API's contract walked and fuzzed, the agent on a scripted model, the pages.
+    - **The evaluation and its metrics.** The development suites E1 to E8 with their datasets, scorers and statistics (understanding, the three-contender simulation, ablations, safety, the planner's answer key, conversations with a played client, the 130 scenarios); the fixes they led to; then the final evaluation: its shape and its budget, the 104 cases on the frozen demo world, the rubric, the search-only baseline, the three plays and the Sonnet comparison, the failure analysis. He rated a sample of its conversations.
+    - **Running it and reading it.** The Docker setup, the catalog built from the Ministry's lists, the demo world of 60 pharmacies and 40 clients, the guides, and this report.
+    - One commit of 2026-11-29 carries the author name "merge check", a wrong setting of his local git at the time: it is his. The same name on nine later commits was corrected on 2026-12-02 (§10, "The version"); two branches that are not merged (`fix/reservation-cards`, `test/real-world-evaluation`) start from the earlier copies and still show that name.
+  - **Anthony John Kanaan** (`ajkanaan`, 40 commits, 2026-11-19 to 2026-11-27): one fix on `main` (the profile's log-out button). On branches not merged into `main`: an evaluation of the agent of his own (`test/agent-evaluation`: trials of the architecture, repairs of the development scorers with regression examples, checks that a reply is grounded in what the tools returned and stays in the client's language, and the saved evidence); seven findings of a UI and UX audit fixed (`fix/ui-ux-audit`, `fix/ui-ux-main-integration`); three fixes of the agent (`fix/pickup-date-corrections-main`, `fix/pharmacy-request-reporting-main`, `fix/search-scope-clarification-main`).
+  - **Mohamad Natafgi** (`mnatafgi03`, 4 commits, 2026-11-29 to 2026-12-01), on branches not merged into `main`: end-to-end browser tests with Playwright against the local stack (`test/e2e-tests`); fixes for pages that break or hang on bad links, failed requests and small phones (`test/break-the-page`); fixes of the reservation cards (`fix/reservation-cards`); a real-world evaluation with 10 pharmacies from OpenStreetMap, invented stock and 5 invented clients (`test/real-world-evaluation`).
+  - **What this report measures is `main`.** The work on the other branches is not in the agent the final evaluation played, and none of this report's numbers come from it.
