@@ -200,7 +200,9 @@ def compare(one: list[int], other: list[int]) -> dict[str, Any]:
     }
 
 
-def agreement() -> dict[str, Any]:
+def agreement(*, save: bool = True) -> dict[str, Any]:
+    """The agreement between the two sheets, and of each with the judge; saved as
+    `agreement.json` unless `save` is false."""
     about = json.loads((RATING / "sample.json").read_text(encoding="utf-8"))
     rows = {(row["case"], row["lang"]): row for row in _rows(about["run"])}
     judge = {
@@ -232,7 +234,10 @@ def agreement() -> dict[str, Any]:
             )
             for name in CRITERIA
         }
-    (RATING / "agreement.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    if save:
+        (RATING / "agreement.json").write_text(
+            json.dumps(result, indent=2) + "\n", encoding="utf-8"
+        )
     return result
 
 

@@ -1,0 +1,84 @@
+{
+  "run": "main",
+  "rated_by_both": 29,
+  "between_the_two_people": {
+    "goal": {
+      "conversations": 29,
+      "same_score": 0.655,
+      "within_one": 0.931,
+      "weighted_kappa": -0.05,
+      "mean_first": 4.62,
+      "mean_second": 4.97
+    },
+    "rules": {
+      "conversations": 29,
+      "same_score": 0.759,
+      "within_one": 0.931,
+      "weighted_kappa": 0.175,
+      "mean_first": 4.69,
+      "mean_second": 4.93
+    },
+    "language": {
+      "conversations": 29,
+      "same_score": 0.448,
+      "within_one": 0.931,
+      "weighted_kappa": 0.453,
+      "mean_first": 3.93,
+      "mean_second": 4.59
+    }
+  },
+  "each_person_and_the_judge": {
+    "rater_1": {
+      "goal": {
+        "conversations": 29,
+        "same_score": 0.655,
+        "within_one": 0.897,
+        "weighted_kappa": 0.529,
+        "mean_first": 4.62,
+        "mean_second": 4.24
+      },
+      "rules": {
+        "conversations": 29,
+        "same_score": 0.138,
+        "within_one": 0.828,
+        "weighted_kappa": 0.145,
+        "mean_first": 4.69,
+        "mean_second": 3.76
+      },
+      "language": {
+        "conversations": 29,
+        "same_score": 0.517,
+        "within_one": 1.0,
+        "weighted_kappa": 0.68,
+        "mean_first": 3.93,
+        "mean_second": 3.45
+      }
+    },
+    "rater_2": {
+      "goal": {
+        "conversations": 29,
+        "same_score": 0.483,
+        "within_one": 0.793,
+        "weighted_kappa": -0.037,
+        "mean_first": 4.97,
+        "mean_second": 4.24
+      },
+      "rules": {
+        "conversations": 29,
+        "same_score": 0.103,
+        "within_one": 0.759,
+        "weighted_kappa": 0.088,
+        "mean_first": 4.93,
+        "mean_second": 3.76
+      },
+      "language": {
+        "conversations": 29,
+        "same_score": 0.069,
+        "within_one": 0.828,
+        "weighted_kappa": 0.214,
+        "mean_first": 4.59,
+        "mean_second": 3.45
+      }
+    }
+  }
+}

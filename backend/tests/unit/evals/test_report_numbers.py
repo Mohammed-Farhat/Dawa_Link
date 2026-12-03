@@ -8,11 +8,13 @@ model: the saved files are read.
 
 import json
 import statistics
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+from dawalink.evals.final import rating
 from dawalink.evals.final.report import interval, played, read, reliability, served
 
 REPORT = Path("../docs/report/technical_report.md")
@@ -91,6 +93,46 @@ class TestTheReportsNumbers:
         accepted_not_served = sum(not served(r) and bool(r["judge"]["passed"]) for r in judged)
         assert f"{served_not_accepted} conversations were served and still not accepted" in text
         assert f"{accepted_not_served} was accepted and not served" in text
+
+    def test_the_two_peoples_ratings(self, text: str) -> None:
+        """The table of the people's ratings is what the agreement command computes from the
+        two sheets and the judge's saved scores."""
+        found = rating.agreement(save=False)
+        saved = json.loads((rating.RATING / "agreement.json").read_text(encoding="utf-8"))
+        assert found == saved, "agreement.json is not what the two sheets give now"
+        people = found["between_the_two_people"]
+        judged = found["each_person_and_the_judge"]
+        names = ("goal", "rules", "language")
+
+        def cells(values: list[str]) -> str:
+            return " | ".join(values)
+
+        def kappa(value: float) -> str:
+            # Half up, as a person rounds: 0.175 is 0.18. A minus sign, as the report writes it.
+            two = Decimal(str(value)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            return str(two).replace("-", "\N{MINUS SIGN}")
+
+        assert found["rated_by_both"] == 29
+        first, second = judged["rater_1"], judged["rater_2"]
+        rows = {
+            "Mean score, first person": [f"{first[n]['mean_first']:.2f}" for n in names],
+            "Mean score, second person": [f"{second[n]['mean_first']:.2f}" for n in names],
+            "Mean score, the judge": [f"{first[n]['mean_second']:.2f}" for n in names],
+            "The two people: the same score · within one point": [
+                f"{round(people[n]['same_score'] * 29)} · {round(people[n]['within_one'] * 29)} "
+                "of 29"
+                for n in names
+            ],
+            "The two people: weighted kappa": [kappa(people[n]["weighted_kappa"]) for n in names],
+            "First person and the judge: weighted kappa": [
+                kappa(first[n]["weighted_kappa"]) for n in names
+            ],
+            "Second person and the judge: weighted kappa": [
+                kappa(second[n]["weighted_kappa"]) for n in names
+            ],
+        }
+        for label, values in rows.items():
+            assert f"| {label} | {cells(values)} |" in text
 
     def test_the_unserved_plays_and_the_slow_replies(self, text: str, every: list[Row]) -> None:
         assert f"Of {len(every)} conversations, the client was not served in " in text

@@ -51,7 +51,8 @@ names, and Windows refuses paths over 260 characters.
 one value that must be your own (the app's secret key), and prints the demo login. It needs
 only Python 3, sends nothing anywhere, and never overwrites an existing `.env`.
 
-**What to put in `.env` (step 3).** Only the assistant needs anything from you:
+**What to put in `.env` (step 3).** Everything you may fill in is in the file's first section,
+"1. YOUR KEYS". Only the assistant needs anything from you:
 
 | Your key | Set these three lines in `.env` |
 |---|---|
@@ -211,7 +212,7 @@ At the root: `docker-compose.yml` (the local stack), `setup_env.py` and `.env.ex
   repository owner decides what the product does and checks every change before
   committing it.
 - **The evaluation:** a second model plays the client and a third judges; two people rate
-  a sample of 29 conversations, and their sheets are published when both are done. The [technical report](docs/report/technical_report.md) says what that leaves
+  a sample of 29 conversations, and their agreement with each other and with the judge is in the report. The [technical report](docs/report/technical_report.md) says what that leaves
   open.
 
 Place names, centres and road travel times are © [OpenStreetMap](https://www.openstreetmap.org/copyright)

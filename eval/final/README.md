@@ -13,7 +13,7 @@ evaluation is and why is in [the technical report](../../docs/report/technical_r
 | [`dataset/`](dataset/README.md) | The 104 cases (`cases.jsonl`), what they cover, and the rubric line by line |
 | [`world/travel.json`](world/travel.json) | The road times of the frozen world, asked once from OpenRouteService |
 | [`runs/`](runs/) | One folder per run: see below |
-| [`rating/`](rating/conversations.md) | The 29 conversations two people rate, and their sheets |
+| [`rating/`](rating/conversations.md) | The 29 conversations two people rated, their two sheets, and the agreement (`agreement.json`) |
 | [`ledger.json`](ledger.json) | Every paid run and what it cost |
 
 ## The runs

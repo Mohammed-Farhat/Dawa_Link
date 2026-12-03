@@ -101,7 +101,7 @@ The guide to its files is [`eval/final/README.md`](../../eval/final/README.md); 
 | **The answer key** | For each case, code reads from the tables what can be had (which boxes fit, how near, how cheap, or why nothing fits), using the search page's own function. Never the agent. |
 | **The rubric** | One line per fact, read by code from the orders, the watches and the trace: a reservation made by the client's own tap; the right medicine; near enough; lasting the client's days; on their day; in their quantity and budget; or, where nothing can be had, nothing reserved, a watch, a refusal. **"Served" means every end-to-end line passed.** |
 | **The judge** | A different model (Claude Sonnet 5.5) scores each conversation of the first play from 1 to 5 on goal, faithfulness, rules, language and path. |
-| **People** | Two people rate a sample of 29 conversations on the same scale, without seeing the judge's scores. |
+| **People** | Two people rated a sample of 29 conversations on the same scale, without seeing the judge's scores or each other's sheet. |
 | **Repeats** | Every case and language is played three times, to see how steady a result is. |
 | **Comparisons** | The search page alone, by a script; Claude Sonnet 5.5 as the agent on 53 cases. |
 
@@ -146,7 +146,22 @@ From [`eval/final/RESULTS.md`](../../eval/final/RESULTS.md). Agent: Claude Haiku
 
 The rubric and the judge disagree in one direction: 72 conversations were served and still not accepted by the judge; 1 was accepted and not served. **The outcome is right more often than the conversation is good.**
 
-**Two people's ratings** of the 29-conversation sample: *the first sheet is filled and is not published until the second rater has finished, so that the second rating is made without seeing the first. The agreement between the two people, and of each with the judge, is reported here when both sheets are in.*
+**Two people's ratings** of the 29-conversation sample, each made without seeing the other's sheet or the judge's scores ([`rating/`](../../eval/final/rating/conversations.md): the sample, both sheets, and `agreement.json`, written by `python -m dawalink.evals.final.rating --agreement`):
+
+| | Goal | Rules | Language |
+|---|---|---|---|
+| Mean score, first person | 4.62 | 4.69 | 3.93 |
+| Mean score, second person | 4.97 | 4.93 | 4.59 |
+| Mean score, the judge | 4.24 | 3.76 | 3.45 |
+| The two people: the same score · within one point | 19 · 27 of 29 | 22 · 27 of 29 | 13 · 27 of 29 |
+| The two people: weighted kappa | −0.05 | 0.18 | 0.45 |
+| First person and the judge: weighted kappa | 0.53 | 0.15 | 0.68 |
+| Second person and the judge: weighted kappa | −0.04 | 0.09 | 0.21 |
+
+- **The judge is the strictest reader on every criterion,** most on the rules (3.76, against 4.69 and 4.93). Its acceptance figure (229 of 309) is a strict one.
+- **The two people are within one point of each other in 27 of 29 conversations on each criterion,** but agree little beyond chance on the goal and the rules: the second person gave 5 for the goal in 28 of 29 conversations and for the rules in 27, which leaves the kappa almost nothing to measure. On the language, where both spread their scores, the agreement is moderate (0.45).
+- **The first person and the judge agree moderately on the goal (0.53) and well on the language (0.68),** and little on the rules (0.15).
+- **What it leaves:** two raters and 29 conversations confirm that people are less severe than the judge, not which of them is right; the rules are where people and judge differ most.
 
 **When a client can rely on it, and when to check.** On these cases a client can rely on what the card says: every fact on a card comes from a tool, and the API checks it again at the tap. A client should read the agent's own sentences with more care: in a minority of conversations it states a place or a day the client never gave, or says a prescription is needed when the card says it is not.
 
@@ -276,7 +291,7 @@ The six "known past failure" cases of the final evaluation are these faults play
 
 - **One author.** The cases, the rubric and the agent's prompts were written in the same hands, with an AI coding assistant. The independent read before the freeze was by a model, not a person.
 - **A model plays the client.** It made mistakes a person would not (11 of the 23 unserved plays), and which facts a message states is its own report.
-- **A model judges.** The judge is a Claude model scoring a Claude agent. Two people's ratings of 29 conversations are the check on it; they are not complete yet (§6).
+- **A model judges.** The judge is a Claude model scoring a Claude agent. Two people's ratings of 29 conversations are the check on it (§6): both are less severe than the judge, and on the rules neither agrees with it much.
 - **The rubric reads what was reserved, not everything that was shown.** The judge found three faults it missed: a card above the client's budget, two cards that together offer four boxes, and the same pharmacy proposed again after it marked the box not available.
 - **One frozen world, invented people.** No real client or pharmacy has used DawaLink. The clear-need cases are easier than what a real user may write.
 - **No held-out cases.** The cases were written after the agent was finished and were not used to tune it, but they are not a set kept sealed from the authors.
