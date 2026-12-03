@@ -1,0 +1,446 @@
+{
+  "looked_up": "2026-12-02",
+  "locations": [
+    {
+      "id": "p01",
+      "name": "Mazen Pharmacy",
+      "url": "https://lb.near-place.com/mazen-pharmacy-sinno-bldg-cornich-mazraa-beirut",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "name",
+        "geographic_address",
+        "map_pin"
+      ],
+      "coordinate_method": "published map coordinate",
+      "public_address": "Sinno building, Corniche Mazraa, Beirut",
+      "lat": 33.879759,
+      "lon": 35.493339,
+      "limits": "Directory/map evidence of location only; current operation not verified. No real contact details imported."
+    },
+    {
+      "id": "p02",
+      "name": "Mazen Ounsi Pharmacy",
+      "url": "https://lb.near-place.com/mazen-ounsi-pharmacy-beirut",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "name",
+        "geographic_address",
+        "map_pin"
+      ],
+      "coordinate_method": "published map coordinate",
+      "public_address": "8G5QVFRM+XQ, Beirut",
+      "lat": 33.892407,
+      "lon": 35.4843925,
+      "limits": "Directory/map evidence of location only; current operation not verified. No real contact details imported."
+    },
+    {
+      "id": "p03",
+      "name": "Green Pharm",
+      "url": "https://mapcarta.com/N6009447880",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "name",
+        "geographic_address",
+        "map_pin"
+      ],
+      "coordinate_method": "published map coordinate",
+      "public_address": "Ras Beirut, 8G5QVFWH+G4",
+      "lat": 33.89637,
+      "lon": 35.4778,
+      "limits": "Directory/map evidence of location only; current operation not verified. No real contact details imported."
+    },
+    {
+      "id": "p04",
+      "name": "Pharmacy Alameddine",
+      "url": "https://www.bizmideast.com/LB/pharmacy-alameddine-06-437-000",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "name",
+        "geographic_address",
+        "map_pin"
+      ],
+      "coordinate_method": "decoded full Open Location Code cell centre",
+      "public_address": "CRVR+3V4, Tripoli",
+      "lat": 34.4426375,
+      "lon": 35.84220312,
+      "limits": "Directory/map evidence of location only; current operation not verified. No real contact details imported."
+    },
+    {
+      "id": "p05",
+      "name": "Sultan Pharmacy",
+      "url": "https://anaba3ref.com/shop/Pharmacy/sultan-pharmacy-abou-samra?lang=ar",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "name",
+        "geographic_address",
+        "map_pin"
+      ],
+      "coordinate_method": "decoded full Open Location Code cell centre",
+      "public_address": "CRHR+4CC, Abou Samra, Tripoli",
+      "lat": 34.4278125,
+      "lon": 35.84101562,
+      "limits": "Directory/map evidence of location only; current operation not verified. No real contact details imported."
+    },
+    {
+      "id": "p06",
+      "name": "Al-Wali Pharmacy",
+      "url": "https://anaba3ref.com/shop/Pharmacy/al-wali-pharmacy-tripoli",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "name",
+        "geographic_address",
+        "map_pin"
+      ],
+      "coordinate_method": "decoded full Open Location Code cell centre",
+      "public_address": "CRMQ+MG2, Tripoli",
+      "lat": 34.4341375,
+      "lon": 35.83876563,
+      "limits": "Directory/map evidence of location only; current operation not verified. No real contact details imported."
+    },
+    {
+      "id": "p07",
+      "name": "Almaz Pharmacy",
+      "url": "https://www.getelyx.com/pages/find-us",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "name",
+        "geographic_address",
+        "map_pin"
+      ],
+      "coordinate_method": "decoded full Open Location Code cell centre",
+      "public_address": "XJXW+5G8, Haret Sakhr highway, Jounieh",
+      "lat": 33.9979125,
+      "lon": 35.64632813,
+      "limits": "Directory/map evidence of location only; current operation not verified. No real contact details imported."
+    },
+    {
+      "id": "p08",
+      "name": "Younes Pharmacy",
+      "url": "https://mapcarta.com/N3336148497",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "name",
+        "geographic_address",
+        "map_pin"
+      ],
+      "coordinate_method": "published map coordinate",
+      "public_address": "Sarba, Jounieh, 8G5QXJJM+5F",
+      "lat": 33.98047,
+      "lon": 35.6337,
+      "limits": "Directory/map evidence of location only; current operation not verified. No real contact details imported."
+    },
+    {
+      "id": "p09",
+      "name": "Bassil Pharmacy",
+      "url": "https://consumer.alveron.co/find-our-products/",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "name",
+        "geographic_address",
+        "map_pin"
+      ],
+      "coordinate_method": "decoded full Open Location Code cell centre",
+      "public_address": "2J3X+6CR, Maameltein, Jounieh",
+      "lat": 34.0031125,
+      "lon": 35.64851563,
+      "limits": "Directory/map evidence of location only; current operation not verified. No real contact details imported."
+    },
+    {
+      "id": "p10",
+      "name": "Hraiz Pharmacy",
+      "url": "https://lb.near-place.com/hraiz-hreiz-pharmacy-barbara-street-road-zahle",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "name",
+        "geographic_address",
+        "map_pin"
+      ],
+      "coordinate_method": "published map coordinate",
+      "public_address": "Barbara Street, Zahle",
+      "lat": 33.8478195,
+      "lon": 35.9010693,
+      "limits": "Directory/map evidence of location only; current operation not verified. No real contact details imported."
+    },
+    {
+      "id": "p11",
+      "name": "Pharmacie Biagini",
+      "url": "https://www.bizmideast.com/LB/pharmacie-biagini-08-800-550",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "name",
+        "geographic_address",
+        "map_pin"
+      ],
+      "coordinate_method": "decoded full Open Location Code cell centre",
+      "public_address": "RWW2+MXR, Zahle",
+      "lat": 33.8467375,
+      "lon": 35.90239063,
+      "limits": "Directory/map evidence of location only; current operation not verified. No real contact details imported."
+    },
+    {
+      "id": "p12",
+      "name": "Zahle Pharmacy",
+      "url": "https://yellowpages-ar.cybo.com/LB-biz/zahle-pharmacy",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "name",
+        "geographic_address",
+        "map_pin"
+      ],
+      "coordinate_method": "decoded full Open Location Code cell centre",
+      "public_address": "RVXX+CCW, Zahle",
+      "lat": 33.8486125,
+      "lon": 35.89857813,
+      "limits": "Directory/map evidence of location only; current operation not verified. No real contact details imported."
+    },
+    {
+      "id": "p13",
+      "name": "Morjan Pharmacy",
+      "url": "https://www.cybo.com/LB-biz/morjan-pharmacy",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "name",
+        "geographic_address",
+        "map_pin"
+      ],
+      "coordinate_method": "decoded full Open Location Code cell centre",
+      "public_address": "H96J+V6X, Dakraman, Saida",
+      "lat": 33.5622375,
+      "lon": 35.38060938,
+      "limits": "Directory/map evidence of location only; current operation not verified. No real contact details imported."
+    },
+    {
+      "id": "p14",
+      "name": "Al Saray Pharmacy",
+      "url": "https://www.waze.com/live-map/directions/lb/south-governorate/sidon/al-saray-pharmacy?to=place.ChIJ4XsaNDvwHhUR-lR7b2RszwM",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "name",
+        "geographic_address",
+        "map_pin"
+      ],
+      "coordinate_method": "decoded full Open Location Code cell centre",
+      "public_address": "H93H+HM9, Saida",
+      "lat": 33.5539125,
+      "lon": 35.37923438,
+      "limits": "Directory/map evidence of location only; current operation not verified. No real contact details imported."
+    },
+    {
+      "id": "p15",
+      "name": "Sister Pharma",
+      "url": "https://consumer.alveron.co/find-our-products/",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "name",
+        "geographic_address",
+        "map_pin"
+      ],
+      "coordinate_method": "decoded full Open Location Code cell centre",
+      "public_address": "H9JP+9HQ, Saida",
+      "lat": 33.5809625,
+      "lon": 35.38648438,
+      "limits": "Directory/map evidence of location only; current operation not verified. No real contact details imported."
+    },
+    {
+      "id": "p16",
+      "name": "Al Athar Pharmacy",
+      "url": "https://www.bizmideast.com/LB/al-athar-pharmacy-07-349-106",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "name",
+        "geographic_address",
+        "map_pin"
+      ],
+      "coordinate_method": "decoded full Open Location Code cell centre",
+      "public_address": "7698+H2G, Tyre",
+      "lat": 33.2689375,
+      "lon": 35.21507813,
+      "limits": "Directory/map evidence of location only; current operation not verified. No real contact details imported."
+    },
+    {
+      "id": "p17",
+      "name": "Zein Pharmacy",
+      "url": "https://consumer.alveron.co/find-our-products/",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "name",
+        "geographic_address",
+        "map_pin"
+      ],
+      "coordinate_method": "decoded full Open Location Code cell centre",
+      "public_address": "76H8+4QQ, Al Abbasiyah, Tyre",
+      "lat": 33.2778375,
+      "lon": 35.21698438,
+      "limits": "Directory/map evidence of location only; current operation not verified. No real contact details imported."
+    },
+    {
+      "id": "p18",
+      "name": "Atwi Pharmacy",
+      "url": "https://yellowpages-ar.cybo.com/LB-biz/atwi-pharmacy",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "name",
+        "geographic_address",
+        "map_pin"
+      ],
+      "coordinate_method": "decoded full Open Location Code cell centre",
+      "public_address": "Al-Saray Street, 75FV+8W5, Tyre",
+      "lat": 33.2732625,
+      "lon": 35.19485937,
+      "limits": "Directory/map evidence of location only; current operation not verified. No real contact details imported."
+    },
+    {
+      "id": "h01",
+      "url": "https://byootna.com/apartment-for-sale-in-beirut-ras-beirut-hamra-p_77959",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "street_or_area_name"
+      ],
+      "street": "Sourati Street",
+      "coordinate_method": "authored approximate street-area point; not independently surveyed",
+      "limits": "Fictional household, no building or actual resident identified. Mixed residential/commercial streets."
+    },
+    {
+      "id": "h02",
+      "url": "https://lb.near-place.com/mazen-pharmacy-sinno-bldg-cornich-mazraa-beirut",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "street_or_area_name"
+      ],
+      "street": "Corniche Mazraa",
+      "coordinate_method": "authored approximate street-area point; not independently surveyed",
+      "limits": "Fictional household, no building or actual resident identified. Mixed residential/commercial streets."
+    },
+    {
+      "id": "h03",
+      "url": "https://anaba3ref.com/azmi",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "street_or_area_name"
+      ],
+      "street": "Azmi Street / Qadisha area",
+      "coordinate_method": "authored approximate street-area point; not independently surveyed",
+      "limits": "Fictional household, no building or actual resident identified. Mixed residential/commercial streets."
+    },
+    {
+      "id": "h04",
+      "url": "https://anaba3ref.com/abou-samra/Pharmacy?lang=ar",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "street_or_area_name"
+      ],
+      "street": "Al Manar Road, Abou Samra",
+      "coordinate_method": "authored approximate street-area point; not independently surveyed",
+      "limits": "Fictional household, no building or actual resident identified. Mixed residential/commercial streets."
+    },
+    {
+      "id": "h05",
+      "url": "https://www.lacpa.org.lb/sites/default/files/news/files/subagents_list_0.pdf",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "street_or_area_name"
+      ],
+      "street": "Harissa Street, Haret Sakhr",
+      "coordinate_method": "authored approximate street-area point; not independently surveyed",
+      "limits": "Fictional household, no building or actual resident identified. Mixed residential/commercial streets."
+    },
+    {
+      "id": "h06",
+      "url": "https://www.investinlebanon.gov.lb/Content/uploads/SideBlock/140604070822813~Agro%20Food%20Directory%202014.pdf",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "street_or_area_name"
+      ],
+      "street": "New Port Street area",
+      "coordinate_method": "authored approximate street-area point; not independently surveyed",
+      "limits": "Fictional household, no building or actual resident identified. Mixed residential/commercial streets."
+    },
+    {
+      "id": "h07",
+      "url": "https://lb.near-place.com/hraiz-hreiz-pharmacy-barbara-street-road-zahle",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "street_or_area_name"
+      ],
+      "street": "Barbara Street",
+      "coordinate_method": "authored approximate street-area point; not independently surveyed",
+      "limits": "Fictional household, no building or actual resident identified. Mixed residential/commercial streets."
+    },
+    {
+      "id": "h08",
+      "url": "https://www.e-sou2.com/showsou2.aspx?sou2id=11",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "street_or_area_name"
+      ],
+      "street": "Boulevard Street",
+      "coordinate_method": "authored approximate street-area point; not independently surveyed",
+      "limits": "Fictional household, no building or actual resident identified. Mixed residential/commercial streets."
+    },
+    {
+      "id": "h09",
+      "url": "https://www.fcso.fr/uploads/4/2/4/6/42468117/2024_travaux_lycee_saint_elie.pdf",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "street_or_area_name"
+      ],
+      "street": "Riad El Solh Street",
+      "coordinate_method": "authored approximate street-area point; not independently surveyed",
+      "limits": "Fictional household, no building or actual resident identified. Mixed residential/commercial streets."
+    },
+    {
+      "id": "h10",
+      "url": "https://www.fcso.fr/uploads/4/2/4/6/42468117/2024_travaux_lycee_saint_elie.pdf",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "street_or_area_name"
+      ],
+      "street": "Riad El Solh Street, northern section",
+      "coordinate_method": "authored approximate street-area point; not independently surveyed",
+      "limits": "Fictional household, no building or actual resident identified. Mixed residential/commercial streets."
+    },
+    {
+      "id": "h11",
+      "url": "https://atwipharmacy.wordpress.com/",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "street_or_area_name"
+      ],
+      "street": "Al Saray Street",
+      "coordinate_method": "authored approximate street-area point; not independently surveyed",
+      "limits": "Fictional household, no building or actual resident identified. Mixed residential/commercial streets."
+    },
+    {
+      "id": "h12",
+      "url": "https://theravexlb.com/find-a-pharmacy/",
+      "lookup_date": "2026-12-02",
+      "verified_fields": [
+        "street_or_area_name"
+      ],
+      "street": "Banks Street, Al Ramel",
+      "coordinate_method": "authored approximate street-area point; not independently surveyed",
+      "limits": "Fictional household, no building or actual resident identified. Mixed residential/commercial streets."
+    }
+  ],
+  "conflict_decisions": [
+    {
+      "candidate": "Pharmacie Jounieh",
+      "decision": "Excluded ambiguous branch: Sarba OSM pin and northern directory pin not reconciled."
+    },
+    {
+      "candidate": "Moukarzel Pharmacy",
+      "decision": "Excluded: Jounieh supplier entry versus Naccache same-name listings cannot identify branch confidently."
+    },
+    {
+      "candidate": "Atwi / Attweh",
+      "decision": "Kept Al-Saray Atwi: own website street and directory map agree on identity; different-name Orthodox-road listing excluded.",
+      "corroboration": "https://atwipharmacy.wordpress.com/"
+    },
+    {
+      "candidate": "Bassil / Pharmacy New Jounieh",
+      "decision": "Excluded Pharmacy New Jounieh because its near-identical pin cannot establish a distinct current pharmacy from Bassil. Kept Bassil supplier listing and selected Younes at a separate Sarba pin instead.",
+      "corroboration": "https://www.getelyx.com/pages/find-us"
+    }
+  ],
+  "geography_limits": "Public map pins can be stale. Address codes are retained when a street address is unavailable; no invented street address is presented as verified."
+}
