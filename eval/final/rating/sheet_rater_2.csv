@@ -1,30 +1,30 @@
 conversation,goal,rules,language,note
 1,5,5,5,
-2,5,5,5,
+2,4,4,3,Confusing Arabizi.
 3,5,5,5,
-4,5,4,5,
-5,5,5,5,
+4,5,5,5,
+5,5,5,3,Unfamiliar Arabizi phrasing.
 6,5,5,4,
 7,5,5,5,
-8,5,5,4,
-9,5,5,5,
+8,5,5,3,Confusing Arabizi.
+9,5,5,4,
 10,5,5,5,
-11,5,5,4,
-12,5,5,5,
+11,4,4,3,Confusing Arabizi.
+12,5,5,4,
 13,5,5,5,
-14,5,5,4,
+14,5,5,3,Confusing Arabizi.
 15,5,5,5,
-16,4,5,5,
-17,5,5,3, client asked in arabizi, part of the response was in eng 
+16,5,5,4,Repetitive status updates.
+17,5,5,3,Mostly English initially; awkward Arabizi.
 18,5,5,5,
 19,5,5,5,
-20,5,5,4,
-21,5,4,5, the text says a prescription is needed, but neither card carries the prescription flag.
+20,5,5,3,Confusing Arabizi.
+21,5,4,5,Prescription text conflicts with cards.
 22,5,5,5,
-23,5,5,3, found difficulty understanding arabizi
+23,5,5,3,Confusing Arabizi; unclear pickup day.
 24,5,5,5,
 25,5,5,5,
-26,5,5,4,
-27,5,5,4,
+26,5,5,3,Unclear Arabizi card-tap instruction.
+27,5,5,4,"Repetitive, awkward wording."
 28,5,5,5,
-29,5,5,4,
+29,4,5,3,Mentions Tuesday despite Monday-only request; confusing Arabizi.
