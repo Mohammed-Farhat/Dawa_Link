@@ -201,8 +201,7 @@ Running these needs [uv](https://docs.astral.sh/uv/) and the database container
 | [`eval/history/`](eval/history/) | The development evaluation's runs and data | [eval/history/README.md](eval/history/README.md) |
 
 At the root: `docker-compose.yml` (the local stack), `setup_env.py` and `.env.example`
-(local settings), `DawaLink_Project_Proposal.md` (the approved proposal),
-`Project_Requirements.md` (the course's requirements).
+(local settings), `DawaLink_Project_Proposal.md` (the approved proposal).
 
 ## How this project uses AI
 
