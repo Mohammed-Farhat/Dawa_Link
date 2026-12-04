@@ -2,7 +2,7 @@
 
 **In short:** one Python package, `src/dawalink/`, holds the rules, the services, the agent,
 the API, the worker and the evaluation's code. The same image runs as the API and as the
-worker. Python 3.12, FastAPI, SQLAlchemy 2.0 on PostgreSQL 16, LangGraph for the agent's
+worker. Python 3.12, FastAPI, SQLAlchemy 2.1 on PostgreSQL 16, LangGraph for the agent's
 turn, [uv](https://docs.astral.sh/uv/) for the dependencies.
 
 The design is in [`docs/architecture.md`](../docs/architecture.md); this page says

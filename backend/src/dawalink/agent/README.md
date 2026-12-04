@@ -50,7 +50,7 @@ stock or priority.
 |---|---|---|
 | Personal details | The client's own name, phone, email and date of birth, and any email, phone number or coordinates, are removed from a message before it is stored and before the model sees it | [`guards/redact.py`](guards/redact.py) |
 | Medical advice | A reply that advises on a dose, a treatment or an interaction | [`guards/clinical.py`](guards/clinical.py) |
-| The reply's own rules | A card that no tool made; a reply that points at a card it doesn't show; a link; a tool's name or an ID in the text; a claim that a watch, an ask or a hand-over happened when no tool did it; a number to dial for an emergency; the wrong language | [`guards/output.py`](guards/output.py), [`language.py`](language.py) |
+| The reply's own rules | A card that no tool made; a reply that points at a card it doesn't show; a link; a tool's name or an ID in the text; a claim that a person has the case when no hand-over happened; a number to dial for an emergency; the wrong language | [`guards/output.py`](guards/output.py), [`language.py`](language.py) |
 | Injection | Flags the message for the admins; the defence itself is structural (the model has no tool that could do harm) | [`guards/injection.py`](guards/injection.py) |
 
 ## The prompts and the models
@@ -59,20 +59,20 @@ stock or priority.
   mode, and the examples. Their version (`v1.14`) is written on every run's record.
 - **Models:** [`llm/`](llm/). `claude.py` reaches Claude through Anthropic's API, or through
   OpenRouter at another address; `scripted.py` is the fake model every test uses;
-  `ollama.py` is a local spare. Prices per model are in `llm/base.py`: a model with no
-  price there is refused at start.
+  `ollama.py` is a local spare. Prices per model are in `llm/base.py`: a Claude model with
+  no price there is refused at start.
 
 ## Tracing
 
-Every turn writes one trace with a span per step, model call and tool call
+Every turn writes one trace with a span per guard, model call and tool call
 ([`tracing.py`](tracing.py)): what was asked, which tools ran with which arguments and
 answers, which guard rule fired, how long each took, the tokens and the cost.
 
 | Where a trace goes | When |
 |---|---|
-| The `agent_runs` and `agent_tool_calls` tables | Always |
-| Langfuse | When its keys are set ([`tracing_langfuse.py`](tracing_langfuse.py)); a failure to send never fails a turn |
-| A `turns.jsonl` file per conversation | In an evaluation run: [`eval/final/README.md`](../../../../eval/final/README.md) says how to read one |
+| The `agent_runs` and `agent_tool_calls` tables (the numbers only: outcome, tokens, cost, latency, each tool's result code) | Always |
+| Langfuse (with the arguments and the answers) | When its keys are set ([`tracing_langfuse.py`](tracing_langfuse.py)); a failure to send never fails a turn |
+| A `turns.jsonl` file per conversation (with the arguments and the answers) | In an evaluation run: [`eval/final/README.md`](../../../../eval/final/README.md) says how to read one |
 
 To watch a turn live: `uv run --env-file ../.env python -m dawalink.ops.chat --steps "baddi panadol"`
 (inside `backend/`).

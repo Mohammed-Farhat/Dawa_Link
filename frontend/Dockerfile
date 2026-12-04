@@ -1,4 +1,4 @@
-# Builds the website and serves it the way S3 + CloudFront will (docs/configuration.md §4.1):
+# Builds the website and serves it the way the designed S3 + CloudFront would (docs/configuration.md §4.1):
 # static files, unknown paths answered with index.html, and the same security headers.
 ARG NODE_IMAGE=node:24-alpine
 ARG NGINX_IMAGE=nginx:1.29-alpine

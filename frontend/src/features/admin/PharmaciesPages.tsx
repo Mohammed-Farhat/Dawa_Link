@@ -447,7 +447,7 @@ function Decide({ pharmacy, act, note }: { pharmacy: Pharmacy; act: Act; note: N
         unwrap(
           api.POST('/api/v1/admin/pharmacies/{pharmacy_id}/approve', {
             params: { path },
-            // The approval is of the details this page shows (docs/api.md §12).
+            // The approval is of the details this page shows (docs/api.md §6.10).
             body: { version: pharmacy.version },
           }),
         ),

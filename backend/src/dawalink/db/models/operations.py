@@ -89,7 +89,7 @@ class AuditEvent(Base):
     actor_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     entity_type: Mapped[str] = mapped_column(Text)
     entity_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
-    # For example `order.reserve`, `claim.allocate`, `pii.view`, `clock.advance`.
+    # For example `order.reserve`, `order.offer`, `pii.view`, `clock.advance`.
     action: Mapped[str] = mapped_column(Text)
     before: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     after: Mapped[dict[str, Any] | None] = mapped_column(JSONB)

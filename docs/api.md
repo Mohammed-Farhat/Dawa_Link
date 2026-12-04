@@ -38,7 +38,7 @@ The exact, machine-readable contract is [openapi.json](openapi.json), **generate
 | Money out | Integer **LBP** + `usd_approx` (computed on the server with the configured rate, rules.md R-C3), for example `{"lbp": 716000, "usd_approx": 8.0}`. |
 | Money in | `{"amount": 10, "currency": "USD"}` or `{"amount": 900000, "currency": "LBP"}`. The server converts to LBP; checks are always done in LBP. A reservation and an early-release answer send a price as `…_lbp` integers. |
 | Quantities | Integer units (rules.md R-C4). The UI says "packs". |
-| Pagination | Lists that page take `cursor` (the number of rows to skip, 0 to 1,000,000) and `limit` (default 20, at most 50, N-31), and answer `{items, next_cursor, total}`. `total` is the number of rows the list's filters match, counted by the statement that reads the page (`services/paging.py`): the same on every page, and given with an empty page too. The audit log and the notifications go on "before this ID" (`cursor` is the last ID seen) and also take `offset`, the rows to skip after it. Short lists (offers, watches, requests, early-release asks, chats) answer `{items, server_now}` in one piece. The website shows N-59 rows a page. |
+| Pagination | Lists that page take `cursor` (the number of rows to skip, 0 to 1,000,000) and `limit` (default 20, at most 50, N-31), and answer `{items, next_cursor, total}` (`POST /listings/search` names its count `total_found`, and the messages of a conversation come 50 at a time by default). `total` is the number of rows the list's filters match, counted by the statement that reads the page (`services/paging.py`): the same on every page, and given with an empty page too. The audit log and the notifications go on "before this ID" (`cursor` is the last ID seen) and also take `offset`, the rows to skip after it. Short lists (offers, watches, requests, early-release asks, chats) answer `{items, server_now}` in one piece. The website shows N-59 rows a page. |
 | Idempotency | `POST /reservations`, `POST /offers/{id}/accept` and `POST /proposals/{id}/execute` require the header `Idempotency-Key: <uuid>` (`400 IDEMPOTENCY_KEY_REQUIRED` otherwise). The frontend makes a new one per tap. Repeating a key on `POST /reservations` returns the **original result**. A card creates with a key of its own (`proposal:<id>`), and a group reserve stores one key per order (`<key>:<position>`, database.md §3.4). The other creating calls take no key, because a repeat creates nothing: a second watch on the same medicine is `WATCH_EXISTS`, a new stock file replaces the one waiting, the same box twice is `ITEM_EXISTS`, and a chat message carries its own `client_message_id`. |
 | Request ID | Every response has `X-Request-ID`. It also appears in error bodies and in all logs and traces for that request. |
 | Caching | Every `/api` response has `Cache-Control: no-store`. |
@@ -58,7 +58,7 @@ The exact, machine-readable contract is [openapi.json](openapi.json), **generate
   `Authorization: Bearer <token>`
 
   The server stores only the token's hash. **Why not a cookie:** the website and the API are two different origins, and browsers block third-party cookies (Safari does by default). An XSS bug could read this token, so the website's Content Security Policy matters (threat_model.md RR-13).
-- **Logout, a password change or a suspension** revokes the session at once. The next request gets `401 UNAUTHENTICATED`. So do confirming the email, setting a new password from a reset link and deleting the account, which end **every** session of the account (rules.md R-AU3).
+- **Logout or a suspension** revokes the session at once: the next request gets `401 UNAUTHENTICATED`. **A password change** ends the account's other sessions and keeps the one that made it. So do confirming the email, setting a new password from a reset link and deleting the account, which end **every** session of the account (rules.md R-AU3).
 - **What protects a login is counted in real time, never on the demo clock:** sessions, lockouts, confirmation links, the sign-up and resend limits (rules.md R-T11). Moving the demo clock never logs anyone out.
 - **CSRF protection:** the login is a header the page adds itself, never a cookie, so another site can't make the browser send it. In addition, every state-changing request (`POST`, `PUT`, `PATCH`, `DELETE`) must carry an `Origin` header equal to the website's address; otherwise it gets `403 ORIGIN_REJECTED` (`api/middleware.py`, `OriginCheckMiddleware`).
 - **CORS:** the API allows only the website's address, the methods `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, and the headers `Authorization`, `Content-Type` and `Idempotency-Key`, and exposes `X-Request-ID`. Preflight answers are cached for 2 hours.
@@ -127,7 +127,7 @@ The codes come from two places: `api/errors.py` (`ErrorCode`, `HTTP_STATUS`: wha
 | `ORIGIN_REJECTED` | 403 | A state-changing request from another site | §2.1 |
 | `NOT_FOUND` | 404 | Doesn't exist, **or isn't yours** | §2.2 |
 | `METHOD_NOT_ALLOWED` | 405 | A real path called with a method it doesn't support | |
-| `RATE_LIMITED` | 429 | Too many requests; `Retry-After` header set | §4 |
+| `RATE_LIMITED` | 429 | Too many requests; `Retry-After` header set when the wait is known (not on the admins' contact-view limit) | §4 |
 | `IDEMPOTENCY_KEY_REQUIRED` | 400 | A creating tap without the header | §1 |
 | `BODY_TOO_LARGE` | 413 | A JSON body above 64 KB, refused before it is read (an upload has its own limit, `FILE_TOO_LARGE`) | §1 |
 | `INTERNAL_ERROR` | 500 | Unexpected error (logged with `request_id`) | |
@@ -163,7 +163,7 @@ The codes come from two places: `api/errors.py` (`ErrorCode`, `HTTP_STATUS`: wha
 | `PRODUCT_NOT_ALLOWED` | 422 | A controlled product | R-C6 |
 | `REQUEST_CLOSED` | 409 | Acting on a closed request, also a reserve tap for a request that closed at that very moment. A request that opened again (R-RQ12) is OPEN: its `outcome` and `closed_at` are null again, and a system card `request_reopened` `{request_ref, order_ref}` is in its thread | R-RQ9, R-RQ12 |
 | `CLAIM_NOT_ACTIVE` | 409 | Cancelling a watch that has already ended; for the agent's tools, waiting for or asking pharmacies about a need that is already met, ended or cancelled | R-E1, SM-7 |
-| `LIMIT_EARLY_RELEASE` | 409 | Already 5 open early-release requests, or the same medicine asked again within 24 h; `details.retry_after`. Only an agent tool's answer: no endpoint returns it | R-E5 |
+| `LIMIT_EARLY_RELEASE` | 409 | Already 5 open early-release requests, or an ask for the same medicine ended unanswered within the last 24 h (then with `details.retry_after`). Only an agent tool's answer: no endpoint returns it | R-E5 |
 | **Agent and conversations** | | | |
 | `PROPOSAL_EXPIRED` | 409 | The card is too old, or belongs to an earlier chat; the agent can make a new one | API-D3 |
 | `PROPOSAL_USED` | 409 | The card's button was already used | INV-21 |
@@ -184,7 +184,7 @@ The codes come from two places: `api/errors.py` (`ErrorCode`, `HTTP_STATUS`: wha
 | `ASK_NOT_OPEN` | 409 | Answering an ask that expired or was withdrawn | SM-6 |
 | **Admin** | | | |
 | `REASON_REQUIRED` | 422 | An admin action without a reason | SM-1, SM-2 |
-| `DEMO_MODE_OFF` | 404 | The demo clock outside demo mode | R-DEMO |
+| `DEMO_MODE_OFF` | 404 | Moving the demo clock outside demo mode | R-DEMO |
 | `CHANGED_SINCE` | 409 | What the admin acts on is no longer what was on the screen: the pharmacy corrected its details before [Approve], or another admin already resolved, reviewed or handled it | SM-1, SM-9, SM-10 |
 
 A deleted client's contact view is `404 NOT_FOUND` with `details.reason = "ACCOUNT_DELETED"`.
@@ -649,9 +649,9 @@ Matching then runs **first come, first served** (R-PRI). The client is told by a
 | Method · Path | Who | Request → Response | Errors | Rule |
 |---|---|---|---|---|
 | `GET /conversations/active-chat` | client ACTIVE or PAUSED | → `{conversation_id, kind: "chat"}` (created if none) | `EMAIL_NOT_VERIFIED` | CS-9 |
-| `GET /conversations/chats` | client | → `{items: [{conversation_id, active, started_at, last_activity_at, title}], server_now}`: the caller's chats, the newest first. The title is the start of the client's first message, as stored | | CS-9 |
+| `GET /conversations/chats` | client | → `{items: [{conversation_id, active, started_at, last_activity_at, title}], server_now}`: the caller's chats, the newest first. The title is the start of the client's first message, as stored | `EMAIL_NOT_VERIFIED`, `ACCOUNT_SUSPENDED` | CS-9 |
 | `PUT /conversations/{id}/location` | client (own) | `LocationIn` → **204**. Sets the location the agent's tools use in this chat; stored rounded, **never in the LLM context** | `NOT_FOUND`, `VALIDATION_ERROR`, `RATE_LIMITED` (N-47) | R-S2 |
-| `POST /conversations/new-chat` | client | → `{conversation_id, kind}`; the old chat is archived (kept 30 days) | | CS-9, R-RET |
+| `POST /conversations/new-chat` | client | → `{conversation_id, kind}`; the old chat is archived (kept 30 days) | `EMAIL_NOT_VERIFIED`, `ACCOUNT_SUSPENDED` | CS-9, R-RET |
 | `GET /conversations/{id}/messages?after_seq=&limit=` | client (own) | → `MessagesPage`. **The polling endpoint:** the page calls it every 3 s while open | `NOT_FOUND` | API-D7 |
 | `POST /conversations/{id}/messages` | client (own) | `{text (1–1,000), client_message_id: UUID}` → **chat:** an **SSE stream** (§6.6.1). **Request thread:** **202** `{message_seq}`; the worker runs the turn, and the page sees the reply by polling. **While the team has the conversation** (`with_team`, rules.md SM-9): **202** `{message_seq, with_team: true}` at once; the message is kept for the team, and no agent turn runs and no model is called. The checks that only matter for the model (the assistant's availability, the day's token budget, a turn already running) don't refuse it; the limits on messages, a suspended account and an earlier chat are checked as always. **Writing in an earlier chat** answers `422 VALIDATION_ERROR` | `CONVERSATION_BUSY`, `ASSISTANT_UNAVAILABLE`, `TOKEN_BUDGET_EXCEEDED`, `MESSAGE_TOO_LONG`, `RATE_LIMITED`, `REQUEST_CLOSED`, `VALIDATION_ERROR` | R-AG2, R-AS, C15 |
 | `POST /conversations/{id}/messages/{seq}/report` | client (own) | `{reason: "wrong_medicine" \| "wrong_information" \| "not_helpful" \| "unsafe" \| "other", comment? (≤ 500)}` → **201** `{id}` (only agent replies can be reported; the comment is stored without personal details) | `ALREADY_REPORTED`, `NOT_FOUND` | SM-10 |
@@ -736,7 +736,7 @@ class ExecuteResult(BaseModel):
 | `GET /pharmacy/reservations?view=active\|history&q=&cursor=&limit=` | APPROVED / SUSPENDED | → `{items, next_cursor, total, server_now}`; each item `{id, ref, product, batch, expiry_date, qty, qty_requested, price_each, total, pickup_day, deadline, state, status_text, is_new, created_at, closed_at}`. **No client identity** (INV-9). `is_new` = reserved in the last 24 h and still RESERVED. **With `q` (an order number), the one reservation with that number, whatever its state:** at the counter the pharmacist must also see "already picked up" or "cancelled by the client" (user_flows.md §2.6) | | PS-4 |
 | `POST /pharmacy/reservations/{id}/picked-up` | APPROVED / SUSPENDED (own) | → reservation (PICKED_UP) | `RESERVATION_NOT_ACTIVE` ("already picked up"), `PICKUP_DEADLINE_PASSED` | SM-5 O2, INV-7 |
 | `POST /pharmacy/reservations/{id}/not-available` | APPROVED / SUSPENDED (own) | `{units?}` (left out: every pack) → reservation (still RESERVED with fewer units, or NOT_AVAILABLE) | `UNITS_INVALID`, `RESERVATION_NOT_ACTIVE` | SM-5 O3 |
-| `GET /pharmacy/inventory/template` | APPROVED | → `text/csv` with the template columns | | SM-4 |
+| `GET /pharmacy/inventory/template` | pharmacy (any status) | → `text/csv` with the template columns | | SM-4 |
 | `POST /pharmacy/inventory/uploads` | APPROVED | multipart `file` (**CSV only**) → **201** `{id, file_name, status: "VALIDATED", rows_total, rows_ok, rows_error, summary: {new, changed, zeroed, reserved_kept, left_alone}, errors: list[{row, product, problem, did_you_mean}] (the first 500), created_at}`. A new file replaces the one that was waiting; the same file sent twice at once answers `201` twice, and the later one is the file that waits | `UPLOAD_FAILED`, `FILE_TOO_LARGE` | SM-4, R-U5, R-C9 |
 | `GET /pharmacy/inventory/uploads/waiting` | APPROVED | → `{upload \| null}`: the file read and not yet applied or discarded, so its summary survives a reload | | SM-4 |
 | `GET /pharmacy/inventory/uploads/{id}/errors.csv` | APPROVED (own) | → the first 500 row errors as CSV; every cell that a spreadsheet would run as a formula is written as text (failure_matrix.md FS-10) | `NOT_FOUND` | PS-6 |
@@ -785,7 +785,7 @@ Every admin endpoint requires the role `admin`, and every state change records a
 | `GET /admin/catalog/products?q=&cursor=&limit=` · `GET /admin/catalog/imports` | → the read-only catalog, controlled products included: each product with `code`, `controlled`, `prescription_required`, `same_medicine` (how many products share its key); and the catalog imports with their source file and date | | AS-9 |
 | `GET /admin/health?days=` | `days` 1 to 30 (default 7) → `{days, agent, requests, marketplace, system, alerts}`: agent metrics (turns, latency, errors, fallbacks, tokens, cost, the assistant's limits per client and how many clients reached them today, today's spend against the day's share of the budget), request and marketplace metrics, system metrics (clock-check delay, pending turns, email failures, the worker's daily run). `alerts` are codes: `agent_error_rate`, `llm_spend`, `llm_daily_cap`, `dead_emails`, `clock_check_late`, `agent_turn_stuck`, `books_do_not_add_up`, `retention_failing`, `contact_views_limit`, `admin_login_locked` (R-AL). How late the worker is, is read from the oldest row it should already have handled | | AS-10, C14 |
 | `GET /admin/audit?entity_type=&entity_id=&action=&kind=&actor=&cursor=&offset=&limit=` | → `{items, next_cursor, total}`, newest first. `action` is a whole action or a family (`pharmacy.`); `kind` is one family of the screen's filter (`pharmacies`, `stock`, `reservations`, `clients`, `requests`, `escalations`, `reports`, `flags`, `accounts`, `clock`). A row is in parts: `who` (`{kind, name, id}`: an admin and a pharmacy by name, **a client by an ID only**), `action`, `known_action`, `subject` (the console page it is about), `changed` (the names of the fields that changed, **never their values**), `state_from`, `state_to`, `counts`, `code`, `reason`, `occurred_at`. Every audit action has a sentence (`domain/audit_actions.py`), and a new action without one fails a test | | AS-11 |
-| `GET /admin/demo-clock` · `POST /admin/demo-clock/advance` | `advance {minutes, reason?}` → `{server_now, offset_minutes, demo_mode}` (audited). The clock only moves forward: going back would put deadlines in the future again | `DEMO_MODE_OFF` | R-DEMO |
+| `GET /admin/demo-clock` · `POST /admin/demo-clock/advance` | `advance {minutes, reason?}` → `{server_now, offset_minutes, demo_mode}` (audited). The clock only moves forward: going back would put deadlines in the future again. Outside demo mode `GET` still answers, with `demo_mode: false` | `DEMO_MODE_OFF` (`advance` only) | R-DEMO |
 
 ---
 
@@ -880,7 +880,7 @@ Within seconds, the clock check runs the agent turn. The client's request page, 
 
 ---
 
-## 11. Design choices
+## 10. Design choices
 
 | ID | Choice | Why |
 |---|---|---|
@@ -888,7 +888,7 @@ Within seconds, the clock check runs the agent turn. The client's request page, 
 | API-D2 | **One error format with stable codes; someone else's object returns `404`** | The frontend and tests rely on codes; IDs can't be probed |
 | API-D3 | **Three button paths:** search → `/reservations`; agent cards → `/proposals/{id}/execute`; system cards → the object's endpoint. Proposals expire after 2 h and are single-use. | What you see is what you get, and search never involves the agent (a clean baseline) |
 | API-D4 | **Price protection:** the tap sends the price shown; if it went up → `PRICE_CHANGED`, nothing reserved | Prices can change at midnight (tiers) or by the pharmacy's own price; the client never pays more than what was shown |
-| API-D5 | **`Idempotency-Key` on every creating tap**; a group stores one key per order (`<key>:<position>`) | Double taps and retries never create duplicates. The client sends one header, and the server derives the per-order keys (database.md §3.4) |
+| API-D5 | **`Idempotency-Key` on every creating tap**; a group stores one key per order (`<key>:<position>`) | Double taps and retries never create duplicates. Every creating tap carries the header; a card's tap keys on its proposal (`proposal:<id>`), and the server derives the per-order keys of a group (database.md §3.4) |
 | API-D6 | **Chat replies arrive whole, after the output check** (progress events while working; no word-by-word streaming) | Otherwise a blocked sentence could already be on screen |
 | API-D7 | **Polling every 3 s** for new messages and cards while a chat or request page is open | Simple and reliable; works for worker turns and system cards |
 | API-D8 | **Busy conversation → `409 CONVERSATION_BUSY`**, and the UI retries automatically | One turn at a time (R-AG2) without the user noticing |
@@ -904,7 +904,7 @@ Within seconds, the clock check runs the agent turn. The client's request page, 
 
 ---
 
-## 12. In the code
+## 11. In the code
 
 **The exact contract is the generated [openapi.json](openapi.json).** Paths below are under `backend/src/dawalink/`.
 

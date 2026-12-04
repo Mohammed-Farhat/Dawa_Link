@@ -11,7 +11,7 @@ exception: a box lost at the pharmacy before the request's six hours are over op
 request again (R-RQ12).
 
 A request item's claim also knows the **card its client can still tap**: the units on it
-are that client's turn already, so the claim waits only for the rest (R-PRI5).
+are that client's turn already, so the claim waits only for the rest (R-PRI7).
 """
 
 import uuid
@@ -175,7 +175,7 @@ def on_own_cards(
     tx: Tx, claim: Claim, available: Mapping[uuid.UUID, int] | None = None
 ) -> dict[uuid.UUID, int]:
     """The units of a request item that sit on a card its client can still tap, box by
-    box (R-PRI5).
+    box (R-PRI7).
 
     The case it is for: a client wants 3 boxes and a shelf has 2. The agent shows a card
     for the 2 and starts waiting for the item; counting all 3 as missing, the claim would

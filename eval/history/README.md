@@ -382,7 +382,7 @@ The evaluation the results come from is separate, on the demo world: [`../final/
 - **A share** (units secured of units wanted; yes of the cases a check applies to) comes with its **95% bootstrap interval:** the cases are drawn again with replacement 2,000 times, from a fixed seed, so a report made twice prints the same numbers.
 - **A comparison is paired:** two contenders of a seed serve the same clients, so the same clients are drawn for both, and the difference has its own interval. "Better" means that interval excludes zero; otherwise the table says "not a clear difference".
 - The sets are small: a difference of a few points is not a finding unless its interval says so.
-- **`python -m dawalink.evals.report --write`** builds [`REPORT.md`](REPORT.md) and [`simulation.svg`](simulation.svg) from the saved runs, for free. It reads full days on the base assumptions only (never a pilot or a sweep), and reports E1 and E4 per prompt version (the latest run of each). `python -m dawalink.evals.scenarios.report` does the same for E8 (§3, E8).
+- **`python -m dawalink.evals.report --write`** builds [`REPORT.md`](REPORT.md) and [`simulation.svg`](simulation.svg) from the saved runs, for free. It reads full days on the base assumptions only (never a pilot or a sweep), and reports every saved run of E1 and E4, by prompt version. `python -m dawalink.evals.scenarios.report` does the same for E8 (§3, E8).
 
 ---
 

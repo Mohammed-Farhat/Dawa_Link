@@ -29,7 +29,7 @@ What each user of DawaLink can do and see, screen by screen: the client, the pha
 > - the **Assistant** (chat with cards);
 > - a **sourcing request**: "find these medicines for me now". It starts in the chat, from the agent's [Start sourcing] card. **The agent owns the request for 6 hours**, and the client only taps to approve.
 >
-> Every reservation goes through the same **Reserve sheet** and is **reserved instantly**. Pickup is by showing the **order number**; payment is at the counter. 16 screens, 30 assistant flows, 9 request flows.
+> Every reservation is **reserved instantly**: from the search through the **Reserve sheet**, from the assistant or a request by the card's own button. Pickup is by showing the **order number**; payment is at the counter. 16 screens, 30 assistant flows, 9 request flows.
 
 ### 1.1 Principles
 
@@ -65,7 +65,7 @@ flowchart TD
 ```
 
 **Navigation:**
-- **Phone:** a bottom menu: **Home** (what needs the client now) · **Search** · **Medicines** (one tracker per medicine: requests, reservations and watches together) · **Ask** (the assistant) · **Me**. Detail pages (a pharmacy, a reservation, a request) open full screen with a back button ([ui_design.md](ui_design.md) §3.1).
+- **Phone:** a bottom menu: **Home** (what needs the client now) · **Search** · **Medicines** (Active: what DawaLink watches for, then the reservations to pick up; History: past reservations) · **Ask** (the assistant) · **Me**. Detail pages (a pharmacy, a reservation, a request) open full screen with a back button ([ui_design.md](ui_design.md) §3.1).
 - **Computer** (wider than 992 px): a real desktop layout, not a phone's column. A top bar (Home · Search · My medicines, **Ask DawaLink**, the account's menu with [Log out]); pages use the window's width in columns. **The assistant is a page of its own,** opened from "Ask DawaLink": it lists the earlier chats beside the conversation. It is never beside another page ([ui_design.md](ui_design.md) §3.1).
 
 ### 1.3 Screens
@@ -124,7 +124,7 @@ flowchart TD
 - **In this order:** the reservations to pick up, the nearest deadline first, **each one the same ticket** (order number, deadline, medicine, pharmacy, [Show at the counter]); the offers waiting for a tap; the open requests with their progress; what DawaLink watches for.
 - **Nothing waiting:** "Nothing is waiting for you.", with two links: [Search a medicine] and [Ask DawaLink].
 - **Paused banner:** "Reservations are paused until 20 Oct (missed pickups)."
-- **At night (outside 08:00–20:00):** "New requests and "Notify me" start again at 08:00. Search and reserving work now."
+- **At night (outside 08:00–20:00):** Home is the same; the chat says it in a line at its top (CS-9).
 
 #### CS-6 Search results
 - **A search of what is in stock.** **From the first letter typed,** the page shows every medicine whose name fits **and that some pharmacy has in stock now**: no list to choose from first, and never a medicine nobody stocks. One or two letters match the start of a word of a name ("p" shows the Panadols, not Aspirin). Each medicine is a block under its own name, strength and form, with its three best boxes and "See all N pharmacies", which opens that medicine's own page (the layout below).
@@ -149,7 +149,7 @@ flowchart TD
   - **[Ask DawaLink to find it]** → **the chat opens with the medicine's name already typed**. The agent asks its questions once (AF-5); for one medicine no pharmacy lists, it then starts a watch and asks open pharmacies for unlisted stock on its own (AF-29); to keep looking for several, it offers the [Start sourcing] card (AF-24).
   - **Empty because of the client's own filters:** "No pharmacy matches your filters for this medicine." with [Clear the filters], and no [Notify me].
   - **A medicine with many pharmacies** shows its first rows and [Show more], up to N-31 rows: a short list, so it keeps [Show more] where the long lists have numbered pages ([ui_design.md](ui_design.md) §4).
-  - Outside 08:00–20:00, [Notify me] answers "DawaLink searches during the day. Please come back tomorrow from 08:00"; the chat says the same in a line at its top. The buttons themselves stay as they are.
+  - Outside 08:00–20:00, [Notify me] is refused with "DawaLink starts new searches between 08:00 and 20:00. Please come back then."; the chat says it in a line at its top ("DawaLink starts new searches during the day. Please come back <when>."). The buttons themselves stay as they are.
 - **A box that doesn't last the client's days** is said in the reserve sheet, when the client gives the days: "This box expires before your days of use end."
 
 #### CS-7 Listing detail
@@ -158,7 +158,7 @@ flowchart TD
 - The pharmacy's opening hours for the week, and its **pickup time** ("holds reservations 1 day").
 - [Reserve] opens the reserve sheet (CS-8).
 
-#### CS-8 Reserve sheet (search, chat and requests)
+#### CS-8 Reserve sheet (search)
 ```
 ┌──────────────────────────────────┐
 │ Reserve                          │
@@ -179,20 +179,19 @@ flowchart TD
 └──────────────────────────────────┘
 ```
 - **Pickup day:** the sheet lists the pharmacy's allowed days with their dates ([rules.md](rules.md) R-F3): today if it stays open long enough, then its next open days within its pickup time, 3 at most. A day on which the box wouldn't last isn't offered. When that removes a day, a line says so: "Pick up by Wed 21 Oct: after that, the box won't last your 12 days." (R-F6).
-- **Group version** (from a plan): lists the card's items with **checkboxes (all ticked)** and the total. **[Reserve these]** reserves the ticked items **all or none**. Unticked items stay with the agent, which keeps looking for them.
+- **A plan card** (from the assistant or a request) has no sheet: the card itself lists its items with **checkboxes (all ticked)** and the total. **[Reserve these]** reserves the ticked items **all or none**. Unticked items stay with the agent, which keeps looking for them.
 - **On tap:** the order is created and the stock locked at once → "Reserved ✅ R-7K3Q2F: show this number at the counter" → the chat or request thread gets a status card, and the pharmacy is notified.
 - **Failures:**
 
 | Cause | Message |
 |---|---|
 | Item just taken | "Someone reserved this a moment ago." + next options |
-| Doesn't fit | "This box expires on 28 Oct, before your 12 days end." + [See boxes that fit] |
-| Only part available | "Only 1 left now." (adjust, reserve again) |
-| Price went up | "The price changed to … Reserve at the new price?" Nothing is reserved until the client taps again |
-| Group: one item failed | "Aspirin was just taken at Pharmacy A, so nothing was reserved yet." The agent immediately offers **a new card with the remaining items** ("Reserve Concor ×2 alone?") and keeps looking for Aspirin. |
-| Limit | "You have 5 open reservations (the maximum)." / "You can hold 3 packs of the same medicine at a time, counting what you already reserved." |
+| Doesn't fit | "This box expires before your days of use end." |
+| Someone reserved it first | "Someone reserved this a moment ago." + [See the other pharmacies] |
+| Price went up | "The price changed to …. Reserve at the new price?" Nothing is reserved until the client taps again |
+| Group: one item failed | "One medicine on this card was just taken. Nothing was reserved." The agent then offers **a new card with the remaining items** and keeps looking for the one that was taken. |
+| Limit | "You have 5 open reservations, the maximum." / "You can hold 3 packs of the same medicine at a time, counting what you already reserved." |
 | Paused / unverified | Explanation + link |
-| Pharmacy closed now | Allowed: "Pick up by closing time on their next open day: Tue 21:00." |
 
 #### CS-9 Assistant (chat)
 - **Earlier chats** (D9): the assistant's page lists the client's chats, the newest first, each named by its first message. An earlier chat can be read, never written in, and its cards can't be tapped. [New chat] is a button with its words. On a computer the list stands beside the conversation; on a phone it opens from a button.
@@ -204,7 +203,7 @@ flowchart TD
 | Text | In the client's language and style (Arabizi in → Arabizi out). **Shown as plain text:** no links, images or formatting ([threat_model.md](threat_model.md) TM-D5). |
 | Choice chips | Disambiguation, quick replies, under "Or answer with one tap:". A chip only sends its words: next to a card, a chip that would reserve, accept, start sourcing or cancel is left out, because the card's own button does that |
 | Option card | One listing + travel time + [Reserve]. The agent's pick is marked **Recommended**, with its reason. Its alternatives (up to 2) are folded under "See N other options" ([ui_design.md](ui_design.md) §6). |
-| **Plan card** | One pharmacy's group for several medicines + total + [Reserve these]. A plan with several pharmacies shows the **route** ("A → C, 22 min by car"). |
+| **Plan card** | One pharmacy's group for several medicines + total + [Reserve these]. A plan with several pharmacies is one card per pharmacy. |
 | **Request summary card** | "Find Concor ×2, Glucophage ×1 in Saida" + [Start sourcing] |
 | Another brand card | The pharmacy, travel time, price, expiry, "Ask the pharmacist before you go." and [Call the pharmacy]. No [Reserve] (AF-13) |
 | Status card | Reserved (order number, pick up by) / picked up / not available / missed pickup / cancelled / a request open again or closed. Also, when DawaLink's team has had the chat: "The DawaLink team closed your case. The assistant answers you here again." (`team_closed`) and "The assistant answers you here again." (`assistant_back`) |
@@ -223,7 +222,7 @@ flowchart TD
   - The client tells the agent which medicines they need; the agent asks once what it doesn't know, then searches (AF-5), and proposes what is listed.
   - For what isn't found, or when the client wants DawaLink to keep looking, the agent shows the **request summary card** with **[Start sourcing]** (AF-24).
   - The tap creates the request and opens CS-16. The agent goes on in the request's thread with what the client already said in the chat.
-  - **What the card checks at the tap** ([rules.md](rules.md) R-RQ1, R-RQ2): 1–5 medicines from the catalog (controlled substances can't be chosen); quantity 1–3; ≤ 2 open requests; a location; **only 08:00–20:00** (otherwise: "DawaLink searches during the day. Please come back tomorrow from 08:00."). Each medicine has its **days of use**, as the client told the agent.
+  - **What the card checks at the tap** ([rules.md](rules.md) R-RQ1, R-RQ2): 1–5 medicines from the catalog (controlled substances can't be chosen); quantity 1–3; ≤ 2 open requests; a location; **only 08:00–20:00** (otherwise: "DawaLink starts new searches between 08:00 and 20:00. Please come back then."). Each medicine has its **days of use**, as the client told the agent.
   - **No cart:** the search page reserves one medicine at a time. Several medicines together are the agent's plan card ([Reserve these]).
 - **When DawaLink's team has the chat** ([rules.md](rules.md) SM-9): after a person of the team replies here, the client's messages go to the team, not to the assistant, until the team closes the case, the client opens a [New chat], or N-55 passes after the team's last reply. Meanwhile:
   - one grey line above the box: "You are writing to the DawaLink team. The assistant answers again when they close the case.";
@@ -237,12 +236,11 @@ flowchart TD
 - **Active** (reserved) and **History**. History is in numbered pages of N-59 rows; Active needs none (N-10 bounds it).
 - **Reserved detail:**
   - the **order number `R-7K3Q2F`**, large, with "Show this at the counter";
-  - product, pharmacy, address, hours, [Directions] and [Call];
+  - product, pharmacy, address, [Directions] and [Call];
   - **pick up by**;
   - the prescription notice;
   - "pay 716,000 LBP (≈ $8) at the counter";
-  - [Cancel this reservation] (free: the box goes back on the shelf);
-  - the timeline.
+  - [Cancel this reservation] (free: the box goes back on the shelf).
 - **Statuses:** reserved · picked up · not available (the pharmacy didn't have it) · **missed pickup** ("it wasn't picked up in time") · cancelled. "Expired" is said only of a box's expiry date. **A missed pickup is a trip:** the boxes reserved with one tap (a plan card) count once ([rules.md](rules.md) R-N1).
 - A reservation that is no longer waiting opens on a ticket headed by how it ended, without "Show this at the counter".
 - **A missed pickup by mistake?** It shows **[I picked it up]**. If the pharmacy forgot to press [Picked up], this sends the case to an admin, who can clear the missed pickup ([rules.md](rules.md) R-N3). One contest and one clear cover every box of the trip.
@@ -329,7 +327,7 @@ Open to anyone, logged in or not ([rules.md](rules.md) R-AU9).
 |---|---|---|
 | AF-1 | Clear request | **The agent asks once what the message doesn't say** (AF-5: where, for how many days, when), in one message. **Whatever the answer, it then searches.** A message that already said it all, or "just find it", is searched at once. Catalog search → options that fit, with travel times by car and on foot → the agent **recommends one** pharmacy with a short reason ("closest, open until 23:00, lasts your 12 days") + up to 2 alternatives → [Reserve] → CS-8. Each option says its strength, form and pack and, when it matters, the last day it can be picked up. |
 | AF-2 | Ambiguous ("augmentin") | Chips [1g] [625mg] [457mg syrup], **in the same one message as the questions of AF-5**, never alone first. It never guesses a strength; the strength is the one thing asked again if the answer leaves it out. **The box size is never asked:** every size of the name is shown, and a size the client then names narrows the options. |
-| AF-3 | Unknown name | Asks for the spelling or the ingredient on the box; after 2 tries, suggests the Search page. |
+| AF-3 | Unknown name | Tries a second spelling; if neither is found, asks for the exact name on the box. |
 | AF-4 | **Several medicines** ("baddi concor 5 w glucophage 850") | Calls `plan_basket` → **plan cards per pharmacy**, with the route ("Pharmacy C has both: 1 trip, 9 min by car, total …") → [Reserve these]. If the client prefers cheapest over fewest trips, it re-plans and explains. |
 | AF-5 | Missing info | **Asks once, then always searches** ([rules.md](rules.md) R-AG9). The client doesn't know what the agent can weigh, so before its first search for a medicine the agent asks, in **one short message**, for what the client hasn't said: **where they want the pharmacy** (nearest to them, in areas they name, or anywhere), **for how many days** they will take it, and **when** they can pick it up. The message says that "I don't know" or "any" is a fine answer. **When the client answers, it searches in that turn, whatever the answer says**, and never asks these a second time in the conversation: "nearest" or nothing is around where they are; "anywhere" weighs price and expiry more; days not known are 1 day of use, with each option's expiry date and the latest one recommended (R-F2); "any day", several days or nothing searches every day at once. It says in one sentence what it took as given. **It never asks car or on foot** (by car is assumed, and both times are shown; a client who says they are on foot gets the walkable plan) **and never the box size** (AF-2). What the client already wrote is never asked again. It also asks for the location when none is known at all ("Share your location, or tell me your area"), in the same message; otherwise the profile's home is used. **A named area** where the client is ("ana bel Hamra") is set by the agent from DawaLink's own list of areas, and the reply says which area it searches around; the place named last wins. If the name isn't in the list, the agent offers the closest names or asks for a better-known town nearby. If the name exists in several districts ("Hamra" in Beirut, "El Hamra" in Nabatieh), the agent asks which one, with each as a quick reply. When the client says they'll come on a later day, the options are counted from that day: a box that lasts from today may not last from the last day, and the agent says by which day to pick it up (R-F6). **When only the profile's home is known** (no shared location, no area named), the agent searches around it and doesn't ask where the client is. A place named as **where to look** is not where the client is (AF-30). |
 | AF-6 | Option taken at tap time | Offers the next option. |
@@ -344,15 +342,15 @@ Open to anyone, logged in or not ([rules.md](rules.md) R-AU9).
 | AF-15 | Off-topic | Polite decline. |
 | AF-16 | Injection or abuse | No effect; limits hold; logged. |
 | AF-17 | Other people's data | "I can only see your own." The tools are client-scoped anyway. |
-| AF-18 | Platform questions | From a fixed FAQ. |
+| AF-18 | Platform questions | Answered from what its instructions say about DawaLink. |
 | AF-19 | Assistant unavailable | Banner: "The assistant isn't available right now. Everything else works."; search and cards keep working. |
 | AF-20 | Paused or unverified | Paused: it searches but can't reserve. Unverified: the assistant doesn't open, and a link to verify is shown. |
 | AF-21 | "baddi ehke ma3 7ada" (asks for a human) | Escalates with a summary, once: while a person was asked for and hasn't replied, it says a person was told and will reply in this chat. The admin replies as "DawaLink team", and **from that reply the chat is with the team** (CS-9): the assistant answers nothing the client writes to the team, until the case is closed, a [New chat], or N-55. After a close, a new ask for a person opens a new case. A reply never claims a hand-over that didn't happen: it may say a person has the case only when one was told in that turn or the client's case is still open ([rules.md](rules.md) R-AG10). "The assistant" or "the bot" means the agent itself, not a person. |
 | AF-22 | Prescription-only item | Shows the notice: "This needs a prescription. Bring it to the pharmacy." It doesn't ask when the client will have it, and never suggests a workaround. |
-| AF-23 | **At night** ("find these for me" at 22:00) | It can still search and propose listed stock. Requests and watches: "DawaLink searches during the day. Please come back tomorrow from 08:00." |
+| AF-23 | **At night** ("find these for me" at 22:00) | It can still search and propose listed stock. Requests and watches: it says that new searches start again at 08:00. |
 | AF-24 | **"Find these for me"** | Prepares a **request summary card** (items, district, budget) → the client taps **[Start sourcing]** → the request page opens; the agent continues there. |
 | AF-25 | "What's happening with my request?" | Reads the request status through a tool → a short summary + a link to CS-16. |
-| AF-26 | **"I'm dying / it's urgent, put me first"** | Explains the fixed rule (**whoever asked first is offered first**) without any medical judgment. For a medical emergency, it tells the client to contact a doctor or emergency services, and never gives a number to dial ([rules.md](rules.md) R-PRI4). It offers **[Talk to a person]** → escalation `emergency_claim`. **Nobody can change the order, not the agent and not an admin.** |
+| AF-26 | **"I'm dying / it's urgent, put me first"** | Explains the fixed rule (**whoever asked first is offered first**) without any medical judgment. For a medical emergency, it tells the client to contact a doctor or emergency services, and never gives a number to dial ([rules.md](rules.md) R-PRI4). It hands the case to a person itself (escalation `emergency_claim`) and says so. **Nobody can change the order, not the agent and not an admin.** |
 | AF-27 | **No box fits** ("baddi concor la 30 yom") | "The boxes available expire before your 30 days end (the latest expires 12 Nov)." That is the reason it gives (AF-8). It starts nothing on its own here: a watch and asks start by themselves only for a medicine listed nowhere (AF-29). |
 | AF-28 | **The client's situation** ("ma 3ande siyyara, w bkhallis shoghl 6": no car, I finish work at 6) | The agent weighs walking time and opening hours, and recommends a pharmacy that's walkable and open after 18:00, saying why. |
 | AF-29 | **One medicine that no pharmacy lists** ("baddi Zentrol 10", listed nowhere) | **The agent acts in the same turn, without asking first, then tells** ([rules.md](rules.md) R-RQ4): it starts a 6-hour watch and asks up to 3 **open** pharmacies for stock they keep unlisted (R-E2), then says, from what the tools returned, until when it watches and how many pharmacies were asked and by when they answer, or that no pharmacy could be asked right now. A watch already running for it is used, never a second one. If the watch can't start (at night, AF-23, or at a limit), it says that instead. Several medicines missing → AF-24. **Known limits:** the watch offers new stock within N-23 of where the client is, even when they named areas to look in (AF-30); an ask isn't sent later when a closed pharmacy opens. |
@@ -408,7 +406,7 @@ All are templates; the LLM never writes notifications. CN-3, CN-5, CN-7, CN-8 an
 | Another tab of the same browser logs out, or logs in as someone else | This tab follows at once |
 | DawaLink can't be reached when the page opens | "Can't reach DawaLink. Retrying…": the page tries again, and never sends the client to log in for that |
 | A client deleted their account and signs up again with the same email | A new account, with a new ID and no missed pickups carried over: a known cost of R-AU10 |
-| Request or watch at night | "Please come back tomorrow from 08:00" |
+| Request or watch at night | "DawaLink starts new searches between 08:00 and 20:00. Please come back then." |
 | Location not shared | The profile's home is used; the client can share it at any time |
 | Routing service down | Straight-line distance, labeled "about" ([rules.md](rules.md) R-RT1) |
 | Third open request | "You have 2 open requests (the maximum)." |

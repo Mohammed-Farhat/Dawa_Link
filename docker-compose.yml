@@ -8,7 +8,7 @@ x-backend: &backend
     args:
       APP_VERSION: ${APP_VERSION:-dev}
   # The API lets open answers and running chat turns finish when it is stopped, and the
-  # worker waits for its work in progress: 120 s, as ECS gives them in AWS (docs/configuration.md §6).
+  # worker waits for its work in progress: 120 s, as the designed deployment on ECS would (docs/configuration.md §6).
   # Docker's default of 10 s would cut a turn in the middle.
   stop_grace_period: 120s
   environment: &backend-env
@@ -74,7 +74,7 @@ services:
       timeout: 3s
       retries: 30
 
-  # Runs once before the services start, exactly like the one-off task in AWS (docs/configuration.md §7).
+  # Runs once before the services start, as the one-off task of the designed deployment would (docs/configuration.md §7).
   prepare-db:
     <<: *backend
     environment: *prepare-env

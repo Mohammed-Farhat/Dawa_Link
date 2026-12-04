@@ -57,7 +57,7 @@ Every port is bound to `127.0.0.1` only.
 | `openrouter` | The same Claude model through OpenRouter, with `OPENROUTER_API_KEY` and `LLM_MODEL` written OpenRouter's way (`anthropic/claude-haiku-5.5`). It uses OpenRouter's endpoint in Anthropic's own format, so the agent's code is the same |
 | `ollama` | A free local model (Ollama running on the machine, outside Docker). It is too small to judge the agent: use it only without a network |
 
-- **Claude Haiku 5.5** is the model DawaLink was built and measured on. A model with no known price in `backend/src/dawalink/agent/llm/base.py` (Claude Haiku 5.5, Sonnet 5.5 and Opus 5.5 have one) is refused at start, because the spend caps would count it as free. A provider without its key or without `LLM_MODEL` is refused at start too.
+- **Claude Haiku 5.5** is the model DawaLink was built and measured on. A Claude model with no known price in `backend/src/dawalink/agent/llm/base.py` (Claude Haiku 5.5, Sonnet 5.5 and Opus 5.5 have one) is refused at start, because the spend caps would count it as free. Ollama, the local spare, is not priced. A provider without its key or without `LLM_MODEL` is refused at start too.
 - `LLM_MONTHLY_BUDGET_USD` is the month's LLM budget; a day may use 10% of it (N-46). Reaching either stops the assistant until the next day or month.
 - The tests always use a scripted model and can't reach a paid service.
 - **Talking to the agent without the website:** inside `backend/`, `uv run --env-file ../.env python -m dawalink.ops.chat "baddi panadol"` writes as a demo client; `--tap 1` taps a card, `--work` runs the worker's waiting turns, `--steps` prints every step of the turn.
@@ -74,6 +74,8 @@ Every port is bound to `127.0.0.1` only.
 ## 3. Designed deployment (not deployed)
 
 An AWS deployment is designed, and the code is prepared for it: the backend image defaults to `APP_ENV=aws`, the website image serves the build as the designed CloudFront would, and the settings and the worker refuse unsafe values at start (§8, §9). It has not been carried out: nothing in this section has run on AWS.
+
+Two of its parts also describe the local stack: §4.3 (the login token in a header, with CORS) and §12 (building the images). Their numbers are the ones the code cites, so they are kept.
 
 ### 3.1 Target layout
 
@@ -197,12 +199,12 @@ The images carry what differs between builds, so that a running system says whic
 | `worker` | `python -m dawalink.worker` | 120 s: it starts nothing new and waits up to 100 s for the agent turns it is running (`WORKER_STOP_WAIT_S`). A shorter stop would kill a turn in the middle, and the turn would run, and be paid, again |
 | one-off commands | `python -m dawalink.ops.<command>` | |
 
-**The one-off commands** (`backend/src/dawalink/ops/`): `prepare_db` (§7), `create_admin` (an admin account, the only way one exists), `seed_demo`, `import_catalog`, `fetch_moph`, `fetch_otc_list`, `build_catalog` (the catalog from the Ministry's lists), `fetch_osm_places`, `build_areas` (the places from OpenStreetMap), `export_openapi` (the API's description, [openapi.json](openapi.json)) and `chat` (§2). Locally an admin is made with `docker compose exec api python -m dawalink.ops.create_admin --email you@example.org --name "Your Name"`: it asks for the password twice and prints once the key for an authenticator app. Without a terminal, `ADMIN_PASSWORD` may hold the password, and the command refuses to print the key unless `--print-key-without-terminal` says so, because the output would then stay in a log.
+**The one-off commands** (`backend/src/dawalink/ops/`): `prepare_db` (§7), `create_admin` (an admin account, the only way one exists), `seed_demo`, `import_catalog`, `fetch_moph`, `fetch_otc_list`, `build_catalog` (the catalog from the Ministry's lists), `fetch_osm_places`, `build_areas` (the places from OpenStreetMap), `export_openapi` (the API's description, [openapi.json](openapi.json)) and `chat` (§2). `fetch_moph`, `fetch_otc_list` and `build_catalog` run on a laptop, inside `backend/` with `uv run`: the libraries that read the Ministry's files are development dependencies, and the image is built without them. Locally an admin is made with `docker compose exec api python -m dawalink.ops.create_admin --email you@example.org --name "Your Name"`: it asks for the password twice and prints once the key for an authenticator app. Without a terminal, `ADMIN_PASSWORD` may hold the password, and the command refuses to print the key unless `--print-key-without-terminal` says so, because the output would then stay in a log.
 
 - **The API's health check:** `/api/v1/health` **always answers `200` while the process runs,** with `db: "ok"` or `"down"` in the body and the image's `version`. It waits at most 1 s for the database. If it answered `503` during a database outage, a load balancer would keep killing healthy API processes instead of letting them answer "try again" (FX-10). Compose checks it every 10 s.
 - **The worker's health check:** each clock-check pass (every 5 s, N-26) writes a heartbeat file (`WORKER_HEARTBEAT_FILE`), and `python -m dawalink.worker.alive` fails if the heartbeat is older than 2 minutes (N-21). A stuck worker, not only a crashed one, is then restarted (FX-13, FX-14). The first heartbeat is written after the first pass, so the check has a start period of 60 s. **A worker whose loop died exits by itself** (code 1), so it is restarted too. Not checked: the agent turns' own loop, if it hangs without dying.
 - **The worker runs up to 4 agent turns at once.**
-- **Two workers overlapping** (during an update) is safe: the clock check takes its rows with `SKIP LOCKED` ([database.md](database.md) §6).
+- **Two workers overlapping** (during an update) is safe: the clock check handles each row in its own transaction and checks its state again, and the email sender takes its rows with `SKIP LOCKED` ([database.md](database.md) §6).
 
 ---
 
@@ -213,7 +215,7 @@ The images carry what differs between builds, so that a running system says whic
 | Login | Setting | Used by |
 |---|---|---|
 | master (`POSTGRES_USER` locally) | `DATABASE_ADMIN_URL` | `prepare_db` only: it creates the other three |
-| `dawalink_migrator` | `DATABASE_MIGRATOR_URL` | `prepare_db`: the migrations |
+| `dawalink_migrator` | `DATABASE_MIGRATOR_URL` | `prepare_db`: the migrations, then the reference data, the catalog and the demo data |
 | `dawalink_app` | `DATABASE_URL` | the API, the worker and the commands: every read and write of the app |
 | `dawalink_retention` | `DATABASE_RETENTION_URL` | the worker: the daily clean-up and the deletion of what has passed its retention time |
 
@@ -249,7 +251,7 @@ Every setting the code reads, by its environment-variable name (`backend/src/daw
 
 | Setting | What it is for | Default | Secret |
 |---|---|---|---|
-| `APP_ENV` | `local`, `test` or `aws`. With `aws`: the start-up checks below, CloudFront's visitor address believed, no interactive API docs | `local` (the backend image: `aws`; compose: `local`) | no |
+| `APP_ENV` | `local`, `test` or `aws`. With `aws`: the start-up checks below, CloudFront's visitor address believed. The interactive API docs are served only with `local` | `local` (the backend image: `aws`; compose: `local`) | no |
 | `APP_VERSION` | The version `/api/v1/health` shows; set as a build argument (§12) | `dev` | no |
 | `WEBSITE_URL` | The website's origin: the only site the API accepts browser calls from (CORS), and the address in email links. Must be a bare origin (`http://localhost:5173`), with no path | none: required | no |
 | `DEMO_MODE` | Allows the demo clock (R-DEMO), and makes `prepare_db` seed the demo data | `false` (compose and `.env.example`: `true`) | no |
@@ -272,7 +274,7 @@ Every setting the code reads, by its environment-variable name (`backend/src/daw
 | Setting | What it is for | Default | Secret |
 |---|---|---|---|
 | `LLM_PROVIDER` | `none` (the assistant is off; everything else works), `anthropic`, `openrouter` or `ollama` | `none` | no |
-| `LLM_MODEL` | The model. A Claude model is always named (`claude-haiku-5-5`, or `anthropic/claude-haiku-5.5` through OpenRouter); a model with no known price is refused at start, because the spend caps would count it as free. Empty with `ollama`: the local default | empty (`.env.example`: `claude-haiku-5-5`) | no |
+| `LLM_MODEL` | The model. A Claude model is always named (`claude-haiku-5-5`, or `anthropic/claude-haiku-5.5` through OpenRouter); a Claude model with no known price is refused at start, because the spend caps would count it as free (Ollama is not priced). Empty with `ollama`: the local default | empty (`.env.example`: `claude-haiku-5-5`) | no |
 | `LLM_EFFORT` | How hard a Claude model thinks: `low`, `medium` or `high` | `medium` | no |
 | `LLM_MONTHLY_BUDGET_USD` | The month's LLM budget in USD; a day may use 10% of it (N-46) | `20` | no |
 | `ANTHROPIC_API_KEY` | The key of Anthropic's API, with `LLM_PROVIDER=anthropic` | none | **yes** |
@@ -328,14 +330,14 @@ The worker also refuses an incomplete mail setting there (§9). In the design, s
 - **Without `SMTP_HOST`** (the tests, a worker run by hand), an email is only written to the log, and the worker logs `email_not_configured` when it starts. In-app notifications work either way.
 - **With `SMTP_USER`,** the worker asks for TLS (STARTTLS) and checks the server's certificate, then logs in. The password never appears in a log or an error; a refused login is logged as `email_login_refused`, with the host and the code.
 - An email is sent **at least once:** if the database fails just after the server accepted it, it goes again on the next pass. A failed email is retried, then marked DEAD with an alert (FX-7). An email queued for a client who deleted their account is dropped, never sent.
-- **In the designed deployment,** the worker sends through Amazon SES's SMTP interface (`email-smtp.eu-west-1.amazonaws.com`, port 587 or 2587), with SES's SMTP credentials, from one address verified in SES, in SES's sandbox (it then sends only to verified addresses). With `APP_ENV=aws` **the worker refuses to start without a complete mail setting:** `SMTP_HOST`, a port of 587 or 2587 (never 1025, 465 or 2465), `SMTP_USER` and `SMTP_PASSWORD`, STARTTLS not switched off, and an `EMAIL_FROM` with a real domain. An email only written to the log would be recorded as sent, and a new client would never get their link. Bounces are left to SES's suppression list; there is no bounce endpoint.
+- **In the designed deployment,** the worker sends through Amazon SES's SMTP interface (`email-smtp.eu-west-1.amazonaws.com`, port 587 or 2587), with SES's SMTP credentials, from one address verified in SES, in SES's sandbox (it then sends only to verified addresses). With `APP_ENV=aws` **the worker refuses to start without a complete mail setting:** `SMTP_HOST`, a port other than 1025, 465 or 2465 (use 587 or 2587), `SMTP_USER` and `SMTP_PASSWORD`, STARTTLS not switched off, and an `EMAIL_FROM` with a real domain. An email only written to the log would be recorded as sent, and a new client would never get their link. Bounces are left to SES's suppression list; there is no bounce endpoint.
 
 ---
 
 ## 13. Logs
 
 - **The API, the worker and the commands write JSON logs on standard output,** one object per line (`backend/src/dawalink/observability/logging.py`). Locally: `docker compose logs api worker`. In the design they go to CloudWatch Logs, one group per service, kept 30 days.
-- **No personal data is logged.** An error of the database or of a schema is logged by its kind and place, never with its message, because the message repeats the values. The one secret a log can hold is an admin's authenticator key, when `create_admin` runs with `--print-key-without-terminal`: that log is deleted right after.
+- **No personal data is logged.** An error of the database or of a schema is logged by its kind and place, never with its message, because the message repeats the values. The one secret a log can hold is an admin's authenticator key, when `create_admin` runs with `--print-key-without-terminal`: delete that log right after.
 - **Alerts** are the app's own (R-AL), shown on the admin console's Health page. Nothing is sent to an outside alerting service.
 - **Agent metrics:** every turn and tool call is recorded in `agent_runs` and `agent_tool_calls`, and in Langfuse when its keys are set.
 

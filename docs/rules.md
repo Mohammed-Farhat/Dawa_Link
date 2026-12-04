@@ -5,7 +5,7 @@ This page states every behavior of DawaLink as an exact, testable rule: the stat
 ## In short
 
 - **The source of truth** for the database ([database.md](database.md)), the API's guards and errors ([api.md](api.md)), the agent's tools ([agent.md](agent.md)), the tests and the Failure Matrix ([failure_matrix.md](failure_matrix.md)). When another page disagrees on a rule or a number, this page wins.
-- **All numbers live in §5.** In code they live in [`backend/src/dawalink/domain/numbers.py`](../backend/src/dawalink/domain/numbers.py), except the two that §5 says live elsewhere.
+- **All numbers live in §5.** In code nearly all of them live in [`backend/src/dawalink/domain/numbers.py`](../backend/src/dawalink/domain/numbers.py); §5 names the few that are kept beside the one module that uses them.
 - **Actors:** `CLIENT` · `PHARMACY` · `ADMIN` · `AGENT` (through its tools) · `SYSTEM` (the clock check and automatic rules).
 - **IDs:** `SM-` state machine · `R-` rule · `N-` number · `INV-` invariant · `R-D` design choice (§8). A gap in a numbering is deliberate: an ID is never reused.
 - **Notifications** are `CN-` (client) and `PN-` (pharmacy), defined in [user_flows.md](user_flows.md).
@@ -18,10 +18,10 @@ This page states every behavior of DawaLink as an exact, testable rule: the stat
 |---|---|
 | R-T1 | All business logic uses **Asia/Beirut** time (DST handled by the time-zone database). Timestamps are **stored in UTC**. |
 | R-T2 | **Opening hours:** a weekly schedule, 0–2 ranges per day `[open, close)`; `close` may be 24:00. They're used for: "open now" (early-release asks), the pickup deadline, and the Open/Closed badge. Closures, holidays and a vacation mode are not built. |
-| R-T3 | **Request hours (N-5):** sourcing requests and watches can only be **created** during request hours. Outside them the client sees: "DawaLink searches during the day. Please come back tomorrow from 08:00." Searching and reserving listed stock work at any time. |
+| R-T3 | **Request hours (N-5):** sourcing requests and watches can only be **created** during request hours. Outside them the client sees: "DawaLink starts new searches between 08:00 and 20:00. Please come back then." Searching and reserving listed stock work at any time. |
 | R-T4 | **Pickup day and deadline:** the client chooses the **pickup day** (R-F3): today, or one of the pharmacy's next open days within its **pickup time** setting (N-6). The **deadline** = the closing time on that day, and **never after the box's expiry date**. *Example:* reserved Mon 10:00, the client chooses tomorrow, the pharmacy is open Tue 08:00–21:00 → Tue 21:00. |
 | R-T5 | **A reservation's deadline never changes once set.** Editing the opening hours or the pickup time setting doesn't affect existing reservations. |
-| R-T6 | **Offers use real time** (N-12), and notifications are sent immediately. |
+| R-T6 | **Offers count elapsed time, not opening hours** (N-12; on the app clock, R-T11), and notifications are sent immediately. |
 | R-T7 | **Expiry dates:** month/year only (e.g. `11/26`) means the **last day of that month**. **Days to expiry** `d` = expiry date − today (Beirut), in whole days. |
 | R-T8 | **Search window (N-11):** the **first search runs immediately** when a request is created, so what's listed is reported and proposed within seconds. The window (`ends_at`) is how long DawaLink **keeps trying in the background for the items not yet found**: waiting for new stock and asking pharmacies. The client doesn't wait on the screen and can cancel at any time. The **window check** (N-24) runs once, shortly before the end. |
 | R-T9 | **Derive, don't store:** the eligibility zone and the policy price are **pure functions of `expiry_date` and today**, computed whenever they're read. |
@@ -51,7 +51,7 @@ This page states every behavior of DawaLink as an exact, testable rule: the stat
 
 ## 3. State machines
 
-Every transition below runs in **one database transaction**, with row locks on the rows it changes (lock order in [database.md](database.md) §6). Each one writes an **audit event** (actor, before, after, reason). The clock check re-checks the state before acting (a stale deadline does nothing). Every client-initiated creation carries an **idempotency key**, one per order.
+Every transition below runs in **one database transaction**, with row locks on the rows it changes (lock order in [database.md](database.md) §6). Each one writes an **audit event** (actor, before, after, reason); the email outbox's own states (SM-12) are not audited, and the asks withdrawn when an early-release request closes are covered by that request's one event. The clock check re-checks the state before acting (a stale deadline does nothing). Every client-initiated creation carries an **idempotency key**, one per order.
 
 ### SM-1 Pharmacy account
 
@@ -143,8 +143,8 @@ zone = NEAR_EXPIRY ∧ (control = LISTED ∨ (control = LIVE ∧ rule > 0 ∧ d 
 
 ### SM-4 Inventory upload
 
-`VALIDATED → APPLIED | DISCARDED`, plus `FAILED`.
-- **FAILED** covers: not a CSV file (an Excel workbook is refused with how to save it as CSV), > 5 MB, > 10,000 rows, missing template columns, formulas.
+`VALIDATED → APPLIED | DISCARDED`.
+- **A file that cannot be read is refused whole and nothing is stored** (`UPLOAD_FAILED`, or `FILE_TOO_LARGE` above 5 MB): not a CSV file (an Excel workbook is refused with how to save it as CSV), > 10,000 rows, missing template columns, formulas. The status `FAILED` exists in the table's list and is never written.
 - **Template columns:** `product` (name as in the MoPH list), `strength` (optional, helps matching), `code` (optional, the Ministry's code, R-U5), `batch`, `expiry`, `quantity`. A column is found by its header wherever it stands. Commas, semicolons or tabs; UTF-8 or the Windows code page.
 - **Expiry** as `YYYY-MM` or `YYYY-MM-DD`, or as a spreadsheet writes them (`2027/03/31`, `03/2027`, `Mar-27`, `Mar 2027`); a month alone is its last day (R-T7). A day and a month written as two numbers are read only when the file itself shows the order (R-U5).
 - **VALIDATED** shows the change summary (new, changed, set to 0, warnings, row errors).
@@ -209,12 +209,12 @@ stateDiagram-v2
 
 | ID | Rule |
 |---|---|
-| R-E1 | **Created by the AGENT only**, for a **claim** (a watch or a waiting request item; R-W3). Needs an ACTIVE client and an ACTIVE claim; the claim's own product, never another brand (R-C10); quantity = the claim's missing units. |
+| R-E1 | **Created by the AGENT only**, for a **claim** (a watch or a waiting request item; R-W3). Needs an ACTIVE client and an ACTIVE claim; the claim's own product, never another brand (R-C10); quantity = the claim's units left to find (its missing units less what its client can already reserve with a tap, R-PRI7). |
 | R-E2 | **Candidates:** inventory items that their pharmacy keeps off its listings: in the **EARLY_RELEASE** zone, **or in the NEAR_EXPIRY zone and held back by the pharmacy's own rule** (SM-3; never a box it paused); at APPROVED pharmacies that are **open now** (R-T2); the claim's own product (never another brand, R-C10); `qty_available ≥ 1`; **the box lasts the claim's days of use from a day the pharmacy accepts** (R-F1); within the claim's travel-time reach (N-23, R-RT3). |
 | R-E3 | **Anti-spam:** skip pharmacies that already got 10 asks today, or that declined the same product in the last 7 days. |
 | R-E4 | **Selection:** shortest travel time from the client first, then soonest expiry (less waste), then the fewest [Not available] marks in the last 30 days. **Top 3**, asked at once. |
 | R-E5 | **Client limits:** ≤ 5 OPEN early-release requests; the same product can't be asked again within 24 h after UNFULFILLED. |
-| R-E6 | **Pharmacy answer** within the answer time (N-13): **Accept** (qty ≤ min(missing units, private available); price ≤ public price, **typed by the pharmacy**; the screen suggests one, R-PR3) → O8. **Decline** (reason code). No answer in time → EXPIRED. **No penalties.** If the need was **already covered** when the pharmacy answers: "Thank you, this need was just met"; the ask → WITHDRAWN and nothing is locked. |
+| R-E6 | **Pharmacy answer** within the answer time (N-13): **Accept** (qty ≤ min(units left to find, private available); price ≤ public price, **typed by the pharmacy**; the screen suggests one, R-PR3) → O8. **Decline** (reason code). No answer in time → EXPIRED. **No penalties.** If the need was **already covered** when the pharmacy answers: "Thank you, this need was just met"; the ask → WITHDRAWN and nothing is locked. |
 | R-E7 | **Resolution:** the client accepts the offer → FULFILLED, and the other asks are withdrawn. All asks ended without an accepted offer → **UNFULFILLED** (a decision event if the claim's window is open). When the claim's window ends, open asks → WITHDRAWN. |
 | R-E8 | **Privacy:** the client and the agent only learn "asked N pharmacies" until one accepts. Pharmacies never see who the client is. |
 
@@ -363,7 +363,7 @@ DawaLink **doesn't ask when the client will have it**, and it doesn't change the
 | R-AG3 | **Informational events post a template card, with no LLM call:**<br>• reserved, picked up, expired or cancelled;<br>• a matching or early-release offer;<br>• an admin reply;<br>• request closed. |
 | R-AG4 | **Decision events run an agent turn:** R-RQ3 for requests; in chat, a reservation marked not available, and early release unfulfilled. The event is written as a **system message** in the conversation, and the conversation gets `pending_turn_at = now`; the clock check runs the turn. |
 | R-AG5 | **Event routing:**<br>• orders from the **search page** → notifications only, **never an agent turn** (this keeps the search-only baseline agent-free);<br>• assistant orders and agent-created watches → the client's active chat;<br>• request orders and claims → the request thread. |
-| R-AG6 | Write tools (`create_watch`, `request_early_release`, `open_claim`, `escalate`) take an **idempotency key**. A failed turn is retried whole. |
+| R-AG6 | Write tools (`create_watch`, `request_early_release`, `open_claim`, `escalate`) are **idempotent**: a turn that runs again finds the watch, the claim or the case it already made, and `request_early_release` carries an idempotency key. A failed turn is retried whole. |
 | R-AG7 | **Cards come only from tools.** Tools create **proposals**, stored server-side with their exact content, and return their IDs. The LLM chooses which proposal IDs to show; the server renders the cards. A tap sends the proposal ID, and the API checks that the card is the client's own and still valid, and **re-validates everything**. What the client sees is exactly what the button does. |
 | R-AG8 | **Text typed by pharmacies never reaches the LLM**, with one exception: the pharmacy's **name**, which an admin approves at registration and only an admin can change afterwards (SM-1; [threat_model.md](threat_model.md) TM-D2). Tools return codes, numbers, IDs and that name only (e.g. reason = `not_available`). |
 | R-AG9 | **The agent decides where the client should go** ([design_decisions.md](design_decisions.md) ADR-004):<br>• the tools return candidate pharmacies or plans with their facts (travel time by car and on foot, opening hours vs when the client can go, price, stock, expiry fit);<br>• the agent weighs them with what the client said;<br>• it **recommends one** pharmacy or plan with a one-sentence reason, and shows up to 2 alternatives (N-45).<br>The client still taps to reserve (R-RQ4).<br>**It asks once, then always searches.** Before its first search for a medicine, **one** message asks for what the client has not said: where they want the pharmacy (nearest to them, an area they name, or anywhere), for how many days they will take it, and when they can pick it up; it says that "I don't know" or "any" is a fine answer. Whatever comes back, the agent searches, and it never asks these a second time in a conversation. What the client wrote is never asked; a client who gave everything, or says "just find it", is searched for at once. An open or skipped answer is no preference: nearest to where they are; 1 day of use, with every box shown with its expiry and the latest expiry recommended (R-F2); every day the pharmacy allows. The agent says in one sentence what it took as given.<br>• **Never car or on foot:** by car is assumed and the walking time is shown too; a client who says they go on foot is planned on foot.<br>• **Never the box size:** every size of the name is shown, then narrowed when the client names one. A strength or a form that the name comes in several of is asked in that same message, never guessed, and is the one thing asked again if the answer leaves it out.<br>• **The day comes back only when it matters:** an option that lasts only from an earlier day says "pick it up by …" (R-F6).<br>• Where the client is, is asked in that message only when no location is known at all: it is the one answer the agent can't search without. **A profile's home district is a known location.**<br>• In a request's thread the agent asks nothing first: the request, and what the client told the agent in the chat before it, hold what it needs. |
@@ -416,7 +416,7 @@ DawaLink **doesn't ask when the client will have it**, and it doesn't change the
 
 ### R-AB Abuse flags (agent-related only, plus no-shows)
 - No-show pause (R-N1): a low flag, raised when the pause starts.
-- Guardrail triggers (injection or cross-user): low; **high at ≥ 3 in 24 h**.
+- Injection attempts (the input guard's flag): low; **high at ≥ 3 in 24 h**.
 - An admin dismisses a flag, records a warning, or suspends the account from it (a real suspension, SM-1 or SM-2). Each needs a reason.
 - A client's suspension closes every open flag about them as actioned ("suspend"), each audited. A client who deletes their account has their open flags dismissed, by nobody (R-AU10).
 - One open no-show flag per client; a later pause updates its count of missed trips (R-N1).
@@ -447,7 +447,7 @@ Every alert is a line on the admins' Health page (AS-10) for as long as it is tr
 | Audit log | 1 year |
 | LLM traces (Langfuse) | Langfuse's own retention (30 days on its free plan) |
 | Uploaded files | **Not stored** (processed and discarded) |
-| Client location | Rounded to ~100 m; deleted with its conversation, request or claim |
+| Client location | Rounded to ~100 m. On a conversation: deleted with the conversation. On a request or a claim (which are kept): erased 30 days after it closed |
 | A client's home place (profile) | Kept until the client removes it ([threat_model.md](threat_model.md) RR-21) |
 | A client's last searches | 30 days, 20 at most; deleted at once by [Clear] (N-53; threat_model.md RR-22) |
 | Travel-time cache | 24 h (N-43) |
@@ -459,7 +459,7 @@ In **demo mode only** (the `DEMO_MODE` setting, on in [`.env.example`](../.env.e
 
 ## 5. Numbers (source of truth)
 
-In code these values live in [`backend/src/dawalink/domain/numbers.py`](../backend/src/dawalink/domain/numbers.py), except N-58 and N-59, which say where they live.
+In code these values live in [`backend/src/dawalink/domain/numbers.py`](../backend/src/dawalink/domain/numbers.py), except those kept beside the one module that uses them: N-58 and N-59 (their rows say where), N-15 (`services/inventory.py`), the alert thresholds of N-21 (`services/health.py`), the contact-view limit of N-47 (`services/admin_clients.py`), the length of a name in N-53 (`services/search_history.py`) and the 30 days of R-N3 (`api/present.py`).
 
 | ID | Number | Value |
 |---|---|---|
@@ -468,11 +468,11 @@ In code these values live in [`backend/src/dawalink/domain/numbers.py`](../backe
 | N-4 | Discount tiers (system-wide, R-PR1) | 91–180 days 25% · 31–90 days 40% · 0–30 days 60% |
 | N-5 | **Request hours** (creating requests and watches, R-T3) | 08:00–20:00 Beirut time |
 | N-6 | **Pickup time** | Pharmacy setting: how far ahead a client may choose the pickup day: 1–3 open days, **default 1**. The deadline is the closing time on the chosen day, never after the box's expiry date (R-T4). |
-| N-8 | Pickup reminder | **Every 12 h after the reservation, and one 2 h before the deadline.** None in the first hour after reserving, and none within an hour of the last one. So a reservation made less than 3 h before the deadline gets none, and one for the same day gets the last one only. Only a reservation still waiting is reminded: never after a cancel, a pickup or "not available". The moments are one function ([`domain/reminders.py`](../backend/src/dawalink/domain/reminders.py)). |
+| N-8 | Pickup reminder | **Every 12 h after the reservation, and one 2 h before the deadline.** None in the first hour after reserving, and none within an hour of the last one. So a reservation made less than 3 h before the deadline gets none, and one whose deadline is less than 15 h away gets the last one only. Only a reservation still waiting is reminded: never after a cancel, a pickup or "not available". The moments are one function ([`domain/reminders.py`](../backend/src/dawalink/domain/reminders.py)). |
 | N-9 | No-shows | 2 in 30 days → 7-day pause (a missed pickup is a trip, R-N1) |
 | N-10 | Client limits | 5 open orders · 3 units per group · 2 requests × 5 items · 5 watches · 5 early-release requests (a claim's offers count once) |
 | N-11 | **Search window** (requests and watches) | **6 hours** |
-| N-12 | Offer and hold validity | 2 h, real time |
+| N-12 | Offer and hold validity | 2 h of elapsed time (not opening hours), on the app clock |
 | N-13 | Early release | 3 pharmacies open now · answer within 2 h · ≤ 10 asks per pharmacy per day · 7-day decline memory |
 | N-15 | Upload | CSV with the template columns (SM-4) · 5 MB · 10,000 rows |
 | N-16 | Stale-inventory reminder | 7 days without an upload or edit |
@@ -498,7 +498,7 @@ In code these values live in [`backend/src/dawalink/domain/numbers.py`](../backe
 | N-38 | Circuit breaker | 3 LLM failures in 5 min → degraded mode for 2 min |
 | N-39 | Agent follow-ups | one pending per request · 15–300 min ahead · inside the window · ≤ 4 per request (agent.md AG-D11) |
 | N-40 | Database timeouts | a statement 5 s · connecting, or waiting for a free connection, 2 s ([failure_matrix.md](failure_matrix.md) FM-D8, FX-12) |
-| N-41 | Outbound HTTP timeout (not the LLM: email, tracing, routing) | 10 s (failure_matrix.md FM-D8) |
+| N-41 | Outbound HTTP timeout (not the LLM and not routing: email, tracing) | 10 s (failure_matrix.md FM-D8) |
 | N-42 | Same-day pickup | "Today" is offered only if the pharmacy stays open at least 1 h more |
 | N-43 | Location and travel times | client location rounded to ~100 m (3 decimals); travel-time cache kept 24 h |
 | N-44 | Default days of use | 1 day (with the expiry warning, R-F2) |
@@ -508,7 +508,7 @@ In code these values live in [`backend/src/dawalink/domain/numbers.py`](../backe
 | N-48 | Plan search | a plan visits at most 4 pharmacies · the planner weighs at most 16 pharmacies, plus the cheapest one for each medicine: the 16 nearest **by road, by car** (when more pharmacies than that have a box, the road times from the client to all of them are asked for first; the straight-line estimate stands in only where the routing service gave nothing), so a medicine that only a far pharmacy has is still planned |
 | N-49 | Days the agent can name | today and the next 6 days (one of each weekday), given to the model with their dates and weekday names, so it never works out a date. A tool also accepts a date taken from a tool result. |
 | N-50 | Straight-line travel estimate (R-RT1), used when no road time is known | road distance = straight line × 1.4 · by car 30 km/h · on foot 4.5 km/h. Shown as "about N min". |
-| N-51 | Routing timeout inside an agent turn | 4 s per call to the routing service (one call by car, one on foot). Shorter than N-41, because a tool must stay quick and the straight-line estimate is ready if the service doesn't answer. |
+| N-51 | Routing timeout | 4 s per call to the routing service (one call by car, one on foot), on the search page and in an agent turn alike. Shorter than N-41, because a search and a tool must stay quick and the straight-line estimate is ready if the service doesn't answer. |
 | N-52 | Failed logins per network address | 30 in 15 minutes, on any accounts; then every login from that address is refused until the 15 minutes are over |
 | N-53 | A client's last searches | 8 shown · 20 kept per client · a name of 2 to 60 characters (letters, digits, spaces, `.`, `-`, `'`) that the catalog knows a medicine by · deleted after 30 days, or at once by [Clear] |
 | N-54 | A pharmacy's own listing rule | Its boxes are listed by themselves when they have **30, 60, 90 or 180 days** left or fewer, or **never** (0: it lists each box by hand). Default 180. Never past N-1 |
@@ -538,7 +538,7 @@ Each invariant below is named by at least one test under [`backend/tests/`](../b
 | INV-10 | No LLM prompt, response or trace contains the client's account name, email, phone or date of birth. |
 | INV-11 | **No agent tool creates, accepts or cancels an order, or creates or cancels a request.** Only client taps, pharmacy actions or SYSTEM rules do. |
 | INV-12 | A unit is held for at most one claim at a time. |
-| INV-13 | Every state change has exactly one audit event naming its actor. |
+| INV-13 | Every state change of SM-1 to SM-11 has an audit event naming its actor (the asks withdrawn when an early-release request closes share that request's event; the email outbox, SM-12, is not audited). |
 | INV-14 | Every timed open state has its deadline set: OFFERED → `offer_expires_at`; RESERVED → `deadline`; open requests and live claims → `ends_at`; ASKED → `respond_by`. |
 | INV-15 | A reservation's deadline never changes. |
 | INV-16 | A listing is visible if and only if the SM-3 predicate holds. The predicate has two places that must agree, the database's `visible_listings` function and [`domain/inventory.py`](../backend/src/dawalink/domain/inventory.py), and a test compares them on every edge. |

@@ -105,7 +105,7 @@ class CaseState(BaseModel):
 
 
 class CaseNotes(BaseModel):
-    """What the model may change in the case state (docs/07 §6.2)."""
+    """What the model may change in the case state (docs/agent.md §6.2)."""
 
     model_config = ConfigDict(extra="forbid")
 

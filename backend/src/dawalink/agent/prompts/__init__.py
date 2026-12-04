@@ -1,4 +1,4 @@
-"""The prompts, kept as versioned files (docs/07 §5, AG-D12).
+"""The prompts, kept as versioned files (docs/agent.md §5, AG-D12).
 
 The version is stored on every `agent_runs` row and in every trace. Changing a prompt
 means a new version, and an evaluation run that compares it with the previous one.

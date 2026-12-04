@@ -1,5 +1,5 @@
-# Local stand-in for the website's S3 bucket + CloudFront (docs/configuration.md §4.1).
-# Keep these headers the same as the CloudFront response headers policy.
+# Local stand-in for the designed S3 bucket + CloudFront of the website (docs/configuration.md
+# §4.1). Keep these headers the same as that design's CloudFront response headers policy.
 # (Strict-Transport-Security is left out here: the local site has no HTTPS.)
 server {
     listen 80;

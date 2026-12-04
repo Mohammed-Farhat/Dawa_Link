@@ -2,6 +2,8 @@
 
 Agentic Systems (503P / 798S) · Dr. Ammar Mohanna · Fall 2026 · Project Proposal · Path A: Application-Oriented
 
+> The original proposal, as approved before the design. What was built differs: see [docs/overview.md](docs/overview.md) and [docs/design_decisions.md](docs/design_decisions.md).
+
 ## Team Members
 
 - Mohammed Farhat

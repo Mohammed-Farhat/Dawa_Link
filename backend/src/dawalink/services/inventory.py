@@ -261,7 +261,7 @@ def _fail(reason: str) -> ServiceError:
 
 
 def _read_rows(content: bytes) -> list[dict[str, str]]:
-    """The file's rows as dictionaries, or a refusal of the whole file (SM-4: FAILED)."""
+    """The file's rows as dictionaries, or a refusal of the whole file (SM-4)."""
     if len(content) > MAX_FILE_BYTES:
         raise ServiceError(Code.FILE_TOO_LARGE, "The file is larger than 5 MB.")
     if b"\x00" in content or content.startswith(b"PK"):

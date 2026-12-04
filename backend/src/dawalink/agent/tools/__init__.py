@@ -25,7 +25,7 @@ MAX_CHIP_CHARS = 40
 
 
 class Reply(BaseModel):
-    """How every turn ends (docs/07 §4.5)."""
+    """How every turn ends (docs/agent.md §4.5)."""
 
     model_config = ConfigDict(extra="forbid")
 

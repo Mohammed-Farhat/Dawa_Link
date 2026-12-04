@@ -1,6 +1,7 @@
 """Numbers from docs/rules.md §5, by ID.
 
-This is their only home in code: everything else imports these names and never repeats a value.
+Nearly all of them live here; docs/rules.md §5 names the few kept beside the one module that
+uses them.
 """
 
 from datetime import time, timedelta
@@ -87,9 +88,9 @@ WORKER_STOP_WAIT_S = 100
 HEALTH_DB_WAIT_S = 1
 DB_STATEMENT_TIMEOUT_S = 5  # N-40
 DB_CONNECT_TIMEOUT_S = 2  # N-40
-HTTP_TIMEOUT_S = 10  # N-41: outbound calls that aren't the LLM (email, routing, tracing)
-# Inside an agent turn the routing service gets less: a tool must stay quick, and the
-# straight-line estimate is ready if it doesn't answer (docs/agent.md §8).
+HTTP_TIMEOUT_S = 10  # N-41: outbound calls that aren't the LLM or routing (email, tracing)
+# N-51: the routing service gets less, on the search page and in a turn alike: a search and a
+# tool must stay quick, and the straight-line estimate is ready if it doesn't answer.
 ROUTING_TIMEOUT_S = 4
 # docs/agent.md §8: after a failure the routing service isn't asked again for this long; the
 # straight-line estimate is used meanwhile, so a service that is down costs one wait.

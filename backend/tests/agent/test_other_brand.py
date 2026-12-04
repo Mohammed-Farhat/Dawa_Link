@@ -353,7 +353,7 @@ class TestNoReservationOfAnotherBrand:
         assert reserve_card(scene, box)["error_code"] == "ASK_PHARMACIST_FIRST"
 
     def test_what_code_can_not_know_in_a_chat(self, scene: Scene, clavox: uuid.UUID) -> None:
-        """A limit, written down on purpose (docs/agent.md §14.7).
+        """A limit, written down on purpose (docs/agent.md §14.6).
 
         The client asked for Augmentin in words. If the agent never searches Augmentin and
         goes straight to another brand's product, code has nothing that says so: the

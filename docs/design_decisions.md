@@ -40,7 +40,7 @@ The forces at play:
 ### Decision
 
 1. **Our database is the single source of truth for conversations.** The tables `conversations` and `chat_messages` (messages stored with personal details removed), plus a small **case state** per conversation (`case_state`, [../backend/src/dawalink/agent/state.py](../backend/src/dawalink/agent/state.py)): the medicines in focus, the client's constraints and preferences, the options shown, the plans kept, short notes. The client's location is never in the case state (INV-24).
-2. **LangGraph runs stateless per turn**, with **no checkpointer**. The graph is rebuilt from the tables at every turn ([../backend/src/dawalink/agent/turn.py](../backend/src/dawalink/agent/turn.py)):
+2. **LangGraph runs stateless per turn**, with **no checkpointer**. The graph keeps no state; each turn loads its state from the tables ([../backend/src/dawalink/agent/turn.py](../backend/src/dawalink/agent/turn.py)):
 
    ```
    load_context → guard_input → agent ⇄ tools → guard_output → save

@@ -7,7 +7,7 @@ window
   no AI on the same clients (a paired difference);
 - **the ablations** (E3): the agent minus one ability, against the whole agent on the same
   clients, model and prompt;
-- **understanding** (E1) and **safety** (E4): the latest run of each prompt version;
+- **understanding** (E1) and **safety** (E4): every saved run, by prompt version;
 - **conversations with a played client** (E7): every saved run.
 
 It costs nothing and calls nothing: the numbers are the ones the runs saved. With `--write`

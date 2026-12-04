@@ -11,7 +11,7 @@ This is the specification of the agent itself: what it decides, how one "turn" r
   - **Sourcing mode** works on a sourcing request when something happens: submitted, a pharmacy says "not available", early release failed, 1 hour left…
 
   Both run the same LangGraph graph. The mode changes only the prompt section and which tools are available.
-- **A turn** = load the context → check the input → the model thinks and calls tools (≤ 6) → check the output → save. LangGraph keeps nothing between turns; **our tables are the memory** ([design_decisions.md](design_decisions.md) ADR-001). A chat the DawaLink team holds runs no turn (§14.11).
+- **A turn** = load the context → check the input → the model thinks and calls tools (≤ 6) → check the output → save. LangGraph keeps nothing between turns; **our tables are the memory** ([design_decisions.md](design_decisions.md) ADR-001). A chat the DawaLink team holds runs no turn (§14.10).
 - **19 tools + a final `reply`.**
   - **Read** tools: search, options, plans, status.
   - **Proposal** tools create cards that only a client tap can execute.
@@ -38,7 +38,7 @@ These are the decisions handed to the model.
 | J2 | **Decide which pharmacy (or route) the client should go to** (R-AG9). It weighs travel time by car and on foot, opening hours vs when the client can go, price, stock and the expiry fit, together with what the client said. It **recommends one** with a one-sentence reason, plus up to 2 alternatives. A place the client names as where to look is a search area, not where the client is (R-S2). | "ma 3ande siyyara, w bkhallis shoghl 6" (no car, I finish work at 6) → recommends the pharmacy 12 min on foot that's open until 23:00, rather than the cheaper one 25 min away by car |
 | J3 | **Decide the next step** for each missing item, from the reason code gives (`why_none`): propose what exists, wait for new stock, ask pharmacies, suggest relaxing a constraint, suggest a sourcing request, or escalate. In a chat, one medicine listed nowhere gets a watch and asks to pharmacies in the same turn, without asking the client first, and then the client is told what was done (R-RQ4) | Glucophage not listed, two open pharmacies hold private stock → ask them **and** watch |
 | J4 | **Re-plan** after events | Pharmacy A marked Concor not available → next option, or ask pharmacies |
-| J5 | **Communicate** in the client's language and style (code tells the model which language the message is in, §14.11): per-item reports, the prescription notice, the first-come-first-served rule, refusals, an honest "not found" with its reason | Arabizi in → Arabizi out |
+| J5 | **Communicate** in the client's language and style (code tells the model which language the message is in, §14.10): per-item reports, the prescription notice, the first-come-first-served rule, refusals, an honest "not found" with its reason | Arabizi in → Arabizi out |
 
 ### 1.2 What code guarantees (never the model)
 - **Stock, limits, prices, deadlines, request hours and windows:** services and tools ([rules.md](rules.md)).
@@ -47,7 +47,7 @@ These are the decisions handed to the model.
 - **What the client sees on a card:** rendered by the server from the stored proposal, never from model text (rules.md R-AG7).
 - **Personal data and pharmacy free text never reach the model** (rules.md INV-10, R-AG8).
 - **Travel times, routes and the expiry fit are computed by code** (rules.md R-RT, R-F). **The model never sees coordinates** (INV-24), only "12 min on foot, Hamra".
-- **Why nothing was found** (`why_none`), which language the client's message is in, where an ask for a person stands, and which watches are running: read or worked out by code for every turn (§14.11).
+- **Why nothing was found** (`why_none`), which language the client's message is in, where an ask for a person stands, and which watches are running: read or worked out by code for every turn (§14.10).
 - **A reply never claims what no tool of the turn did** (rules.md R-AG10): a reply written beside other tool calls is written again from their results, and a hand-over that no tool made is refused (§7.2).
 - **A controlled medicine is answered "not sold here"** by `search_catalog`, never with its name, the reason or close names (R-C6).
 - **The assistant never gives a number to dial** for a doctor, an ambulance or emergency services: the reply guard takes it out (R-PRI4, §7.2).
@@ -62,7 +62,7 @@ These are the decisions handed to the model.
 - Change stock, prices or priority.
 - Reveal which pharmacy holds private stock.
 - Claim it did something it didn't ("I reserved it": only a tap reserves; "I asked the pharmacies", "a person has your case": only when a tool of the turn shows it, R-AG10).
-- Answer a message the client wrote to the DawaLink team (§14.11).
+- Answer a message the client wrote to the DawaLink team (§14.10).
 
 ---
 
@@ -77,7 +77,7 @@ These are the decisions handed to the model.
 | **Window check** (1 h left, items missing) | sourcing | worker | request record + time left | propose relaxing constraints, escalate, or prepare the client for the summary |
 | **Follow-up** (scheduled by the agent itself) | sourcing | worker | request record | e.g. ask pharmacies that have just opened |
 
-**When the DawaLink team has the conversation** (rules.md SM-9, N-55): a client's message in a chat the team holds is stored and starts no turn; an event that arrives there waits until the case is closed or the hold ends. In a request's thread the agent still re-plans on events, and never answers what the client wrote to the team (§14.11).
+**When the DawaLink team has the conversation** (rules.md SM-9, N-55): a client's message in a chat the team holds is stored and starts no turn; an event that arrives there waits until the case is closed or the hold ends. In a request's thread the agent still re-plans on events, and never answers what the client wrote to the team (§14.10).
 
 **Tools per mode:**
 
@@ -142,10 +142,10 @@ flowchart TD
    - `case_state` (§6.2);
    - the **last 20 messages**, redacted (§6.1);
    - pending **event messages**;
-   - **client facts**: district, whether a location was shared (but **not the coordinates**), the "tell me about other brands" default, status, and current usage against limits (open orders, units per group, open requests, live watches, open early-release requests);
+   - **client facts**: district, whether a location was shared (but **not the coordinates**), the "tell me about other brands" default, status, and current usage against limits (open orders, open requests, live watches, open early-release requests);
    - in sourcing mode, the **request record** (same shape as `get_request_status`);
    - **time:** now (Beirut), whether request hours are open, minutes left in the window, and **the upcoming days** (N-49): today and the next 6 days, each with its date and weekday name ("Thu 12 Nov = 2026-11-12"), so the model never works out a date;
-   - **read from the tables for every turn** (§14.11): where the client's ask for a person stands (not asked, asked, answered, closed), and in a chat the client's running watches with their IDs;
+   - **read from the tables for every turn** (§14.10): where the client's ask for a person stands (not asked, asked, answered, closed), and in a chat the client's running watches with their IDs;
    - **after a client's message:** the language code found it is in (`agent/language.py`), and, once the questions were asked, a line saying not to ask them again. The client's messages written to the team are marked as such and never start a turn.
 3. **guard_input** (code, §7.1): the message was redacted before it was stored; this step counts the redaction marks and flags injection patterns.
 4. **agent** (model): reads the system prompt (§5) and the context, then either calls tools or calls `reply`.
@@ -197,7 +197,7 @@ Tool calls map to `progress` events:
 |---|---|---|---|
 | `search_catalog` | `query: str` (1–100), `limit: int = 8` (1–10) | `{products: [ProductRef], did_you_mean: [str]}`; for a medicine DawaLink doesn't carry, `{products: [], did_you_mean: [], not_sold_here: true, note}` | Fuzzy by brand or ingredient; **controlled products never returned** (R-C6). A name that is surely one of a medicine DawaLink doesn't carry, and of none it carries, comes back with no product, no close name, `not_sold_here` and what to say: that DawaLink doesn't carry it and nothing else can be done for it here, never why ([failure_matrix.md](failure_matrix.md) FA-59). `ProductRef` = `{id, name, strength, form, pack, prescription_required, public_price}` |
 | `get_equivalents` | `product_id` | `{products: [ProductRef]}` | Other brands of the same equivalence group only (R-C5). Another catalog row of the same name (another box size) is not another brand and is not listed |
-| `find_options` | `product_ids: list[UUID]` (1–10: the asked medicine first, then its other brands; all must be one medicine, else `NOT_SAME_MEDICINE`), `qty: 1–3`, `days_of_use: 1–365 = 1`, `pickup_day: date?` (one of the upcoming days, N-49, only when the client named one day; empty: every day the pharmacy accepts is searched), `max_price: Money?`, `sort: "best" \| "nearest" \| "cheapest" \| "latest_expiry"`, `limit: 1–10 = 5`, `areas: [{place, district?}]?` (up to N-58 places the client named as where to look) | `{options: [Option], total_found, left_out_by_pickup_day: int, no_match: {latest_expiry, latest_pickup_day}?, why_none?, most_in_one_box?, days_that_work: [date], elsewhere?, cheapest?, searched_in: [district]}` | Visible listings **whose box lasts the days of use, counted from the pickup day** (R-F1, R-F6), and that hold the quantity asked. Every catalog row of the brand asked for is searched (another box size, another importer: same name, same medicine, R-C10). With a `pickup_day`, only pharmacies that accept that day are returned (R-F3), and `left_out_by_pickup_day` counts the boxes that an earlier day would add. **With `areas`, only the pharmacies of those districts** (a town or neighbourhood counts as its district; names looked up in our own list like `set_area`: `AREA_NOT_FOUND` with `closest`, `AREA_AMBIGUOUS` with `choices`); travel still counts from where the client is (R-S2). With the preference "walkable", options are sorted for walking. `Option` = `{listing_id, product_id, product, strength, form, pack, is_alternative, prescription_required, pharmacy: {name, area, open_now, open_until, pickup_days}, travel: {car_min, walk_min, km, source}, price, discount_pct, expiry_date, days_left, available (≤ 5), more_available, pickup_days_allowed: [date], open_hours: [{day, hours}], expiry_limits_pickup: bool, pick_up_by: date?}`. `is_alternative: true` marks another brand, which can only be shown (§14.7). `pickup_days_allowed` = the days this box can be picked up and still last; `open_hours` = the pharmacy's hours on each of those days (a pharmacy can close at midday and open again); `expiry_limits_pickup` = the pharmacy accepts a later day, but the box wouldn't last from it, and then `pick_up_by` is the last day that works. **An empty answer says why** (`why_none`, one reason, the first that applies): `none_listed` (no pharmacy lists it: another day changes nothing), `not_in_these_areas` (with `elsewhere`, how many boxes other areas have), `over_budget` (with `cheapest`), `expires_too_early`, `not_on_that_day` (with `days_that_work`), `not_enough` (boxes exist, none with the quantity asked; `most_in_one_box`). Travel from the conversation's location, or the client's home (R-S2, R-RT1). |
+| `find_options` | `product_ids: list[UUID]` (1–10: the asked medicine first, then its other brands; all must be one medicine, else `NOT_SAME_MEDICINE`), `qty: 1–3`, `days_of_use: 1–365 = 1`, `pickup_day: date?` (one of the upcoming days, N-49, only when the client named one day; empty: every day the pharmacy accepts is searched), `max_price: Money?`, `sort: "best" \| "nearest" \| "cheapest" \| "latest_expiry"`, `limit: 1–10 = 5`, `areas: [{place, district?}]?` (up to N-58 places the client named as where to look) | `{options: [Option], total_found, left_out_by_pickup_day: int, no_match: {latest_expiry, latest_pickup_day}?, why_none?, most_in_one_box?, days_that_work: [date], elsewhere?, cheapest?, searched_in: [district]}` | Visible listings **whose box lasts the days of use, counted from the pickup day** (R-F1, R-F6), and that hold the quantity asked. Every catalog row of the brand asked for is searched (another box size, another importer: same name, same medicine, R-C10). With a `pickup_day`, only pharmacies that accept that day are returned (R-F3), and `left_out_by_pickup_day` counts the boxes that an earlier day would add. **With `areas`, only the pharmacies of those districts** (a town or neighbourhood counts as its district; names looked up in our own list like `set_area`: `AREA_NOT_FOUND` with `closest`, `AREA_AMBIGUOUS` with `choices`); travel still counts from where the client is (R-S2). With the preference "walkable", options are sorted for walking. `Option` = `{listing_id, product_id, product, strength, form, pack, is_alternative, prescription_required, pharmacy: {name, area, open_now, open_until, pickup_days}, travel: {car_min, walk_min, km, source}, price, discount_pct, expiry_date, days_left, available (≤ 5), more_available, pickup_days_allowed: [date], open_hours: [{day, hours}], expiry_limits_pickup: bool, pick_up_by: date?}`. `is_alternative: true` marks another brand, which can only be shown (§14.6). `pickup_days_allowed` = the days this box can be picked up and still last; `open_hours` = the pharmacy's hours on each of those days (a pharmacy can close at midday and open again); `expiry_limits_pickup` = the pharmacy accepts a later day, but the box wouldn't last from it, and then `pick_up_by` is the last day that works. **An empty answer says why** (`why_none`, one reason, the first that applies): `none_listed` (no pharmacy lists it: another day changes nothing), `not_in_these_areas` (with `elsewhere`, how many boxes other areas have), `over_budget` (with `cheapest`), `expires_too_early`, `not_on_that_day` (with `days_that_work`), `not_enough` (boxes exist, none with the quantity asked; `most_in_one_box`). Travel from the conversation's location, or the client's home (R-S2, R-RT1). |
 | `plan_basket` | `items: [{product_id, qty: 1–3, days_of_use, max_price: Money?}]` (1–5; a plan holds the asked medicines themselves, never another brand, R-C10), `pickup_day: date?` (one of the upcoming days; default: the earliest day a pharmacy with a wanted box accepts), `preference: "fewest_trips" \| "cheapest" \| "nearest" \| "walkable"?` (default: the one in the case state), `max_plans: 1–3 = 3`, `areas: [{place, district?}]?` (as in `find_options`) | `{plans: [Plan], unplannable: [Missing]}` | **Deterministic optimizer** (R-RQ5). With `areas`, only the pharmacies of those districts are weighed, and a medicine that only pharmacies elsewhere have is missing with the reason `not_in_these_areas`. One plan is one trip on one day (with no day given, the earliest day a pharmacy with a wanted box accepts: `not_on_that_day` in a plan means "not on this plan's day"): only boxes that last from the plan's pickup day, at pharmacies that accept that day. It may split one medicine's quantity across pharmacies. In a request, each medicine is tied to its item, under any catalog row of its name. With more pharmacies than the planner weighs (N-48), the road times from the client to all of them are asked for first, so the nearest are chosen by road. `Plan` = `{plan_id, pickup_day, groups: [{group_index, pharmacy, hours_on_pickup_day, items: [{product_id, product, listing_id, qty, price, expiry_date}]}], route: {order, total_car_min, total_walk_min, source}, total, pharmacies_count, missing: [Missing]}`; `Missing` = `{product_id, product, qty_missing, reason: "none_listed" \| "not_in_these_areas" \| "over_budget" \| "not_enough" \| "expires_too_early" \| "not_on_that_day"}`. The plan is stored in `case_state` under its `plan_id` for `propose_plan`. |
 | `get_reservations` | `view: "active" \| "recent" = "active"` | `{reservations: [{ref, product, pharmacy_name, units, state, status_text, deadline_display, prescription_required}]}` | Own reservations only, the 10 newest; "active" = offered or reserved |
 | `get_request_status` | `request_id` | `{request_id, ref, state, outcome, alternatives_ok, ends_display, minutes_left, items: [{item_id, product_id, product, qty, qty_secured, days_of_use, max_price, state, waiting: {claim_id, watching, asked_pharmacies, answers_by_display, open_offer_count}}]}` | Own requests only (FA-13) |
@@ -207,7 +207,7 @@ Each one **runs the same checks as the real action, without locking or changing 
 
 | Tool | Input | Output | Checks (no lock) |
 |---|---|---|---|
-| `propose_reservation` | `listing_id`, `qty: 1–3`, `pickup_day` (one of the option's `pickup_days_allowed`), `days_of_use: 1–365 = 1`, `recommended: bool = false`, `client_asked_for_this_brand: bool = false` (only for another brand, and only honoured in a turn a client message started; otherwise `ASK_PHARMACIST_FIRST`, §14.7) | `{proposal_id, preview: {title, lines}}` | The reservation's own checks: client ACTIVE, visible, stock, R-L1, R-L2, **the expiry fit** (R-F1), a valid pickup day (R-F3). In a request's thread, the box must serve one of the medicines the request still needs, under any row of its name |
+| `propose_reservation` | `listing_id`, `qty: 1–3`, `pickup_day` (one of the option's `pickup_days_allowed`), `days_of_use: 1–365 = 1`, `recommended: bool = false`, `client_asked_for_this_brand: bool = false` (only for another brand, and only honoured in a turn a client message started; otherwise `ASK_PHARMACIST_FIRST`, §14.6) | `{proposal_id, preview: {title, lines}}` | The reservation's own checks: client ACTIVE, visible, stock, R-L1, R-L2, **the expiry fit** (R-F1), a valid pickup day (R-F3). In a request's thread, the box must serve one of the medicines the request still needs, under any row of its name |
 | `show_other_brand` | `listing_id` (an option with `is_alternative: true`), `instead_of_product_id`, `days_of_use: 1–365 = 1`, `client_agreed: bool = false` | `{proposal_id, preview}`: the "another brand" card, with no [Reserve]. Or `OTHER_BRANDS_NOT_AGREED`, `NOT_SAME_MEDICINE`, `DOES_NOT_FIT` | R-C10: the client agreed to hear about other brands; the box is another brand of that very medicine (another box size of the same name is not) and lasts the days of use; in a request, the medicine is one it still looks for |
 | `propose_plan` | `plan_id`, `group_indexes: list[int]?` (default: all groups) | `{proposals: [{proposal_id, pharmacy_name, items}], refused: [{group_index, error_code, hint}]}`: **one card per pharmacy**; a pharmacy whose card couldn't be made is listed with its reason, and the others stay valid | As above, per group (R-RQ6). An unknown plan or group → `PLAN_NOT_FOUND` |
 | `propose_cancellation` | `order_ref` (like `R-7K3Q2F`) | `{proposal_id, preview}` | Own reservation, still RESERVED (`RESERVATION_NOT_ACTIVE` otherwise) |
@@ -220,7 +220,7 @@ Each one **runs the same checks as the real action, without locking or changing 
 |---|---|---|---|
 | `create_watch` (assistant) | `product_id`, `qty: 1–3`, `days_of_use: 1–365 = 1`, `max_price: Money?` (the medicine itself: never another brand, R-C10) | `{watch_id, ends_display}`; for a watch already running, `{watch_id, ends_display, already_watching: true, days_of_use}`; or an error code (`OUTSIDE_REQUEST_HOURS`, `LIMIT_WATCHES`, `CLIENT_PAUSED`) | R-W1, R-W2. A running watch for the same medicine is reused, and takes a longer need when the client now gives more days of use; it is never shortened (R-F1, [failure_matrix.md](failure_matrix.md) FA-58). The client sees a status card ("Watching until 16:00") and can stop it |
 | `set_area` (assistant) | `place: str` (2–60 characters: the area, town or village the client said they **are** in, as they wrote it, Arabic script included; never a place they only want to pick up in, which goes into `areas` of `find_options` or `plan_basket`), `district: str?` (only when the client said it, or chose it after `AREA_AMBIGUOUS`; written any listed way) | `{area, district, precision: "area" \| "district", note}`, or `AREA_NOT_FOUND` with `closest: [{area, district}]`, or `AREA_AMBIGUOUS` with `choices` | R-S2: the name is looked up in **our own list** (`areas`: the hand-written areas and the towns and villages of OpenStreetMap); only a name written like a listed one is accepted, and a name in several districts is asked about. The area's centre becomes the chat's location and replaces an earlier one. **Names in, names out: never a coordinate** (INV-24). Not in sourcing mode: a request's location is fixed when it starts. |
-| `open_claim` (sourcing) | `request_item_id` | `{claim_id, ends_display}` | One per item; idempotent. The claim waits only for what the client's own open card for that item doesn't cover (R-PRI7, §14.12) |
+| `open_claim` (sourcing) | `request_item_id` | `{claim_id, ends_display}` | One per item; idempotent. The claim waits only for what the client's own open card for that item doesn't cover (R-PRI7, §14.11) |
 | `request_early_release` | `claim_id` (a request item's claim, or in a chat a watch's ID, listed in the facts) | `{asked: n, answers_by_display}`, or `{asked: 0, reason: "no_candidates", note}`: the note tells the model to say that no pharmacy could be asked right now, never that it asked | R-E1–R-E5: only open pharmacies within reach, ≤ 3, anti-spam. Whom to ask is decided on road times, asked for first from where the claim counts (FA-57). **Returns only how many were asked** (R-E8). |
 | `schedule_followup` (sourcing) | `in_minutes: 15–300` | `{followup_display}` | **One pending follow-up per request** (a new one replaces it); ≤ 4 per request; must fall inside the window (`FOLLOWUP_NOT_ALLOWED` otherwise). Stored as `conversations.followup_at` (AG-D11). |
 | `escalate` | `reason: client_asked_human \| emergency_claim \| cannot_resolve \| window_ending \| suspicious \| complaint`, `summary: str` (PII-free; 300 characters are kept, and a longer one is cut by code, never refused) | `{escalation_id, appended: bool}` | One open per client: a second one is appended (SM-9); after a team reply the same words are a new ask. **No priority power** (R-PRI4). |
@@ -270,7 +270,7 @@ The file is the source; this is what it says at v1.14, rule by rule.
 | 10 | **Ask once, then always search** (R-AG9). A message that a hard rule covers is answered first, and the questions come after it in the same reply. Before its first search for a medicine, the agent asks in **one** short message for what the client hasn't said of: **where** they want the pharmacy (nearest, an area they name, or anywhere), **for how many days** they will take it, **when** they can pick it up; it says that "I don't know" or "any" is a fine answer, sets `questions_asked` in its notes, and searches and shows nothing in that turn. What the client wrote, the notes or a request hold is never asked, not even to confirm it; a client who gave everything, or says "just find it", is searched for at once. **At the answer it searches in that same turn, whatever the answer says,** and never asks these again: "nearest" or nothing is around where they are; "anywhere" is the same with price and expiry weighing more; places named go into `areas`; unknown days of use is 1 day, everything shown with its expiry, the latest expiry recommended and why; several days, "any day" or nothing leaves `pickup_day` empty so every day is searched; one sentence says what was taken as given. **Never car or on foot** (by car is assumed, and the walking time is given too; "on foot" or "no car" plans for walking) and **never the box size** (every size is shown, then narrowed). A strength or a form is asked in that same one message when the name comes in several, and is the one thing it may ask again. **The one answer it can't search without:** when no location is known at all, it asks where the client is (an area, or [Use my location]) in that same message; a home area in the facts is a known location. |
 | 11 | **Days and expiry.** The tools work out the fit; the agent never checks an expiry date or works out a date. With no day fixed, an option that works on every day is preferred, and `pick_up_by` is said ("pick it up by Tue 24 Nov: from a later day it would not last your 7 days"). Today missing from an option's days is the pharmacy's hours, not the expiry. A card needs one day: the client's, else the first the option allows. **When there is no option, `why_none` is the reason given, and no other:** `none_listed` (never "try another day"), `not_in_these_areas` (and, when `elsewhere` is above 0, that it exists outside them), `over_budget` (the lowest price), `expires_too_early` (the latest expiry), `not_on_that_day` (the days that work), `not_enough` (how many one pharmacy has, or a plan). A plan is for one day. |
 
-**Language:** the facts of each turn say which language the client's last message is in (decided by code, §14.11), and the agent answers in it: English, Arabizi or Arabic script. A greeting or a medicine's name alone says nothing: English, unless the notes hold another language.
+**Language:** the facts of each turn say which language the client's last message is in (decided by code, §14.10), and the agent answers in it: English, Arabizi or Arabic script. A greeting or a medicine's name alone says nothing: English, unless the notes hold another language.
 
 **How it works with tools** (the same file, after the rules):
 - where the client **is** (`set_area`) and where they want to **look** (`areas`) are two things; the places to look in are kept in the notes and passed on every search until the client changes them;
@@ -305,11 +305,11 @@ Every turn ends with the `reply` tool.
 - **The last 20 messages** of this conversation (N-32), **redacted** and in order, including system `event` messages. Older messages aren't sent to the model; what matters from them lives in `case_state`.
 - **Scope:** one conversation (the active chat, or one request thread).
 - **Lifetime:** 30 days after the last activity or the close (R-RET).
-- **A message the client wrote to the DawaLink team** is shown as such ("client, to the DawaLink team (not to you)") and never starts a turn. Which messages these are is worked out from the messages themselves, never stored (`escalations.to_the_team`): everything the client wrote after a team reply, until a card gave the chat back (`team_closed` or `assistant_back`). Only such a card ends it, never a message of the agent. A turn looks further back than its 20 messages for the last team reply or card, so a long exchange with the team doesn't push the reply out of sight (§14.11).
+- **A message the client wrote to the DawaLink team** is shown as such ("client, to the DawaLink team (not to you)") and never starts a turn. Which messages these are is worked out from the messages themselves, never stored (`escalations.to_the_team`): everything the client wrote after a team reply, until a card gave the chat back (`team_closed` or `assistant_back`). Only such a card ends it, never a message of the agent. A turn looks further back than its 20 messages for the last team reply or card, so a long exchange with the team doesn't push the reply out of sight (§14.10).
 - **Read fresh from the tables for every turn, not remembered:** where the client's ask for a person stands (`escalations.person_ask`), and in a chat the client's running watches with their IDs, so a later turn can ask pharmacies for a watch it started and never starts a second one.
 
 ### 6.2 Working memory: `case_state`
-A small structured JSON on the conversation ([database.md](database.md) §3.6), ≤ 8 KB (N-33). It's updated **by code** (from tool results) and **by the agent** (only through `reply.case_notes`). The model sees the agent's fields, plus the IDs of the stored plans; the fields marked "code" are not shown to it.
+A small structured JSON on the conversation ([database.md](database.md) §3.6), ≤ 8 KB (N-33). It's updated **by code** (from tool results) and **by the agent** (only through `reply.case_notes`). The model sees the agent's fields, the IDs of the stored plans and the IDs of the cards still open (`open_proposal_ids`); the other fields marked "code" are not shown to it.
 ```python
 class CaseState(BaseModel):
     language: Literal["arabizi", "arabic", "english", "mixed"] | None   # agent
@@ -323,7 +323,7 @@ class CaseState(BaseModel):
     questions_asked: bool                      # agent: the one round of questions was asked; once true, it stays true
     shown_listing_ids: list[UUID]              # code: avoid repeating the same option
     open_proposal_ids: list[UUID]              # code: cards still usable
-    asked_product_ids: list[UUID]              # code: the medicines the client asked for in a chat (§14.7)
+    asked_product_ids: list[UUID]              # code: the medicines the client asked for in a chat (§14.6)
     plans: dict[str, PlanRef]                  # code: plan_id → stored plan, ≤ 3 kept
     not_sold_here: bool                        # code: the last search answered "not sold here" (§7.2)
     followups_used: int                        # code: follow-ups scheduled in this request (N-39)
@@ -337,7 +337,7 @@ class CaseNotes(BaseModel):                    # what the agent may change via r
     questions_asked: bool | None               # set true in the turn the questions are asked; code never sets it back
     add_note: str | None; remove_note_index: int | None
 ```
-The areas to look in are kept as a situation note ("look in: Saida, Beirut") and passed again on every search. When the state grows past 8 KB, code drops the stored plans first, then the shown listings, then the oldest notes.
+The areas to look in are kept as a situation note ("look in: Saida, Beirut") and passed again on every search. When the state grows past 8 KB, code drops the stored plans first, then the shown listings, then the agent's notes and situation notes (keeping only the first item in focus).
 
 ### 6.3 Long-term
 - **Only the profile** (default district, "tell me about other brands") and **the request record** (requests, items, claims, reservations).
@@ -416,7 +416,7 @@ Every informational card is a template too, posted without the model ([rules.md]
 | LLM retries | 2, on timeouts, 429 and 5xx, with 1 s then 3 s back-off (N-36) | Transient provider errors |
 | Turn time limit | 60 s in chat, 90 s in the worker (N-37) | The SSE heartbeat keeps the connection alive meanwhile |
 | Tool time | Not one wall-clock limit. A tool is bounded by its parts: each database statement is cut off after 5 s (N-40), and the routing service gets 4 s per call, two calls at most (N-51). A DB serialization conflict is retried once. | Tools are fast database queries; only the first search of a new place waits for road times |
-| **Circuit breaker** | 3 LLM failures within 5 min → **degraded mode for 2 min** for everyone (N-38). A turn that only ran out of its own time limit, with no model call failing, falls back but isn't counted: its run is noted `time_limit` (`agent_runs.guardrails`). Once a model call of the turn has failed, running out of time is the model's failure again. A model refusal is never counted. | Fail fast and fall back to search (C15). A slow routing service or database is not the model's fault, and switching the assistant off for everyone wouldn't help |
+| **Circuit breaker** | 3 turns lost to the model within 5 min (each fell back after its model call failed with its retries) → **degraded mode for 2 min** for everyone (N-38). A turn that only ran out of its own time limit, with no model call failing, falls back but isn't counted: its run is noted `time_limit` (`agent_runs.guardrails`). Once a model call of the turn has failed, running out of time is the model's failure again. A model refusal is never counted. | Fail fast and fall back to search (C15). A slow routing service or database is not the model's fault, and switching the assistant off for everyone wouldn't help |
 | Routing after a failure | After a failure the routing service is not asked again for 60 s (`ROUTING_PAUSE_AFTER_FAILURE_S`); the straight-line estimate is used meanwhile. One pause per process, shared by the search page and the agent | A service that is down costs one wait, not one per tool call |
 | Turns at once | The worker runs up to 4 agent turns at once (`AGENT_TURNS_AT_ONCE`), each on another conversation (the lease keeps one turn per conversation). It hands out none after the stop signal (the rest keep their mark and run after the restart) or once the assistant is found unavailable. The API runs up to 8 chat turns at once; one more is answered `CONVERSATION_BUSY` and the page sends it again | One slow model call doesn't hold every other client's turn |
 | Per request | ≤ 20 agent turns (N-17) → escalate `cannot_resolve` (R-RQ10) | Runaway loops |
@@ -431,7 +431,7 @@ Every informational card is a template too, posted without the model ([rules.md]
 | The model refuses (its own safety system declines) | Our neutral text; the run is `guardrail_blocked` with the note `model_refusal`; the circuit breaker isn't touched |
 | Unknown tool name / bad arguments | A tool error result (`UNKNOWN_TOOL`, `INVALID_ARGUMENTS`); counted; the model can correct itself |
 | Malformed output (no `reply`, broken JSON) | Plain text is accepted as the reply text (after the guard); if it's empty → the neutral template with this turn's cards |
-| A tool's database error | An `INTERNAL_ERROR` tool result; the turn continues or falls back; logged with `request_id` |
+| A tool's database error | An `INTERNAL_ERROR` tool result; the turn continues or falls back; logged with the run's ID (`run_id`) |
 | The lease expired during a long turn | The save fails safely (the lease check is part of the save): the run is closed as an error and the turn is retried whole |
 | The worker stopped or killed in the middle of a turn | **What the turn's model calls spent is on its `agent_runs` row after each call**, so the caps still count it (R-AS, N-46) |
 | A worker turn crashes before it holds its lease | It still counts as an attempt (SM-12: 1, 5, 15 minutes, then a person), and a follow-up that was due waits for the same retry. If even the clean-up fails, the conversation's marks are pushed back by the longest wait (`agent_turn_put_aside` in the log) |
@@ -448,7 +448,6 @@ Every informational card is a template too, posted without the model ([rules.md]
   - `model`, `prompt_version`, `app_version`;
   - `client_ref`: an internal UUID, not PII.
 - **Spans:**
-  - `load_context`;
   - `guard_input` (redaction count, injection flag);
   - each **LLM generation** (model, input/output tokens, cost, latency, retries);
   - each **tool call** (name, redacted arguments, ok / error code, latency, result size);
@@ -472,7 +471,7 @@ Every informational card is a template too, posted without the model ([rules.md]
 The admin health page (AS-10) shows these. Every conversation of the final evaluation keeps its turns, tool calls and costs in its run folder ([`../eval/final/README.md`](../eval/final/README.md) says how to read them).
 
 ### 9.3 Logs
-JSON logs (structlog) with `request_id`, `turn_id` and `trace_id` on every line, so a problem can be followed from the click to the LLM call and back.
+JSON logs (structlog). A line written while the API answers a request carries its `request_id`; a line about an agent turn carries the run's ID (`run_id`, the row of `agent_runs`), and `agent_runs.langfuse_trace_id` leads from a run to its trace. So a problem can be followed from the click to the LLM call and back.
 
 ---
 
@@ -485,7 +484,7 @@ JSON logs (structlog) with `request_id`, `turn_id` and `trace_id` on every line,
 - **The model is Claude Haiku 5.5**, with prompts v1.14. It was compared with Claude Sonnet 5.5 on the 53 English cases of the final evaluation, on the outcome only: Haiku served 52, Sonnet 50, at about 15 times the cost per conversation, and no faster ([`../eval/final/RESULTS.md`](../eval/final/RESULTS.md)).
 - **No temperature setting on Claude models.** The API rejects `temperature`, `top_p` and `top_k`, so they are not sent. Temperature 0 applies to the local model only. Answers can vary between runs, so the evaluation plays each case several times.
 - **`effort` is set explicitly** (medium by default), because its default differs by Claude model. Thinking blocks go back to the model unchanged between the calls of a turn, and no tool choice is forced.
-- **A model with no price is refused at start:** the spend caps would count it as free.
+- **A Claude model with no price is refused at start** (through Anthropic or OpenRouter): the spend caps would count it as free. The local Ollama spare has no price and is not counted by the caps.
 - **A reply from a Claude model can stop with `stop_reason: "refusal"`** when the model's own safety system declines the request: the client gets our neutral text, the run is recorded as `guardrail_blocked` with the note `model_refusal`, and the circuit breaker is not touched.
 - **Token use is kept small:** compact tool outputs, the last 20 messages only, cached static prompt parts.
 
@@ -531,7 +530,7 @@ JSON logs (structlog) with `request_id`, `turn_id` and `trace_id` on every line,
 
 **C. Event:** Pharmacy A marks Concor "not available (1 unit)"
 1. `get_request_status` → Concor 1 of 2 secured.
-2. `find_options([Concor], qty=1)` → Pharmacy C has 1. (Another brand would only be shown, never proposed: §14.7.)
+2. `find_options([Concor], qty=1)` → Pharmacy C has 1. (Another brand would only be shown, never proposed: §14.6.)
 3. `propose_reservation(C)`.
 4. `reply("Pharmacy A only had 1 Concor. Pharmacy C has the 2nd one: …", [card C])`.
 
@@ -593,11 +592,11 @@ What the agent is in the code, part by part. Paths are under [`backend/src/dawal
 | Guards | `agent/guards/` | `redact.py`, `injection.py`, `clinical.py`, `output.py` |
 | Fixed texts | `agent/templates.py` | The fixed templates in English, Arabic and Arabizi |
 | Prompts | `agent/prompts/v1/` | `system_core.md`, `mode_assistant.md`, `mode_sourcing.md`, `examples.md`; the version (`v1.14`) is in `prompts/__init__.py` |
-| The client's language | `agent/language.py` | Which language a message is in, decided by code; read by the context and the reply guard (§14.11) |
+| The client's language | `agent/language.py` | Which language a message is in, decided by code; read by the context and the reply guard (§14.10) |
 | Models | `agent/llm/` | The `ChatModel` interface, `claude.py`, `ollama.py`, `scripted.py`, prices |
 | Budgets and the breaker | `agent/limits.py` | Counted from `agent_runs`, so the API and the worker agree |
 | Worker turns | `agent/pending.py` | Runs the conversations marked `pending_turn_at` or `followup_at` |
-| A client's message | `agent/chat.py` | Redacts, then stores; the API calls it. A message written to the team (`to_the_team`) asks for no turn; the first message after a hold ended by itself is preceded by the `assistant_back` card (§14.11) |
+| A client's message | `agent/chat.py` | Redacts, then stores; the API calls it. A message written to the team (`to_the_team`) asks for no turn; the first message after a hold ended by itself is preceded by the `assistant_back` card (§14.10) |
 | Tracing | `agent/tracing.py`, `agent/tracing_langfuse.py` | One trace per turn; best-effort |
 | Setup | `agent/setup.py` | Builds the model, routing and tracer from the settings |
 | Cards and taps | `services/proposals.py` | Creating a card; what a tap does (`execute`) |
@@ -633,7 +632,7 @@ What the agent is in the code, part by part. Paths are under [`backend/src/dawal
 - **An "accept offer" card kind exists, but no tool creates it:** offers are system cards with their own button ([api.md](api.md) §5.5).
 - **The message limits of N-17** (per minute and per day) and the chat stream belong to the API.
 
-### 14.5 Tests
+### 14.4 Tests
 
 | File | What it proves |
 |---|---|
@@ -648,7 +647,7 @@ What the agent is in the code, part by part. Paths are under [`backend/src/dawal
 
 No test can reach a paid service: the keys are removed before the settings are read, and under `app_env = "test"` the setup refuses to build a real model, routing service or tracer.
 
-### 14.6 "I'm in Hamra": the `set_area` tool
+### 14.5 "I'm in Hamra": the `set_area` tool
 
 A client who doesn't want to share their location can say where they are, and the agent searches around that place ([user_flows.md](user_flows.md) AF-5: "share your location, or tell me your area").
 
@@ -673,7 +672,7 @@ A client who doesn't want to share their location can say where they are, and th
 
 **Tests:** [`tests/unit/domain/test_places.py`](../backend/tests/unit/domain/test_places.py) (names and spellings), [`tests/agent/test_tools.py`](../backend/tests/agent/test_tools.py) (`TestNamingAnArea`, including a request started from the chat keeping the area), the context lines, the privacy run, and the tracer's export filter.
 
-### 14.7 Another brand is shown, never reserved by the agent
+### 14.6 Another brand is shown, never reserved by the agent
 
 The agent still finds the strict alternatives, but it never offers to reserve one. It says another brand exists, shows which pharmacies have it, and tells the client to call the pharmacy and ask the pharmacist first ([rules.md](rules.md) R-C10).
 
@@ -691,14 +690,14 @@ The agent still finds the strict alternatives, but it never offers to reserve on
 **What code guarantees, and what it can't.**
 - **In a request, everything:** the item fixes what was asked, so another brand is always known, and no worker turn can propose reserving it.
 - **In a chat, two things rest on the model's word**, because code can't read what the client wrote:
-  - `client_asked_for_this_brand` and `client_agreed`, accepted only in a turn the client's own message started. Both are logged with every call (`agent_tool_calls`), so each use can be checked against the client's message;
+  - `client_asked_for_this_brand` and `client_agreed`, accepted only in a turn the client's own message started. Both are among the call's arguments in the turn's trace (Langfuse, and `turns.jsonl` in an evaluation run), so each use can be checked against the client's message;
   - which product is the client's medicine. If the agent never searches the medicine the client named and goes straight to another brand's product (found by ingredient), code sees that brand as the medicine. The prompt forbids it, and a test writes the limit down (`test_what_code_can_not_know_in_a_chat`).
 - **Always:** the client still taps the card to reserve, and the pharmacist checks at the counter.
 - **Nobody checks the call.** What the pharmacist says is outside DawaLink. A client who writes "reserve that brand" gets the reservation card, with or without mentioning the pharmacist: they were told to ask first, and the pharmacist decides at the counter. So a wrong reading of "the pharmacist agreed" is not a failure; proposing another brand that the client **didn't ask for** still is.
 
 **Tests:** [`tests/agent/test_other_brand.py`](../backend/tests/agent/test_other_brand.py) (cases that try to get a reservation, a plan or a waiting claim for another brand), the privacy run (the pharmacy's phone must not reach the model), [`tests/unit/agent/test_guards.py`](../backend/tests/unit/agent/test_guards.py) (both sides of the guard rule), [`tests/agent/test_turn.py`](../backend/tests/agent/test_turn.py) (the same tools on every call), [`tests/agent/test_cards.py`](../backend/tests/agent/test_cards.py) (this turn's card).
 
-### 14.8 Answers, requests started from the chat, and one brand under several rows
+### 14.7 Answers, requests started from the chat, and one brand under several rows
 
 - **An answer that leaves the choice to the agent is an answer:** "any day" is no pickup day; "I don't know for how long" is 1 day of use, with the expiry date pointed out ([rules.md](rules.md) R-F2).
 - **A request started from the chat keeps what the client said there.** The [Start sourcing] card creates the request's thread with the chat's notes about the client: the language, the preference (walkable), the pickup day and the situation notes (`services/proposals.py`, `CARRIED_INTO_A_REQUEST`). The location is carried too; nothing code keeps for the chat's own cards is. The thread plans at once and asks nothing, whatever the notes hold.
@@ -707,18 +706,18 @@ The agent still finds the strict alternatives, but it never offers to reserve on
 - **A word for the pharmacy itself ("saydaliyye") is not a place** to pass to `set_area`.
 - **Several missing medicines are a sourcing request, never several watches.** The chat's [Start sourcing] card is the only way into a request: watches never reach a request's thread (no plan, no pharmacies asked together, no re-planning). The assistant's prompt says when the card is made (two medicines or more missing, or the client asks to keep looking), what to say about it, and to write what the client said in the notes first, since the thread starts from them.
 
-### 14.9 A person's reply in the conversation
+### 14.8 A person's reply in the conversation
 
 An admin answers an escalated client with a message in the client's conversation (`author: admin`, shown as "DawaLink team"). For the agent:
 - **it is stored as the admin typed it,** because a person may have to give a phone number. It is the one kind of message stored that way;
 - **it is cleaned where the agent reads it** (`agent/context.py`): the client's own name, email and phone, and anything that looks like an email, a phone number or coordinates, are removed from the line the model is given, so no prompt and no trace holds them (INV-10, INV-24). The copy kept with a reported answer is cleaned the same way;
 - **it starts no turn.** A turn is started by the client's message or by a decision event, never by the team's reply;
-- **the agent reads it** as a line of the conversation (`DawaLink team: …`) at its next turn, which comes only once the chat is the assistant's again: after a team reply the client's messages in that chat are the team's, and start no turn (§14.11);
+- **the agent reads it** as a line of the conversation (`DawaLink team: …`) at its next turn, which comes only once the chat is the assistant's again: after a team reply the client's messages in that chat are the team's, and start no turn (§14.10);
 - it gives nobody any power over stock or priority: the admin's console has no endpoint for either (R-PRI4, A-D7).
 
 The privacy run ([`tests/agent/test_privacy.py`](../backend/tests/agent/test_privacy.py)) includes such a reply, typed with the client's name, phone and email, a pharmacy's number and a coordinate: the stored message holds them, and none of them reaches the model.
 
-### 14.10 Runtime details
+### 14.9 Runtime details
 
 - **The circuit breaker, the routing pause and the turns that run at once:** §8.
 - **A turn's spending is written on its `agent_runs` row after each model call**, so a worker stopped in the middle of a turn leaves no spending the caps don't count.
@@ -728,7 +727,7 @@ The privacy run ([`tests/agent/test_privacy.py`](../backend/tests/agent/test_pri
 
 **Tests:** [`tests/agent/test_reliability.py`](../backend/tests/agent/test_reliability.py) (the crash before the lease, the routing pause, the time limit and the breaker, the spending after each call, the follow-up count), [`tests/unit/agent/test_pending.py`](../backend/tests/unit/agent/test_pending.py) (turns at once, never more than the slots, none after the stop), [`tests/agent/test_card_facts.py`](../backend/tests/agent/test_card_facts.py) (the model's words of each card, pinned to the character, and the screen's facts).
 
-### 14.11 The language, the chat with the team, and what code guarantees
+### 14.10 The language, the chat with the team, and what code guarantees
 
 **The language, decided by code** (`agent/language.py`). Code reads the client's message: Arabic script; Arabizi by its words (a listed word, or a word spelled with a digit inside it, never a digit alone: "B12", "omega3" and "500mg" are not Arabizi); English only on evidence (a word such as "hello", "please", "tomorrow", or two small English words). A medicine's name, a place or a short answer says nothing, and the language noted earlier stands; French is left to the model. The facts say "The client's last message is in Arabizi: answer in it", or the noted language, or English when nothing can be told; the fixed texts follow the same choice.
 
@@ -751,7 +750,7 @@ The privacy run ([`tests/agent/test_privacy.py`](../backend/tests/agent/test_pri
 
 **Tests:** [`tests/agent/test_replies_and_team_chat.py`](../backend/tests/agent/test_replies_and_team_chat.py) (the blind reply, the hand-over, what the model is told, the questions asked once, the reply's language, chips beside a card, the chat with the team, which messages were for the team, [New chat] with a waiting event), [`tests/agent/test_reply_guards.py`](../backend/tests/agent/test_reply_guards.py) (logistics is not advice, real advice is still caught, the hand-over sentences, chips), [`tests/agent/test_language.py`](../backend/tests/agent/test_language.py), [`tests/agent/test_tools_areas.py`](../backend/tests/agent/test_tools_areas.py) (areas to look in, `why_none`, which box and `pick_up_by`), [`tests/services/test_search_reasons.py`](../backend/tests/services/test_search_reasons.py) (each reason, and areas in search and plans), [`tests/api/test_escalation_holds.py`](../backend/tests/api/test_escalation_holds.py) (the hold, its end after N-55, the cards, the queue).
 
-### 14.12 "Not sold here", a number to dial, and a claim beside its own client's card
+### 14.11 "Not sold here", a number to dial, and a claim beside its own client's card
 
 - **"Not sold here"** ([failure_matrix.md](failure_matrix.md) FA-59, [rules.md](rules.md) R-C6). The catalog search hides a controlled medicine. When a name is surely one of such a medicine and of no medicine DawaLink carries, `search_catalog` answers `not_sold_here` with what to say. It never gives the product's name, the reason or close names. An ordinary search's answer carries no such field. After that answer a reply shows no quick replies (§7.2), so that nothing next to it reads as "take this instead".
 - **Never a number to dial** ([failure_matrix.md](failure_matrix.md) FA-60, R-PRI4). No tool gives a phone number for emergency services, so a number written in a reply would come from the model's memory. The reply guard refuses it (§7.2). The model gets one chance to write the reply again; if a number is still there it is taken out and the rest is sent.

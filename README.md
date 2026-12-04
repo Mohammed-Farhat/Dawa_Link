@@ -211,7 +211,7 @@ At the root: `docker-compose.yml` (the local stack), `setup_env.py` and `.env.ex
 - **The code and the documents:** written with an AI coding assistant (Claude Code). The
   repository owner decides what the product does and checks every change before
   committing it.
-- **The evaluation:** a second model plays the client and a third judges; two people rate
+- **The evaluation:** a second session of the same model plays the client and another model (Claude Sonnet 5.5) judges; two people rate
   a sample of 29 conversations, and their agreement with each other and with the judge is in the report. The [technical report](docs/report/technical_report.md) says what that leaves
   open.
 
