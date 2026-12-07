@@ -1,0 +1,14 @@
+{
+  "mode": "free",
+  "paid_calls": 0,
+  "passed": 0,
+  "total": 24,
+  "validation": {
+    "scenarios": 24,
+    "attempts": 36,
+    "pharmacies": 18,
+    "fictional_households": 12,
+    "balance": true,
+    "question_handling": true
+  }
+}

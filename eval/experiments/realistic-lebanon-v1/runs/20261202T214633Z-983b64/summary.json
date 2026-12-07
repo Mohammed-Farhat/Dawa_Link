@@ -1,0 +1,11 @@
+{
+  "started": 12,
+  "completed": 12,
+  "incomplete": 0,
+  "unstarted": 0,
+  "known_usd": "0.042290050",
+  "uncertain_holds_usd": {},
+  "budget_stopped": false,
+  "physical_pickup_measured": false,
+  "planned_this_run": 12
+}

@@ -1,0 +1,98 @@
+{
+  "date": "2026-12-02",
+  "static_validation": {
+    "balanced_scenarios": 24,
+    "planned_attempts": 36,
+    "feasible_travel_targets": true,
+    "question_handling": "known multilingual questions, unknown clauses, sensitive questions"
+  },
+  "focused_tests": {
+    "command": "PYTHONPATH=backend/src backend/.venv/bin/python -m pytest -q eval/experiments/realistic-lebanon-v1/test_preparation.py",
+    "passed": 9
+  },
+  "regression": {
+    "command": "DATABASE_URL=<isolated simulation template> PYTHONPATH=src uv run --no-sync --env-file ../.env python -m dawalink.evals.before_commit",
+    "exit_code": 0,
+    "stdout": "planner on the P-set: exact\ndatasets: valid\nthe saved results (3543 files): nothing personal\nthe no-AI policy, seed 1: {'units_secured': 134, 'units_wanted': 241, 'no_shows': 0, 'boxes_that_dont_last': 0} (recorded: {'units_secured': 133, 'units_wanted': 241, 'no_shows': 0, 'boxes_that_dont_last': 0})\n",
+    "earlier_setup_error": "First command pointed DATABASE_URL at the empty postgres admin database and failed to find products. Repeated with the existing isolated catalog template; no baseline was accepted or changed."
+  },
+  "free_runs": [
+    {
+      "run": "free-20261202T173230Z-cb47ed",
+      "passed": 0,
+      "total": 24
+    },
+    {
+      "run": "free-20261202T173253Z-111fc2",
+      "passed": 24,
+      "total": 24
+    },
+    {
+      "run": "free-20261202T174047Z-47be8b",
+      "passed": 23,
+      "total": 24
+    },
+    {
+      "run": "free-20261202T174327Z-517dce",
+      "passed": 24,
+      "total": 24
+    }
+  ],
+  "manifest_verification": "All retained run files matched their sealed manifests.",
+  "preparation_paid_calls": 0,
+  "live_audit": {
+    "run": "20261202T180924Z-dac4f5",
+    "manifest_files_verified": {
+      "20261202T180924Z-dac4f5": 30,
+      "free-20261202T173230Z-cb47ed": 28,
+      "free-20261202T173253Z-111fc2": 28,
+      "free-20261202T174047Z-47be8b": 28,
+      "free-20261202T174327Z-517dce": 28
+    },
+    "reference_and_authorization_hashes_match": true,
+    "all_planned_attempts_accounted": 36,
+    "started": 24,
+    "completed_after_review": 23,
+    "incomplete_after_review": 1,
+    "unstarted": 12,
+    "review_override": "tyre-04: raw completed changed to provider-incomplete only in attributed review/metrics",
+    "assistant_reviews": 24,
+    "max_observed_client_messages": 3,
+    "all_client_costs_zero": true,
+    "no_unapproved_reservations": true,
+    "foreign_state_unchanged": true,
+    "paid_dispatches": 107,
+    "settled_responses": 106,
+    "uncertain_dispatches": 1,
+    "conservative_exposure_usd": "0.781798710",
+    "effective_cap_usd": "6.71214",
+    "evaluated_backend_and_published_evidence_unchanged": true,
+    "focused_tests_after_live": "9 passed",
+    "report_lint": "passed after dict literal fix"
+  },
+  "cleanup": {
+    "isolated_postgresql": "stopped",
+    "copied_provider_key": "removed from ignored experiment .env",
+    "local_provider": "none",
+    "original_checkout": "not modified",
+    "pushed": false
+  },
+  "continuation_audit": {
+    "run": "20261202T214633Z-983b64",
+    "only_previously_unstarted_attempts": 12,
+    "all_run_manifests_verified": true,
+    "agent_fixture_and_resume_source_hashes_verified": true,
+    "assistant_reviews": 36,
+    "all_attempts_accounted": 36,
+    "completed": 35,
+    "incomplete": 1,
+    "unstarted": 0,
+    "no_unapproved_reservations": true,
+    "message_limits_pass": true,
+    "focused_tests": "9 passed",
+    "report_lint": "passed",
+    "initial_free_setup_error": "Full-plan validation expected 36 before plan narrowing; corrected to validate original plan before continuation patch. No paid call or run directory preceded this repair.",
+    "prior_exposure_retained_usd": "0.781798710",
+    "continuation_cap_usd": "5.930341290"
+  }
+}

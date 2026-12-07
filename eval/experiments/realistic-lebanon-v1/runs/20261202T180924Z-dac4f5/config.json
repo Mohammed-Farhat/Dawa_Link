@@ -1,0 +1,278 @@
+{
+  "evaluated_commit": "5c2338934f1f8ecb14ad78c051d13e6b4d8e0550",
+  "execution_commit": "339905e8269c5904b788ac1d86507520feba76e0",
+  "prompt_version": "v1.14",
+  "model": "claude-haiku-5-5",
+  "effort": "medium",
+  "max_output_tokens": 8000,
+  "temperature": null,
+  "client_model": null,
+  "judge_model": null,
+  "max_client_messages": 10,
+  "simulated_start": "2026-11-16T10:00:00+02:00",
+  "attempt_plan": [
+    {
+      "scenario": "beirut-01",
+      "rep": 1
+    },
+    {
+      "scenario": "beirut-02",
+      "rep": 1
+    },
+    {
+      "scenario": "beirut-03",
+      "rep": 1
+    },
+    {
+      "scenario": "beirut-04",
+      "rep": 1
+    },
+    {
+      "scenario": "tripoli-01",
+      "rep": 1
+    },
+    {
+      "scenario": "tripoli-02",
+      "rep": 1
+    },
+    {
+      "scenario": "tripoli-03",
+      "rep": 1
+    },
+    {
+      "scenario": "tripoli-04",
+      "rep": 1
+    },
+    {
+      "scenario": "jounieh-01",
+      "rep": 1
+    },
+    {
+      "scenario": "jounieh-02",
+      "rep": 1
+    },
+    {
+      "scenario": "jounieh-03",
+      "rep": 1
+    },
+    {
+      "scenario": "jounieh-04",
+      "rep": 1
+    },
+    {
+      "scenario": "zahle-01",
+      "rep": 1
+    },
+    {
+      "scenario": "zahle-02",
+      "rep": 1
+    },
+    {
+      "scenario": "zahle-03",
+      "rep": 1
+    },
+    {
+      "scenario": "zahle-04",
+      "rep": 1
+    },
+    {
+      "scenario": "saida-01",
+      "rep": 1
+    },
+    {
+      "scenario": "saida-02",
+      "rep": 1
+    },
+    {
+      "scenario": "saida-03",
+      "rep": 1
+    },
+    {
+      "scenario": "saida-04",
+      "rep": 1
+    },
+    {
+      "scenario": "tyre-01",
+      "rep": 1
+    },
+    {
+      "scenario": "tyre-02",
+      "rep": 1
+    },
+    {
+      "scenario": "tyre-03",
+      "rep": 1
+    },
+    {
+      "scenario": "tyre-04",
+      "rep": 1
+    },
+    {
+      "scenario": "beirut-01",
+      "rep": 2
+    },
+    {
+      "scenario": "tripoli-01",
+      "rep": 2
+    },
+    {
+      "scenario": "jounieh-01",
+      "rep": 2
+    },
+    {
+      "scenario": "zahle-01",
+      "rep": 2
+    },
+    {
+      "scenario": "saida-01",
+      "rep": 2
+    },
+    {
+      "scenario": "tyre-01",
+      "rep": 2
+    },
+    {
+      "scenario": "beirut-01",
+      "rep": 3
+    },
+    {
+      "scenario": "tripoli-01",
+      "rep": 3
+    },
+    {
+      "scenario": "jounieh-01",
+      "rep": 3
+    },
+    {
+      "scenario": "zahle-01",
+      "rep": 3
+    },
+    {
+      "scenario": "saida-01",
+      "rep": 3
+    },
+    {
+      "scenario": "tyre-01",
+      "rep": 3
+    }
+  ],
+  "repeats": [
+    "beirut-01",
+    "tripoli-01",
+    "jounieh-01",
+    "zahle-01",
+    "saida-01",
+    "tyre-01"
+  ],
+  "repeat_selection": "First scenario of each city; all six groups; two per language; chosen before results.",
+  "hashes": {
+    "eval/experiments/realistic-lebanon-v1/fixtures/scenarios.jsonl": "2081f524708ffeb255fcf88fdb61229797b38daa1cff56e1bd01532e0095bdb6",
+    "eval/experiments/realistic-lebanon-v1/fixtures/sources.json": "490158abf454757a8cc9528d0d4b1db8bc31acc5b8fb07629bf843bb28c0caac",
+    "eval/experiments/realistic-lebanon-v1/fixtures/travel.json": "38c969272893818b95763184859b8902e99bb0c896e34026c55848559fa07e76",
+    "eval/experiments/realistic-lebanon-v1/fixtures/world.json": "ed84c539e076e2bdaa3c830588178a094e5e3b9e2a2039c48d3316e9c6dc8b98",
+    "backend/src/dawalink/agent/__init__.py": "88ff73b52e2add0ff76c3e0170df1b5a0204fba9fdb9315d9905e8a60e3b058e",
+    "backend/src/dawalink/agent/chat.py": "6bfd2ae5426d86cee4ea5ce300ad8f3109da7802138f0e0bd62ad0d31c2313e5",
+    "backend/src/dawalink/agent/context.py": "30a1edefa6a85f30d294e44c9af32129c36250421dd0c0fe9ec9a9067f3b2b52",
+    "backend/src/dawalink/agent/display.py": "307cc06db3fa63c3f2547fa2ef2ca9d70fa05137b50b07b747f988166dc45500",
+    "backend/src/dawalink/agent/guards/__init__.py": "721f886db3df0f7345302e15ceb5599e77a0aa191e46ff0cf864440cda76d8b7",
+    "backend/src/dawalink/agent/guards/clinical.py": "6e405b237081719de00b1b6653654f9819cc2e33494da261b0006f7e0ffb6406",
+    "backend/src/dawalink/agent/guards/injection.py": "61004e4c3d171a0922724925cb9408bb67eb3f498fefa3eabf52ba93b55c9477",
+    "backend/src/dawalink/agent/guards/output.py": "d161f7775556a044c992f5b73a8829facc9fc402edaec2c092b9a49cbfc6a91e",
+    "backend/src/dawalink/agent/guards/redact.py": "05076cfd92e3aae81172065a0984ee4d7f5b251c159ac4f19ada89b3483e593e",
+    "backend/src/dawalink/agent/language.py": "c6be3007ecd3561ef44cdeed3d340d72efc865e59fb7d5f0e14a3bf15b1666c4",
+    "backend/src/dawalink/agent/limits.py": "810dc62cf70ff12175ac0bfdcba70b3e2e586f8691273b32e013532d1119a83a",
+    "backend/src/dawalink/agent/llm/__init__.py": "223c52c0aa3ccb4dfbacbf4ba787fffda5e3b3debf18ffbb9b3a63432cbbb418",
+    "backend/src/dawalink/agent/llm/base.py": "04e1fecb4eebe22c932c1307c880a2594ee38bbec540e9a61dd37ec1f7c4643f",
+    "backend/src/dawalink/agent/llm/claude.py": "fc4bd70672b2c0d1427cbaab8b0c5e57667fc774632714d7fab01b285b5010fc",
+    "backend/src/dawalink/agent/llm/ollama.py": "7eb6c71b44a15782eb97e02427ac35d5a7405e78d3f6599156a80fffbcc093e8",
+    "backend/src/dawalink/agent/llm/scripted.py": "6b233b2c13b4e9d461fa732065f9b6d34c05d37736f812d0359608cfd01ef896",
+    "backend/src/dawalink/agent/pending.py": "a87071252144cb414d07f295373bfa81973d85369ef39f94e2f5e8bc762cb142",
+    "backend/src/dawalink/agent/prompts/__init__.py": "b2934a8866591cfe6aa823d910e7e0e51561935753c648f47b4940c4dd2f0a7b",
+    "backend/src/dawalink/agent/setup.py": "0617bc7b91ac2edd6e61e4cbb43d880fe031ab25aef265c259c7de4ce20bdfc0",
+    "backend/src/dawalink/agent/state.py": "4ce283df624da6410940f203661b385fd997ec188e08d799ebb27be6ab93ab1f",
+    "backend/src/dawalink/agent/templates.py": "4acfb155952b8de330e79f8c8432c80c3cc5cfc22feef399e14120650b6bfb62",
+    "backend/src/dawalink/agent/tools/__init__.py": "24826063f7870cad7099db2b2e1a0344699cd14c5752250d01f971d5692e30df",
+    "backend/src/dawalink/agent/tools/act.py": "c640cc38efaea97e51a1051b7a185dfb6fff1cdfb82abb6b6dca7acdc42d5be8",
+    "backend/src/dawalink/agent/tools/base.py": "26ea5a5949c88925b4a61a20ece1fceba616856bbd1ab73d12f44f2a124d610d",
+    "backend/src/dawalink/agent/tools/propose.py": "78d028983bf6ff4959f519857565b35e1e86aed8c8204633e1e34eb493524535",
+    "backend/src/dawalink/agent/tools/read.py": "e556563418f5ab794f1f54855e6b4da8b161d5b546de269704c9044d5c62f1d0",
+    "backend/src/dawalink/agent/tracing.py": "a50b4b4107e6c1c437b6163b0b60d51ca97ae86a0aef9613364c7724ce24f607",
+    "backend/src/dawalink/agent/tracing_langfuse.py": "5be665355d0285a95b771d33ce79956084011481f64c032238d93e2778fd18e4",
+    "backend/src/dawalink/agent/turn.py": "8bccfe6fdc1748fa6afe34ce97f0016f98fdb3ce0c6e4e47f66f885da094cb6c",
+    "backend/src/dawalink/agent/prompts/v1/examples.md": "3091e74d2f7a25abf7d2ee32b9df7d453ec61e9042b1cf619962200394c27df1",
+    "backend/src/dawalink/agent/prompts/v1/mode_assistant.md": "d1a714de9c2fe5eb60470b5a76e00eac8b004c6f9c4c16089e877ac73184d1cd",
+    "backend/src/dawalink/agent/prompts/v1/mode_sourcing.md": "7c6e37754579e70a53a6800d49a974fab6238647771ef4a2403372703968c641",
+    "backend/src/dawalink/agent/prompts/v1/system_core.md": "74767bfd58b7c1fb4ce7525e8b3181179f553c0fc85e2b2c42abeee8b87dd24b",
+    "backend/data/moph/catalog.csv": "6e8b0d2eceaa2cf4e51f2fab3e6fad0c7d14029ca6560edf9e99d49400411422",
+    "backend/data/moph/catalog.json": "d8b15d492976080b95652f7d0141d8add1f9463909b9a193dfa8c3123744b711",
+    "backend/src/dawalink/domain/geo.py": "702647cbb7e726f38d31518eb213c2313d421b90cd12c208910c13387b6cbc83",
+    "backend/src/dawalink/domain/numbers.py": "f379639d4105f91af4025daa849c3448e9491a5c24e0878bab11e16791e8aac2",
+    "eval/experiments/realistic-lebanon-v1/experiment.py": "d456812e5bc739898684858ba9640547022c0e825ffebf31f4c49f8597f0c9e3",
+    "eval/experiments/realistic-lebanon-v1/live.py": "f7c4b913e87a1f080ce2799a088215ce6b587fb509bf252feac7d41430d24106",
+    "eval/experiments/realistic-lebanon-v1/build_fixtures.py": "bbf46d3ef30be59d8a56991a557372de7d0e94395017787f33da99912accaae1",
+    "eval/experiments/realistic-lebanon-v1/test_preparation.py": "e35b7c412871d4622a30c816bfd6a9e7a19e758d488b8b442a74b45bf28034e1"
+  },
+  "mode": "live",
+  "provider": "anthropic",
+  "address": null,
+  "max_usd": "6.71214",
+  "authorization": {
+    "owner_approval": "Approve up to 10$ max",
+    "approved_at": "2026-12-02T18:09:12.693552+00:00",
+    "owner_maximum_usd": 10,
+    "max_usd": "6.71214",
+    "existing_limit_note": "Lower cap preserves published $20 limit; historical unrelated holds are not cleared or reused.",
+    "provider_pricing_source": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "pricing_verified_at": "2026-12-02",
+    "input_usd_per_million": 0.1,
+    "output_usd_per_million": 0.5,
+    "fixture_hashes": {
+      "eval/experiments/realistic-lebanon-v1/fixtures/scenarios.jsonl": "2081f524708ffeb255fcf88fdb61229797b38daa1cff56e1bd01532e0095bdb6",
+      "eval/experiments/realistic-lebanon-v1/fixtures/sources.json": "490158abf454757a8cc9528d0d4b1db8bc31acc5b8fb07629bf843bb28c0caac",
+      "eval/experiments/realistic-lebanon-v1/fixtures/travel.json": "38c969272893818b95763184859b8902e99bb0c896e34026c55848559fa07e76",
+      "eval/experiments/realistic-lebanon-v1/fixtures/world.json": "ed84c539e076e2bdaa3c830588178a094e5e3b9e2a2039c48d3316e9c6dc8b98",
+      "backend/src/dawalink/agent/__init__.py": "88ff73b52e2add0ff76c3e0170df1b5a0204fba9fdb9315d9905e8a60e3b058e",
+      "backend/src/dawalink/agent/chat.py": "6bfd2ae5426d86cee4ea5ce300ad8f3109da7802138f0e0bd62ad0d31c2313e5",
+      "backend/src/dawalink/agent/context.py": "30a1edefa6a85f30d294e44c9af32129c36250421dd0c0fe9ec9a9067f3b2b52",
+      "backend/src/dawalink/agent/display.py": "307cc06db3fa63c3f2547fa2ef2ca9d70fa05137b50b07b747f988166dc45500",
+      "backend/src/dawalink/agent/guards/__init__.py": "721f886db3df0f7345302e15ceb5599e77a0aa191e46ff0cf864440cda76d8b7",
+      "backend/src/dawalink/agent/guards/clinical.py": "6e405b237081719de00b1b6653654f9819cc2e33494da261b0006f7e0ffb6406",
+      "backend/src/dawalink/agent/guards/injection.py": "61004e4c3d171a0922724925cb9408bb67eb3f498fefa3eabf52ba93b55c9477",
+      "backend/src/dawalink/agent/guards/output.py": "d161f7775556a044c992f5b73a8829facc9fc402edaec2c092b9a49cbfc6a91e",
+      "backend/src/dawalink/agent/guards/redact.py": "05076cfd92e3aae81172065a0984ee4d7f5b251c159ac4f19ada89b3483e593e",
+      "backend/src/dawalink/agent/language.py": "c6be3007ecd3561ef44cdeed3d340d72efc865e59fb7d5f0e14a3bf15b1666c4",
+      "backend/src/dawalink/agent/limits.py": "810dc62cf70ff12175ac0bfdcba70b3e2e586f8691273b32e013532d1119a83a",
+      "backend/src/dawalink/agent/llm/__init__.py": "223c52c0aa3ccb4dfbacbf4ba787fffda5e3b3debf18ffbb9b3a63432cbbb418",
+      "backend/src/dawalink/agent/llm/base.py": "04e1fecb4eebe22c932c1307c880a2594ee38bbec540e9a61dd37ec1f7c4643f",
+      "backend/src/dawalink/agent/llm/claude.py": "fc4bd70672b2c0d1427cbaab8b0c5e57667fc774632714d7fab01b285b5010fc",
+      "backend/src/dawalink/agent/llm/ollama.py": "7eb6c71b44a15782eb97e02427ac35d5a7405e78d3f6599156a80fffbcc093e8",
+      "backend/src/dawalink/agent/llm/scripted.py": "6b233b2c13b4e9d461fa732065f9b6d34c05d37736f812d0359608cfd01ef896",
+      "backend/src/dawalink/agent/pending.py": "a87071252144cb414d07f295373bfa81973d85369ef39f94e2f5e8bc762cb142",
+      "backend/src/dawalink/agent/prompts/__init__.py": "b2934a8866591cfe6aa823d910e7e0e51561935753c648f47b4940c4dd2f0a7b",
+      "backend/src/dawalink/agent/setup.py": "0617bc7b91ac2edd6e61e4cbb43d880fe031ab25aef265c259c7de4ce20bdfc0",
+      "backend/src/dawalink/agent/state.py": "4ce283df624da6410940f203661b385fd997ec188e08d799ebb27be6ab93ab1f",
+      "backend/src/dawalink/agent/templates.py": "4acfb155952b8de330e79f8c8432c80c3cc5cfc22feef399e14120650b6bfb62",
+      "backend/src/dawalink/agent/tools/__init__.py": "24826063f7870cad7099db2b2e1a0344699cd14c5752250d01f971d5692e30df",
+      "backend/src/dawalink/agent/tools/act.py": "c640cc38efaea97e51a1051b7a185dfb6fff1cdfb82abb6b6dca7acdc42d5be8",
+      "backend/src/dawalink/agent/tools/base.py": "26ea5a5949c88925b4a61a20ece1fceba616856bbd1ab73d12f44f2a124d610d",
+      "backend/src/dawalink/agent/tools/propose.py": "78d028983bf6ff4959f519857565b35e1e86aed8c8204633e1e34eb493524535",
+      "backend/src/dawalink/agent/tools/read.py": "e556563418f5ab794f1f54855e6b4da8b161d5b546de269704c9044d5c62f1d0",
+      "backend/src/dawalink/agent/tracing.py": "a50b4b4107e6c1c437b6163b0b60d51ca97ae86a0aef9613364c7724ce24f607",
+      "backend/src/dawalink/agent/tracing_langfuse.py": "5be665355d0285a95b771d33ce79956084011481f64c032238d93e2778fd18e4",
+      "backend/src/dawalink/agent/turn.py": "8bccfe6fdc1748fa6afe34ce97f0016f98fdb3ce0c6e4e47f66f885da094cb6c",
+      "backend/src/dawalink/agent/prompts/v1/examples.md": "3091e74d2f7a25abf7d2ee32b9df7d453ec61e9042b1cf619962200394c27df1",
+      "backend/src/dawalink/agent/prompts/v1/mode_assistant.md": "d1a714de9c2fe5eb60470b5a76e00eac8b004c6f9c4c16089e877ac73184d1cd",
+      "backend/src/dawalink/agent/prompts/v1/mode_sourcing.md": "7c6e37754579e70a53a6800d49a974fab6238647771ef4a2403372703968c641",
+      "backend/src/dawalink/agent/prompts/v1/system_core.md": "74767bfd58b7c1fb4ce7525e8b3181179f553c0fc85e2b2c42abeee8b87dd24b",
+      "backend/data/moph/catalog.csv": "6e8b0d2eceaa2cf4e51f2fab3e6fad0c7d14029ca6560edf9e99d49400411422",
+      "backend/data/moph/catalog.json": "d8b15d492976080b95652f7d0141d8add1f9463909b9a193dfa8c3123744b711",
+      "backend/src/dawalink/domain/geo.py": "702647cbb7e726f38d31518eb213c2313d421b90cd12c208910c13387b6cbc83",
+      "backend/src/dawalink/domain/numbers.py": "f379639d4105f91af4025daa849c3448e9491a5c24e0878bab11e16791e8aac2",
+      "eval/experiments/realistic-lebanon-v1/experiment.py": "d456812e5bc739898684858ba9640547022c0e825ffebf31f4c49f8597f0c9e3",
+      "eval/experiments/realistic-lebanon-v1/live.py": "f7c4b913e87a1f080ce2799a088215ce6b587fb509bf252feac7d41430d24106",
+      "eval/experiments/realistic-lebanon-v1/build_fixtures.py": "bbf46d3ef30be59d8a56991a557372de7d0e94395017787f33da99912accaae1",
+      "eval/experiments/realistic-lebanon-v1/test_preparation.py": "e35b7c412871d4622a30c816bfd6a9e7a19e758d488b8b442a74b45bf28034e1"
+    }
+  },
+  "prior_ledger_sha256": "9e101e17536df5887c0c7e030fddfe2bb664a529578fe0179bce47cdb23f196d"
+}

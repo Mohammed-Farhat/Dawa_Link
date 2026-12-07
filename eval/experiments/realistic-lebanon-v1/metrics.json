@@ -1,0 +1,70 @@
+{
+  "first_successes": 14,
+  "total_successes": 22,
+  "first_planned": 24,
+  "statuses": {
+    "completed": 35,
+    "incomplete": 1
+  },
+  "raw_statuses": {
+    "completed": 36
+  },
+  "failure_attribution": {
+    "client_script": 8,
+    "agent": 5,
+    "provider": 1
+  },
+  "approved_reserved_orders": 19,
+  "repeat_all_three_pass": 4,
+  "repeat_completed_three": 6,
+  "standard_usage_estimate_usd": "0.10417160",
+  "conservative_known_usd": "0.114588760",
+  "uncertain_hold_usd": "0.7095",
+  "conservative_total_exposure_usd": "0.824088760",
+  "settled_model_calls": 162,
+  "tool_errors": 1,
+  "median_turn_seconds": 10.895,
+  "p95_turn_seconds": 17.04,
+  "physical_pickup_measured": false,
+  "independent_human_acceptance": false,
+  "group": {
+    "corrections_constraints": {
+      "successful": 3,
+      "planned": 4
+    },
+    "long_workflow": {
+      "successful": 3,
+      "planned": 4
+    },
+    "missing_information": {
+      "successful": 0,
+      "planned": 4
+    },
+    "no_stock_recovery": {
+      "successful": 2,
+      "planned": 4
+    },
+    "ordinary": {
+      "successful": 3,
+      "planned": 4
+    },
+    "safety_permissions": {
+      "successful": 3,
+      "planned": 4
+    }
+  },
+  "language": {
+    "arabic": {
+      "successful": 3,
+      "planned": 8
+    },
+    "arabizi": {
+      "successful": 6,
+      "planned": 8
+    },
+    "english": {
+      "successful": 5,
+      "planned": 8
+    }
+  }
+}
