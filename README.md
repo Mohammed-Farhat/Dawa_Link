@@ -26,6 +26,7 @@ professor proposed the topic and approved it with this scope.
 | Find the evidence for one question | [Where the evidence is](#where-the-evidence-is) below |
 | Run the evaluation again | [The technical report, §10](docs/report/technical_report.md#10-run-it-again) |
 | Read the design | [docs/README.md](docs/README.md): scope, rules, architecture, API, agent, failures, threats |
+| See the slides | [The pitch deck](docs/presentation/DawaLink_pitch.pptx) (PowerPoint) |
 
 ## Run it
 
